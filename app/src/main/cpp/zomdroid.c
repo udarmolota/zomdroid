@@ -644,8 +644,13 @@ void zomdroid_start_game(const char* game_dir_path, const char* library_dir_path
     // SIG_IGN swallowed every real fault the JVM chained down (UseSignalChaining=true),
     // so driver-thread crashes died silently. With SIG_DFL, Android's debuggerd writes a
     // full tombstone (lib + offset + all-thread backtrace) to logcat -> lastlog.txt.
+    // Only the classic signals (1..31). The real-time ones from __SIGRTMIN up are reserved by
+    // Android itself (32 POSIX timers, 33 backtrace, 34 libcore, 35 debuggerd, ...) and must keep
+    // their handlers: libcore sends 34 to wake a thread blocked on a socket another thread closes,
+    // and with the default action that signal ends the whole process with no stack and no
+    // tombstone ("killed by signal 34" a few seconds into the game, report 02122026_0142).
     struct sigaction sa = { 0 };
-    for(int sig = SIGHUP; sig < NSIG; sig++) {
+    for(int sig = SIGHUP; sig < __SIGRTMIN; sig++) {
         if(sig == SIGABRT) continue;
         sa.sa_handler = SIG_DFL;   // includes SIGSEGV -> default -> debuggerd tombstone
         sigaction(sig, &sa, NULL);
