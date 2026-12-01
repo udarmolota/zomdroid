@@ -40,7 +40,6 @@ import com.zomdroid.game.GameInstance;
 import com.zomdroid.game.GameInstanceManager;
 
 import java.io.File;
-import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -368,7 +367,8 @@ public class TransferFragment extends Fragment {
     /**
      * A mod the Optimization screen installs itself works better from there (adapted to Android);
      * say so before importing it plainly. Same check as the Import mods screen: by the zip's name
-     * first, then by reading it off the UI thread. "Import anyway" goes on as before.
+     * first, then by reading it off the UI thread. "Import anyway" goes on as before. The progress
+     * window is up from the tap, so the check never looks like a frozen screen.
      */
     private void warnIfHelperModThen(Uri zipUri, @Nullable String name, Runnable proceed) {
         Integer byName = com.zomdroid.optimization.HelperMods.byFileName(name);
@@ -377,17 +377,18 @@ public class TransferFragment extends Fragment {
             return;
         }
         Context app = requireContext().getApplicationContext();
+        AlertDialog progress = taskProgressDialog;
+        showTaskDialog(getString(R.string.mod_fix_installing), null, -1, 0, false);
         new Thread(() -> {
             Integer found = null;
-            try (InputStream in = app.getContentResolver().openInputStream(zipUri)) {
-                if (in != null) found = com.zomdroid.optimization.HelperMods.byContent(in);
+            try {
+                found = com.zomdroid.optimization.HelperMods.byUri(app.getContentResolver(), zipUri);
             } catch (Exception e) {
                 Log.w(LOG_TAG, "helper-mod check failed: " + e);
             }
             final Integer result = found;
-            android.app.Activity act = getActivity();
-            if (act == null) return;
-            act.runOnUiThread(() -> {
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (binding == null || result != null) progress.dismiss();
                 if (binding == null) return;
                 if (result != null) showHelperModDialog(result, proceed);
                 else proceed.run();

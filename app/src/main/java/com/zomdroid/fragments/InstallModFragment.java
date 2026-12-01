@@ -266,8 +266,8 @@ public class InstallModFragment extends Fragment {
         android.content.Context app = requireContext().getApplicationContext();
         new Thread(() -> {
             Integer found = null;
-            try (InputStream in = app.getContentResolver().openInputStream(zipUri)) {
-                if (in != null) found = com.zomdroid.optimization.HelperMods.byContent(in);
+            try {
+                found = com.zomdroid.optimization.HelperMods.byUri(app.getContentResolver(), zipUri);
             } catch (Exception e) {
                 Log.w("InstallModFragment", "helper-mod check failed: " + e);
             }

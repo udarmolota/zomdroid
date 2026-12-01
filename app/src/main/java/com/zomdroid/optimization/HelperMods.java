@@ -1,13 +1,26 @@
 package com.zomdroid.optimization;
 
+import android.content.ContentResolver;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import android.util.Log;
+
 import androidx.annotation.Nullable;
 
 import com.zomdroid.R;
 
+import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
+import org.apache.commons.compress.archivers.zip.ZipFile;
+
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -25,6 +38,9 @@ public final class HelperMods {
 
     private static final Pattern WORKSHOP_ID = Pattern.compile("_(\\d{6,})\\.zip$", Pattern.CASE_INSENSITIVE);
     private static final int MOD_INFO_MAX = 64 * 1024;
+    private static final long STREAM_BUDGET_MS = 4000;
+    /** Not a string id: "this entry is a mod.info, read it". */
+    private static final int MOD_INFO = 0;
 
     /** The Optimization section's title for the mod, by the zip's file name; null when unknown. */
     @Nullable
@@ -41,23 +57,90 @@ public final class HelperMods {
         }
     }
 
-    /** The same, by reading the zip; stops at the first match. Blocking. */
+    /**
+     * The same, by the content of a zip the user picked. Blocking, but short: the entry list comes
+     * from the archive directory at its end and only mod.info files are unpacked, so a 2 GB mod
+     * pack answers as fast as a small mod. A source that cannot seek (some cloud providers) is read
+     * as a stream for at most {@link #STREAM_BUDGET_MS}; past that the archive counts as an
+     * ordinary mod, since the check is only advice.
+     */
     @Nullable
-    public static Integer byContent(InputStream zipStream) throws IOException {
-        ZipInputStream zip = new ZipInputStream(zipStream);
-        ZipEntry e;
-        while ((e = zip.getNextEntry()) != null) {
+    public static Integer byUri(ContentResolver resolver, Uri zipUri) throws IOException {
+        ParcelFileDescriptor pfd = null;
+        try {
+            pfd = resolver.openFileDescriptor(zipUri, "r");
+        } catch (Exception ignored) {
+            // No descriptor for this provider: the stream below.
+        }
+        if (pfd != null) {
+            try (ParcelFileDescriptor fd = pfd;
+                 FileInputStream fis = new FileInputStream(fd.getFileDescriptor());
+                 FileChannel channel = fis.getChannel()) {
+                channel.position(0);   // throws on a pipe: not seekable
+                try (ZipFile zip = ZipFile.builder().setSeekableByteChannel(channel).get()) {
+                    return byDirectory(zip);
+                }
+            } catch (IOException e) {
+                Log.w("HelperMods", "random-access ZIP read failed, streaming instead: " + e);
+            }
+        }
+        try (InputStream in = resolver.openInputStream(zipUri)) {
+            return in == null ? null : byContent(in, STREAM_BUDGET_MS);
+        }
+    }
+
+    /** By the archive directory: no file data is read except the mod.info entries. */
+    @Nullable
+    public static Integer byDirectory(ZipFile zip) throws IOException {
+        List<ZipArchiveEntry> modInfos = new ArrayList<>();
+        Enumeration<ZipArchiveEntry> entries = zip.getEntries();
+        while (entries.hasMoreElements()) {
+            ZipArchiveEntry e = entries.nextElement();
             if (e.isDirectory()) continue;
-            String name = e.getName().replace('\\', '/').toLowerCase(Locale.ROOT);
-            String file = name.substring(name.lastIndexOf('/') + 1);
-            if (file.equals("pzopt-files.txt") || name.endsWith("pzopt/buildinfo.class"))
-                return R.string.optimization_group_pzopt;
-            if (file.equals("zbbetterfps.jar")) return R.string.optimization_group_zbbetterfps;
-            if (file.equals("mod.info")) {
-                Integer found = byModInfo(readLimited(zip));
+            Integer found = byEntryName(e.getName());
+            if (found == null) continue;
+            if (found != MOD_INFO) return found;
+            modInfos.add(e);
+        }
+        for (ZipArchiveEntry e : modInfos) {
+            try (InputStream in = zip.getInputStream(e)) {
+                Integer found = byModInfo(readLimited(in));
                 if (found != null) return found;
             }
         }
+        return null;
+    }
+
+    /**
+     * By reading the zip front to back; stops at the first match. Reaching the next entry means
+     * inflating the current one, so on a big archive this is as slow as unpacking it: give it a
+     * budget (milliseconds, 0 for none) after which it answers null.
+     */
+    @Nullable
+    public static Integer byContent(InputStream zipStream, long budgetMs) throws IOException {
+        long deadline = budgetMs > 0 ? System.currentTimeMillis() + budgetMs : Long.MAX_VALUE;
+        ZipInputStream zip = new ZipInputStream(zipStream);
+        ZipEntry e;
+        while (System.currentTimeMillis() < deadline && (e = zip.getNextEntry()) != null) {
+            if (e.isDirectory()) continue;
+            Integer found = byEntryName(e.getName());
+            if (found == null) continue;
+            if (found != MOD_INFO) return found;
+            found = byModInfo(readLimited(zip));
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** A marker file's section, {@link #MOD_INFO} for a mod.info to look into, null otherwise. */
+    @Nullable
+    private static Integer byEntryName(String entryName) {
+        String name = entryName.replace('\\', '/').toLowerCase(Locale.ROOT);
+        String file = name.substring(name.lastIndexOf('/') + 1);
+        if (file.equals("pzopt-files.txt") || name.endsWith("pzopt/buildinfo.class"))
+            return R.string.optimization_group_pzopt;
+        if (file.equals("zbbetterfps.jar")) return R.string.optimization_group_zbbetterfps;
+        if (file.equals("mod.info")) return MOD_INFO;
         return null;
     }
 
