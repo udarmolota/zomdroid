@@ -58,8 +58,8 @@ android {
         applicationId = "com.zomdroid"
         minSdk = 30
         targetSdk = 35
-        versionCode = 154
-        versionName = "1.5.4"
+        versionCode = 155
+        versionName = "1.5.5"
 
         buildConfigField("String", "GIT_BUILD_ID", "\"$gitBuildId\"")
 
