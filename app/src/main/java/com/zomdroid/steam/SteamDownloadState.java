@@ -46,6 +46,10 @@ public final class SteamDownloadState
     private volatile boolean cancelling;
     /** The game folder the current session downloaded, once it is complete; null otherwise. */
     private volatile File downloadedGameDir;
+    /** The mod zips this session made, in order. */
+    private final java.util.List<File> modZips = new java.util.ArrayList<>();
+    /** The instance this session's mods are to be installed into once done (mod updates); null otherwise. */
+    private volatile String installInstance;
 
     public boolean isDownloading() { return downloading; }
     public boolean isCancelling() { return cancelling; }
@@ -77,6 +81,8 @@ public final class SteamDownloadState
         synchronized (log) { log.setLength(0); }
         downloading = true;
         downloadedGameDir = null;
+        synchronized (modZips) { modZips.clear(); }
+        installInstance = null;
         indeterminate = true;
         percent = -1;
         DownloadKeepAliveService.start(appCtx);
@@ -101,6 +107,27 @@ public final class SteamDownloadState
         percent = Math.max(0, Math.min(100, p));
         indeterminate = false;
         main.post(() -> { if (view != null) view.onPercent(percent, false); });
+    }
+
+    @Override
+    public void onModZip(long workshopId, File zip) {
+        synchronized (modZips) { modZips.add(zip); }
+    }
+
+    /** After {@link #begin}: install this session's mods into that instance when it ends. */
+    public void setInstallInstance(String instanceName) { installInstance = instanceName; }
+
+    /**
+     * Once the download is over: the instance to install into and the zips, handed out once;
+     * null while downloading or when there is nothing to install.
+     */
+    public synchronized android.util.Pair<String, java.util.List<File>> takeInstall() {
+        if (downloading || installInstance == null) return null;
+        String name = installInstance;
+        installInstance = null;
+        java.util.List<File> zips;
+        synchronized (modZips) { zips = new java.util.ArrayList<>(modZips); }
+        return zips.isEmpty() ? null : new android.util.Pair<>(name, zips);
     }
 
     @Override

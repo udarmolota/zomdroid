@@ -96,6 +96,8 @@ public class SteamModDownloader implements Runnable, Cancellable {
         void onProgress(String message);
         default void onPercent(int percent) {}
         void onDone(String message);
+        /** An item's zip is finished in Downloads. */
+        default void onModZip(long workshopId, File zip) {}
     }
 
     private static final class PubInfo {
@@ -116,6 +118,7 @@ public class SteamModDownloader implements Runnable, Cancellable {
     private int connectAttempts = 0;
     private static final int MAX_CONNECT_ATTEMPTS = 10;
     private volatile String lastTitle;
+    private volatile long lastManifest;
     private volatile Thread workerThread;   // the thread running downloadAll()
     private volatile boolean finished;      // ensure done() fires once
 
@@ -339,9 +342,12 @@ public class SteamModDownloader implements Runnable, Cancellable {
             if (downloadOne(cdn, id, work) && hasContent(work)) {
                 File zip = new File(downloadsDir, sanitizeFileName(lastTitle) + "_" + id + ".zip");
                 try (FileOutputStream fos = new FileOutputStream(zip)) {
-                    ZipUtils.zipDirectoryToStream(work, fos);
+                    // The item and its version, for the update check once the mod is installed.
+                    ZipUtils.zipDirectoryToStream(work, fos,
+                            com.zomdroid.mods.ModUpdates.zipCommentFor(id, lastManifest));
                 }
                 progress("✓ " + id + " → " + zip.getAbsolutePath());
+                listener.onModZip(id, zip);
                 ok = true;
             } else {
                 progress("✗ " + id + " — nothing usable downloaded "
@@ -410,6 +416,7 @@ public class SteamModDownloader implements Runnable, Cancellable {
     private boolean downloadOne(Client cdn, long id, File work) throws Exception {
         PubInfo info = resolvePublishedFile(id);
         lastTitle = info.title;
+        lastManifest = info.hcontentFile;
         if (!info.ok || info.consumerAppId <= 0 || info.hcontentFile == 0) {
             progress("✗ " + id + ": not found / no content manifest.");
             return false;

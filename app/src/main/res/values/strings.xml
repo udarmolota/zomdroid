@@ -932,4 +932,20 @@
     <string name="mods_copy_check_all">Check all</string>
     <string name="workshop_offline">No connection to Steam. The Workshop works only online.</string>
     <string name="workshop_retry">Try again</string>
+    <!-- Mods screen: Workshop update check (mods.ModUpdates). -->
+    <string name="mods_update_check">Check for an update</string>
+    <string name="mods_update_check_all">Check mods for updates</string>
+    <string name="mods_update_steam_only">Check: Steam only</string>
+    <string name="mods_update_failed">Steam did not answer. Try again.</string>
+    <string name="mods_update_all_current">All mods are up to date.</string>
+    <string name="mods_update_available_one">Update found: tap the green icon.</string>
+    <string name="mods_update_current_one">This mod is up to date.</string>
+    <string name="mods_update_found">Updates for %1$d mod(s)</string>
+    <string name="mods_update_download">Download and install</string>
+    <string name="mods_update_busy">A Steam download is already running.</string>
+    <string name="mods_update_installing">Installing the updates…</string>
+    <string name="mods_update_link">Link to Workshop</string>
+    <string name="mods_update_link_hint">Workshop link or ID</string>
+    <string name="mods_update_link_bad">No Workshop ID in that.</string>
+    <string name="mods_workshop_id">Workshop: %1$s</string>
 </resources>

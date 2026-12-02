@@ -14,7 +14,13 @@ public final class ZipUtils {
     private ZipUtils() {}
 
     public static void zipDirectoryToStream(File rootDir, OutputStream out) throws IOException {
+        zipDirectoryToStream(rootDir, out, null);
+    }
+
+    /** As above, with the archive's comment (null for none). */
+    public static void zipDirectoryToStream(File rootDir, OutputStream out, String comment) throws IOException {
         ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(out, 1024 * 1024));
+        if (comment != null) zos.setComment(comment);
 
         String basePath = rootDir.getCanonicalPath();
         try {

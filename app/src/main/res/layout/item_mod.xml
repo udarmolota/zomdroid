@@ -67,6 +67,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
+        <!-- Update check (mods.ModUpdates): faded when current, green when Steam has a newer
+             version. Only on mods with a known Workshop ID. -->
+        <ImageButton
+            android:id="@+id/btn_mod_update"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/mods_update_check"
+            android:src="@drawable/ic_mod_update"
+            android:tint="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/btn_mod_delete"
             android:layout_width="40dp"

@@ -74,6 +74,8 @@ public class InstallerService extends Service implements TaskProgressListener {
     public static final String EXTRA_NATIVE_LIBS_URI = "com.zomdroid.InstallerService.EXTRA_NATIVE_LIBS_URI";
     public static final String EXTRA_SAVES_URI = "com.zomdroid.InstallerService.EXTRA_SAVES_URI";
     public static final String EXTRA_MODS_URI = "com.zomdroid.InstallerService.EXTRA_MODS_URI";
+    /** INSTALL_MOD_WITH_FIX: several archives in one task (ArrayList of Uri), e.g. mod updates. */
+    public static final String EXTRA_MODS_URIS = "com.zomdroid.InstallerService.EXTRA_MODS_URIS";
     public static final String EXTRA_CONTROLS_URI = "com.zomdroid.InstallerService.EXTRA_CONTROLS_URI";
     public static final String EXTRA_OUTPUT_URI = "com.zomdroid.InstallerService.EXTRA_OUTPUT_URI";
     public static final String EXTRA_DRIVER_URI = "com.zomdroid.InstallerService.EXTRA_DRIVER_URI";
@@ -1619,11 +1621,17 @@ public class InstallerService extends Service implements TaskProgressListener {
             return;
         }
 
-        Uri archiveUri = intent.getParcelableExtra(EXTRA_MODS_URI);
-        if (archiveUri == null) {
+        java.util.ArrayList<Uri> archiveUris = intent.getParcelableArrayListExtra(EXTRA_MODS_URIS);
+        if (archiveUris == null) {
+            archiveUris = new java.util.ArrayList<>();
+            Uri one = intent.getParcelableExtra(EXTRA_MODS_URI);
+            if (one != null) archiveUris.add(one);
+        }
+        if (archiveUris.isEmpty()) {
             finishWithError(taskTitle, "Archive URI is missing");
             return;
         }
+        final List<Uri> archives = archiveUris;
 
         // Determine install strategy based on instance build version
         String buildVersion = intent.getStringExtra(EXTRA_BUILD_VERSION);
@@ -1631,13 +1639,20 @@ public class InstallerService extends Service implements TaskProgressListener {
         Log.d("ModFix", "Install strategy: build=" + buildVersion + ", isBuild42=" + isBuild42);
         Log.d("ModFix", "=== doInstallModWithFix START ===");
         Log.d("ModFix", "buildVersion=" + buildVersion + ", isBuild42=" + isBuild42);
-        Log.d("ModFix", "archiveUri=" + archiveUri);
+        Log.d("ModFix", "archives=" + archives);
 
         executorService.submit(() -> {
+          List<String> names = new ArrayList<>();
+          for (Uri archiveUri : archives) {
             File tmpDir = new File(getCacheDir(), "mod_fix_tmp_" + System.currentTimeMillis());
             long archiveBytes = -1;
             try { archiveBytes = FileUtils.queryFileSize(getContentResolver(), archiveUri); } catch (RuntimeException ignored) {}
-            ImportJournal journal = ImportJournal.start(this, "install mod", extractZipName(archiveUri), archiveBytes);
+            String zipName = extractZipName(archiveUri);
+            names.add(zipName);
+            ImportJournal journal = ImportJournal.start(this, "install mod", zipName, archiveBytes);
+            // The Workshop item it came from, for the update check (ModUpdates); 0 when unknown.
+            com.zomdroid.mods.ModUpdates.Tag workshop =
+                    com.zomdroid.mods.ModUpdates.tagOf(getContentResolver(), archiveUri, zipName + ".zip");
             try {
                 // Step 1: Extract ZIP to temp dir, with progress, through the archive's directory
                 // (FileUtils.extractZipFromUri): no entry is held in memory, and the journal names
@@ -1703,11 +1718,10 @@ public class InstallerService extends Service implements TaskProgressListener {
                     // Step 7: lowercase aliases inside the mod + the doubled-path link. Repeated at
                     // every launch, because the doubled path spells out where the mod lives today.
                     com.zomdroid.patch.LowercasePathAliases.applyToMod(normalDest, new File(modsPath));
+                    com.zomdroid.mods.ModUpdates.writeMarker(normalDest, workshop.id, workshop.manifest, true);
                 }
 
                 journal.done();
-                finish(getString(R.string.mod_fix_installed), null);
-                notifyImportResult(getString(R.string.mod_fix_installed), extractZipName(archiveUri));
             } catch (Throwable e) {
                 // Throwable, not Exception: an OutOfMemoryError used to end the worker with no
                 // message at all, and the player saw nothing happen (report 21102026_0027).
@@ -1716,9 +1730,13 @@ public class InstallerService extends Service implements TaskProgressListener {
                         ? getString(R.string.install_mod_out_of_memory) : e.toString();
                 finishWithError(taskTitle, error);
                 notifyImportResult(getString(R.string.install_mod_failed_title), error);
+                return;
             } finally {
                 try { FileUtils.deleteDirectory(tmpDir); } catch (Exception ignored) {}
             }
+          }
+          finish(getString(R.string.mod_fix_installed), null);
+          notifyImportResult(getString(R.string.mod_fix_installed), String.join(", ", names));
         });
     }
 
@@ -1796,16 +1814,19 @@ public class InstallerService extends Service implements TaskProgressListener {
 
     // Extract mod name from ZIP filename via ContentResolver
     private String extractZipName(Uri uri) {
-        String name = null;
-        try (android.database.Cursor cursor = getContentResolver().query(
-                uri,
-                new String[]{android.provider.MediaStore.MediaColumns.DISPLAY_NAME},
-                null, null, null)) {
-            if (cursor != null && cursor.moveToFirst()) {
-                int idx = cursor.getColumnIndex(android.provider.MediaStore.MediaColumns.DISPLAY_NAME);
-                if (idx != -1) name = cursor.getString(idx);
-            }
-        } catch (Exception ignored) {}
+        String name = "file".equals(uri.getScheme()) && uri.getPath() != null
+                ? new File(uri.getPath()).getName() : null;
+        if (name == null) {
+            try (android.database.Cursor cursor = getContentResolver().query(
+                    uri,
+                    new String[]{android.provider.MediaStore.MediaColumns.DISPLAY_NAME},
+                    null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int idx = cursor.getColumnIndex(android.provider.MediaStore.MediaColumns.DISPLAY_NAME);
+                    if (idx != -1) name = cursor.getString(idx);
+                }
+            } catch (Exception ignored) {}
+        }
 
         if (name != null && name.toLowerCase().endsWith(".zip")) {
             name = name.substring(0, name.length() - 4);

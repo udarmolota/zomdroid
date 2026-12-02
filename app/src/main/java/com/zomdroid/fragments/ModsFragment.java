@@ -32,6 +32,7 @@ import com.zomdroid.GameActivity;
 import com.zomdroid.R;
 import com.zomdroid.game.GameInstance;
 import com.zomdroid.game.GameInstanceManager;
+import com.zomdroid.mods.ModUpdates;
 import com.zomdroid.mods.PzModList;
 import com.zomdroid.mods.PzModSorter;
 
@@ -92,6 +93,14 @@ public class ModsFragment extends Fragment {
     /** Mods of the instance the selected list belongs to, and the build rules it was read with. */
     private List<PzModList.Mod> mods = new ArrayList<>();
     private Map<String, PzModList.Mod> byId = new java.util.HashMap<>();
+    /** Workshop IDs of the listed mods by folder (0: unknown, no update check); see ModUpdates. */
+    private final Map<File, Long> workshopIds = new java.util.HashMap<>();
+    /** The update check's answers, and the folders being asked about now. */
+    private final Map<File, ModUpdates.Status> updates = new java.util.HashMap<>();
+    private final Set<File> checking = new HashSet<>();
+    /** Instances whose mods were already matched with the zips in Downloads this visit. */
+    private final Set<String> backfilled = new HashSet<>();
+    private View btnCheckUpdates;
 
     /** One list the spinner offers: an instance's default.txt or one of its worlds. */
     private static final class Entry {
@@ -145,6 +154,8 @@ public class ModsFragment extends Fragment {
         btnDisableAll = v.findViewById(R.id.btn_mods_disable_all);
         btnEnableAll.setOnClickListener(x -> enableAllShown());
         btnDisableAll.setOnClickListener(x -> disableAllShown());
+        btnCheckUpdates = v.findViewById(R.id.btn_mods_check_updates);
+        btnCheckUpdates.setOnClickListener(x -> checkAllUpdates());
         btnExport = v.findViewById(R.id.btn_mods_export);
         llSelect = v.findViewById(R.id.ll_mods_select);
         tvHint = v.findViewById(R.id.tv_mods_hint);
@@ -393,6 +404,7 @@ public class ModsFragment extends Fragment {
             btnSort.setEnabled(false);
             btnEnableAll.setEnabled(false);
             btnDisableAll.setEnabled(false);
+            btnCheckUpdates.setEnabled(false);
             btnExport.setEnabled(false);
             if (selecting) setSelecting(false);
             adapter.notifyDataSetChanged();
@@ -401,6 +413,10 @@ public class ModsFragment extends Fragment {
         File zomboid = zomboidDir(e.instance);
         mods = PzModList.installed(zomboid, PzModList.gameVersion(zomboid), !"41".equals(e.instance.getBuildVersion()));
         byId = PzModList.byId(mods);
+        workshopIds.clear();
+        for (PzModList.Mod m : mods) workshopIds.put(m.folder, ModUpdates.workshopId(m.folder));
+        backfillOnce(e.instance, mods);
+        btnCheckUpdates.setEnabled(!mods.isEmpty());
         List<String> order = PzModList.readOrder(e.target.file);
         tvUnreadable.setVisibility(order == null ? View.VISIBLE : View.GONE);
         editable = !running && order != null;
@@ -434,6 +450,146 @@ public class ModsFragment extends Fragment {
         tvEmpty.setVisibility(mods.isEmpty() && active.isEmpty() ? View.VISIBLE : View.GONE);
         if (selecting) updateSelection();
         adapter.notifyDataSetChanged();
+    }
+
+    // ---- Workshop updates (mods.ModUpdates) ----
+
+    /**
+     * Mods installed before the update check came get their Workshop ID from the zips our Steam
+     * download left in Downloads, once per instance per visit, off the UI thread.
+     */
+    private void backfillOnce(GameInstance gi, List<PzModList.Mod> all) {
+        if (!backfilled.add(gi.getName())) return;
+        List<File> dirs = new ArrayList<>();
+        for (PzModList.Mod m : all) if (workshopIds.get(m.folder) == 0) dirs.add(m.folder);
+        if (dirs.isEmpty()) return;
+        File downloads = com.zomdroid.steam.SteamGameDownloader.getDownloadsDir();
+        new Thread(() -> {
+            int found = ModUpdates.backfill(dirs, downloads);
+            if (found > 0) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (isAdded()) refresh();
+            });
+        }, "zd-mod-ids").start();
+    }
+
+    /** The installed mods of the list with a Workshop ID. */
+    private List<PzModList.Mod> workshopMods() {
+        List<PzModList.Mod> out = new ArrayList<>();
+        for (PzModList.Mod m : mods) {
+            Long id = workshopIds.get(m.folder);
+            if (id != null && id != 0) out.add(m);
+        }
+        return out;
+    }
+
+    private void checkAllUpdates() {
+        List<PzModList.Mod> list = workshopMods();
+        if (list.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.mods_update_steam_only, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        checkUpdates(list, true);
+    }
+
+    /** Asks Steam about these mods off the UI thread; {@code summary}: then say what was found. */
+    private void checkUpdates(List<PzModList.Mod> list, boolean summary) {
+        List<File> dirs = new ArrayList<>();
+        for (PzModList.Mod m : list) dirs.add(m.folder);
+        checking.addAll(dirs);
+        adapter.notifyDataSetChanged();
+        android.content.Context app = requireContext().getApplicationContext();
+        new Thread(() -> {
+            Map<File, ModUpdates.Status> result = ModUpdates.check(dirs);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                checking.removeAll(dirs);
+                updates.putAll(result);
+                if (!isAdded()) return;
+                adapter.notifyDataSetChanged();
+                List<PzModList.Mod> outdated = new ArrayList<>();
+                boolean unknown = false;
+                for (PzModList.Mod m : list) {
+                    ModUpdates.Status st = result.get(m.folder);
+                    if (st == ModUpdates.Status.UPDATE) outdated.add(m);
+                    else if (st != ModUpdates.Status.CURRENT) unknown = true;
+                }
+                if (!outdated.isEmpty()) {
+                    if (summary) offerUpdates(outdated);
+                    else Toast.makeText(app, R.string.mods_update_available_one, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(app, unknown ? R.string.mods_update_failed
+                            : summary ? R.string.mods_update_all_current : R.string.mods_update_current_one,
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        }, "zd-mod-updates").start();
+    }
+
+    /** "Updates for N mods" with their names, then the Steam download installing into this instance. */
+    private void offerUpdates(List<PzModList.Mod> outdated) {
+        StringBuilder names = new StringBuilder();
+        for (PzModList.Mod m : outdated) names.append("\u2022 ").append(m.name).append('\n');
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Zomdroid_ButtonDialog)
+                .setTitle(getString(R.string.mods_update_found, outdated.size()))
+                .setMessage(names.toString().trim())
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.mods_update_download, (d, w) -> downloadUpdates(outdated))
+                .show();
+    }
+
+    private void downloadUpdates(List<PzModList.Mod> outdated) {
+        Entry e = current();
+        if (e == null) return;
+        if (GameActivity.hasGameJvm()) {
+            Toast.makeText(requireContext(), R.string.mods_game_running, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (com.zomdroid.steam.SteamDownloadState.get().isDownloading()) {
+            Toast.makeText(requireContext(), R.string.mods_update_busy, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        // One Workshop item can hold several mods: its ID once.
+        Set<Long> ids = new java.util.LinkedHashSet<>();
+        for (PzModList.Mod m : outdated) {
+            Long id = workshopIds.get(m.folder);
+            if (id != null && id != 0) ids.add(id);
+            updates.remove(m.folder);   // asked again after the install
+        }
+        if (ids.isEmpty()) return;
+        StringBuilder text = new StringBuilder();
+        for (Long id : ids) text.append(id).append(' ');
+        Bundle args = new Bundle();
+        args.putString(SteamDownloadFragment.ARG_MOD_IDS, text.toString().trim());
+        args.putString(SteamDownloadFragment.ARG_INSTALL_INSTANCE, e.instance.getName());
+        View root = getView();
+        if (root != null) Navigation.findNavController(root).navigate(R.id.action_download_steam, args);
+    }
+
+    /** Ties a mod without an ID to its Workshop item: a link or the number, typed or pasted. */
+    private void linkToWorkshop(PzModList.Mod m) {
+        EditText input = new EditText(requireContext());
+        input.setHint(R.string.mods_update_link_hint);
+        input.setSingleLine(true);
+        float dp = getResources().getDisplayMetrics().density;
+        android.widget.FrameLayout box = new android.widget.FrameLayout(requireContext());
+        int pad = Math.round(24 * dp);
+        box.setPadding(pad, Math.round(8 * dp), pad, 0);
+        box.addView(input);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(m.name)
+                .setView(box)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    List<Long> ids = com.zomdroid.steam.SteamModDownloader.parseWorkshopIds(input.getText().toString());
+                    if (ids.isEmpty()) {
+                        Toast.makeText(requireContext(), R.string.mods_update_link_bad, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    ModUpdates.writeMarker(m.folder, ids.get(0), 0, false);
+                    updates.remove(m.folder);
+                    refresh();
+                    checkUpdates(java.util.Collections.singletonList(m), false);
+                })
+                .show();
     }
 
     // ---- PZ Optimization ----
@@ -895,6 +1051,9 @@ public class ModsFragment extends Fragment {
             if (!m.author.isEmpty()) sb.append(getString(R.string.mods_author, m.author)).append('\n');
             sb.append(getString(R.string.mods_id, m.id)).append('\n');
             sb.append(getString(R.string.mods_folder, m.folder.getName())).append('\n');
+            Long wid = workshopIds.get(m.folder);
+            sb.append(wid != null && wid != 0 ? getString(R.string.mods_workshop_id, String.valueOf(wid))
+                    : getString(R.string.mods_update_steam_only)).append('\n');
             if (!m.versionMin.isEmpty() || !m.versionMax.isEmpty())
                 sb.append(getString(R.string.mods_versions,
                         (m.versionMin.isEmpty() ? "…" : m.versionMin) + " – " + (m.versionMax.isEmpty() ? "…" : m.versionMax))).append('\n');
@@ -944,6 +1103,14 @@ public class ModsFragment extends Fragment {
         if (r.mod != null && r.mod.rangeOnly && editable && !gameVersionOfList().isEmpty()) {
             PzModList.Mod m = r.mod;
             b.setNeutralButton(R.string.mods_allow_build, (d, w) -> allowOnBuild(m));
+        }
+        // No Workshop ID yet: the player can give it (a mod installed before, or from elsewhere).
+        if (r.mod != null) {
+            Long wid = workshopIds.get(r.mod.folder);
+            if (wid == null || wid == 0) {
+                PzModList.Mod m = r.mod;
+                b.setNegativeButton(R.string.mods_update_link, (d, w) -> linkToWorkshop(m));
+            }
         }
         b.show();
     }
@@ -1035,6 +1202,27 @@ public class ModsFragment extends Fragment {
             MaterialSwitch sw = v.findViewById(R.id.sw_mod);
             ImageButton del = v.findViewById(R.id.btn_mod_delete);
             ImageView drag = v.findViewById(R.id.iv_mod_drag);
+            ImageButton upd = v.findViewById(R.id.btn_mod_update);
+            Long wid = r.mod != null ? workshopIds.get(r.mod.folder) : null;
+            if (selecting || wid == null || wid == 0) {
+                upd.setVisibility(View.GONE);
+            } else {
+                upd.setVisibility(View.VISIBLE);
+                ModUpdates.Status st = updates.get(r.mod.folder);
+                boolean busy = checking.contains(r.mod.folder);
+                upd.setImageTintList(st == ModUpdates.Status.UPDATE
+                        ? android.content.res.ColorStateList.valueOf(0xFF4CAF50) : null);   // green: an update
+                upd.setAlpha(busy ? 0.3f : st == ModUpdates.Status.CURRENT ? 0.45f : 1f);
+                upd.setEnabled(!busy);
+                PzModList.Mod mod = r.mod;
+                upd.setOnClickListener(x -> {
+                    if (updates.get(mod.folder) == ModUpdates.Status.UPDATE) {
+                        offerUpdates(java.util.Collections.singletonList(mod));
+                    } else {
+                        checkUpdates(java.util.Collections.singletonList(mod), false);
+                    }
+                });
+            }
             if (selecting) {
                 boolean pickable = r.mod != null;
                 cb.setVisibility(View.VISIBLE);
@@ -1094,6 +1282,7 @@ public class ModsFragment extends Fragment {
             android.widget.CheckBox cb = v.findViewById(R.id.cb_mod);
             v.findViewById(R.id.sw_mod).setVisibility(View.GONE);
             v.findViewById(R.id.btn_mod_delete).setVisibility(View.GONE);
+            v.findViewById(R.id.btn_mod_update).setVisibility(View.GONE);
             v.findViewById(R.id.iv_mod_drag).setVisibility(View.GONE);
             row.setAlpha(1f);
             row.setOnLongClickListener(null);

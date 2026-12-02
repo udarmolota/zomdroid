@@ -82,6 +82,16 @@
             android:tooltipText="@string/mods_disable_all"
             app:icon="@drawable/ic_mods_disable_all" />
 
+        <!-- Check every Steam mod of the list for a newer version (mods.ModUpdates). -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_mods_check_updates"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/mods_update_check_all"
+            android:tooltipText="@string/mods_update_check_all"
+            app:icon="@drawable/ic_mod_update" />
+
         <!-- Export: pick mods, pack them into one ZIP in Downloads/zomdroid. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_mods_export"

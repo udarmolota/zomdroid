@@ -904,4 +904,20 @@
     <string name="mods_copy_check_all">全部选择</string>
     <string name="workshop_offline">无法连接到 Steam。创意工坊仅在联网时可用。</string>
     <string name="workshop_retry">重试</string>
+    <!-- Mods screen: Workshop update check (mods.ModUpdates). -->
+    <string name="mods_update_check">检查更新</string>
+    <string name="mods_update_check_all">检查模组更新</string>
+    <string name="mods_update_steam_only">仅限 Steam 检查</string>
+    <string name="mods_update_failed">Steam 没有响应，请重试。</string>
+    <string name="mods_update_all_current">所有模组都是最新的。</string>
+    <string name="mods_update_available_one">有更新：点击绿色图标。</string>
+    <string name="mods_update_current_one">此模组已是最新。</string>
+    <string name="mods_update_found">%1$d 个模组有更新</string>
+    <string name="mods_update_download">下载并安装</string>
+    <string name="mods_update_busy">Steam 下载正在进行。</string>
+    <string name="mods_update_installing">正在安装更新…</string>
+    <string name="mods_update_link">关联到创意工坊</string>
+    <string name="mods_update_link_hint">创意工坊链接或 ID</string>
+    <string name="mods_update_link_bad">这里没有创意工坊 ID。</string>
+    <string name="mods_workshop_id">创意工坊：%1$s</string>
 </resources>
