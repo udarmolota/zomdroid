@@ -287,6 +287,17 @@ public class LauncherFragment extends Fragment {
                                 });
                     }
 
+                    // Delete in the theme's error colour: a warning before it is tapped.
+                    MenuItem deleteItem = popupMenu.getMenu().findItem(R.id.action_game_instance_delete);
+                    if (deleteItem != null) {
+                        android.text.SpannableString red = new android.text.SpannableString(deleteItem.getTitle());
+                        red.setSpan(new android.text.style.ForegroundColorSpan(
+                                        com.google.android.material.color.MaterialColors.getColor(requireContext(),
+                                                androidx.appcompat.R.attr.colorError, 0xFFE04040)),
+                                0, red.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        deleteItem.setTitle(red);
+                    }
+
                     popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
                         @Override
                         public boolean onMenuItemClick(MenuItem item) {
