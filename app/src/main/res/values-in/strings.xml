@@ -650,6 +650,10 @@
     <string name="vibrate_on_touch_switch_label">Getar saat menekan tombol</string>
     <string name="reverse_landscape_label">Balik gambar (180°)</string>
     <string name="reverse_landscape_hint">Game tetap dalam satu orientasi lanskap dan tidak berputar mengikuti ponsel. Aktifkan jika gamepad atau penyangga memegang ponsel terbalik.</string>
+    <string name="gyro_aim_label">Bidik dengan giroskop (mode gamepad, uji)</string>
+    <string name="gyro_aim_hint">Selama stik kanan menahan sikap bertarung, memutar ponsel ke kiri atau kanan memutar bidikan. Arahkan stik secara kasar, lalu sempurnakan dengan ponsel; melepas stik membatalkan putaran.</string>
+    <string name="gyro_aim_sensitivity">Sensitivitas giroskop: %1$.1f</string>
+    <string name="gyro_aim_invert_label">Giroskop: putar ke arah sebaliknya</string>
     <string name="new_game_instance_analyzing">Menganalisis file game, harap tunggu…</string>
     <string name="new_game_instance_detect_failed">Tidak dapat membaca ZIP game. Pastikan itu arsip Project Zomboid yang valid dan coba lagi.</string>
 

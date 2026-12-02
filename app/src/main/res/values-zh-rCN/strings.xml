@@ -631,6 +631,10 @@
     <string name="vibrate_on_touch_switch_label">按下按钮时振动</string>
     <string name="reverse_landscape_label">画面翻转（180°）</string>
     <string name="reverse_landscape_hint">游戏固定为一个横屏方向，不会随手机旋转。如果你的手柄或支架把手机反着夹，就打开它。</string>
+    <string name="gyro_aim_label">陀螺仪瞄准（手柄模式，测试）</string>
+    <string name="gyro_aim_hint">右摇杆保持战斗姿态时，向左或向右转动手机即可转动瞄准方向。先用摇杆大致指向，再用手机微调；松开摇杆后转动量会清零。</string>
+    <string name="gyro_aim_sensitivity">陀螺仪灵敏度：%1$.1f</string>
+    <string name="gyro_aim_invert_label">陀螺仪：反向转动</string>
     <string name="new_game_instance_analyzing">正在分析游戏文件，请稍候…</string>
     <string name="new_game_instance_detect_failed">无法读取游戏 ZIP。请确认它是有效的 Project Zomboid 压缩包后重试。</string>
 

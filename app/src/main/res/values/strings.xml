@@ -205,6 +205,10 @@
     <string name="vibrate_on_touch_switch_label">Vibrate on button press</string>
     <string name="reverse_landscape_label">Mirror the picture (180°)</string>
     <string name="reverse_landscape_hint">The game stays in one landscape and does not turn with the phone. Turn on if your gamepad or cradle holds the phone the other way up.</string>
+    <string name="gyro_aim_label">Gyroscope aim (gamepad mode, test)</string>
+    <string name="gyro_aim_hint">While the right stick holds the combat stance, turning the phone left or right turns the aim. Point the stick roughly, then finish with the phone; letting the stick go drops the turn. Works with the on-screen gamepad and with gamepads that hold the phone.</string>
+    <string name="gyro_aim_sensitivity">Gyroscope sensitivity: %1$.1f</string>
+    <string name="gyro_aim_invert_label">Gyroscope: turn the other way</string>
     <string name="touch_controls_enabled_toast">Touch controls enabled</string>
     <string name="touch_controls_disabled_toast">Touch controls disabled</string>
     <string name="fragment_label_touch_controls">Touch Controls</string>

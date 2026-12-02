@@ -68,13 +68,13 @@ public class StickControlElement extends AbstractControlElement {
             case GAMEPAD:
                 switch (getBindingStick()) {
                     case LEFT_JOYSTICK: {
-                        InputNativeInterface.sendJoystickAxis(GLFWBinding.GAMEPAD_AXIS_LX.code, nx);
-                        InputNativeInterface.sendJoystickAxis(GLFWBinding.GAMEPAD_AXIS_LY.code, ny);
+                        GyroAim.get().axis(GLFWBinding.GAMEPAD_AXIS_LX.code, nx);
+                        GyroAim.get().axis(GLFWBinding.GAMEPAD_AXIS_LY.code, ny);
                         break;
                     }
                     case RIGHT_JOYSTICK: {
-                        InputNativeInterface.sendJoystickAxis(GLFWBinding.GAMEPAD_AXIS_RX.code, nx);
-                        InputNativeInterface.sendJoystickAxis(GLFWBinding.GAMEPAD_AXIS_RY.code, ny);
+                        GyroAim.get().axis(GLFWBinding.GAMEPAD_AXIS_RX.code, nx);
+                        GyroAim.get().axis(GLFWBinding.GAMEPAD_AXIS_RY.code, ny);
                         break;
                     }
                 }

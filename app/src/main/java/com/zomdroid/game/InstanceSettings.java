@@ -220,6 +220,34 @@ public class InstanceSettings {
         prefs.edit().putBoolean(keyPrefix + "reverse_landscape", enabled).apply();
     }
 
+    // --- Gyroscope aim (prototype) ---------------------------------------------------------
+    // Gamepad mode only: while LT is held, turning the phone turns the aim. Off by default.
+
+    public boolean isGyroAim() {
+        return prefs.getBoolean(keyPrefix + "gyro_aim", false);
+    }
+
+    public void setGyroAim(boolean enabled) {
+        prefs.edit().putBoolean(keyPrefix + "gyro_aim", enabled).apply();
+    }
+
+    public float getGyroAimSensitivity() {
+        return prefs.getFloat(keyPrefix + "gyro_aim_sensitivity",
+                com.zomdroid.input.GyroAim.SENSITIVITY_DEFAULT);
+    }
+
+    public void setGyroAimSensitivity(float sensitivity) {
+        prefs.edit().putFloat(keyPrefix + "gyro_aim_sensitivity", sensitivity).apply();
+    }
+
+    public boolean isGyroAimInverted() {
+        return prefs.getBoolean(keyPrefix + "gyro_aim_inverted", false);
+    }
+
+    public void setGyroAimInverted(boolean inverted) {
+        prefs.edit().putBoolean(keyPrefix + "gyro_aim_inverted", inverted).apply();
+    }
+
     /** The fixed orientation the game and the controls editor are shown in. */
     public int screenOrientation() {
         return isReverseLandscape()

@@ -1039,6 +1039,42 @@
                     android:textSize="12sp"
                     android:textColor="?android:attr/textColorSecondary"/>
 
+                <!-- Gyroscope aim (prototype) -->
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/gyro_aim_switch"
+                    android:textStyle="bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/gyro_aim_label"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gyro_aim_hint"
+                    android:textSize="12sp"
+                    android:textColor="?android:attr/textColorSecondary"/>
+
+                <TextView
+                    android:id="@+id/gyro_aim_sensitivity_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"/>
+
+                <SeekBar
+                    android:id="@+id/gyro_aim_sensitivity_seek"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/gyro_aim_invert_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/gyro_aim_invert_label"/>
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

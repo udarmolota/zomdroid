@@ -649,6 +649,10 @@
     <string name="vibrate_on_touch_switch_label">Vibrar ao pressionar botão</string>
     <string name="reverse_landscape_label">Girar a imagem (180°)</string>
     <string name="reverse_landscape_hint">O jogo fica fixo em uma orientação paisagem e não gira com o celular. Ative se o seu controle ou suporte segura o celular de cabeça para baixo.</string>
+    <string name="gyro_aim_label">Mira por giroscópio (modo controle, teste)</string>
+    <string name="gyro_aim_hint">Enquanto o analógico direito mantém a postura de combate, girar o celular para a esquerda ou direita gira a mira. Aponte o analógico de forma aproximada e ajuste com o celular; soltar o analógico descarta o giro.</string>
+    <string name="gyro_aim_sensitivity">Sensibilidade do giroscópio: %1$.1f</string>
+    <string name="gyro_aim_invert_label">Giroscópio: girar no sentido contrário</string>
     <string name="new_game_instance_analyzing">Analisando o arquivo do jogo, aguarde…</string>
     <string name="new_game_instance_detect_failed">Não foi possível ler o ZIP do jogo. Verifique se é um arquivo válido do Project Zomboid e tente novamente.</string>
 

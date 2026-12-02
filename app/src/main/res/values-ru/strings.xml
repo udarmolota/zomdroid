@@ -649,6 +649,10 @@
     <string name="vibrate_on_touch_switch_label">Вибрация при нажатии</string>
     <string name="reverse_landscape_label">Зеркальная ориентация (180°)</string>
     <string name="reverse_landscape_hint">Игра держит одну альбомную ориентацию и не поворачивается вместе с телефоном. Включи, если геймпад или держатель фиксирует телефон «вверх ногами».</string>
+    <string name="gyro_aim_label">Прицел гироскопом (режим геймпада, тест)</string>
+    <string name="gyro_aim_hint">Пока правый стик держит боевую стойку, поворот телефона влево или вправо поворачивает прицел. Стиком задайте направление грубо, телефоном доведите; отпустили стик — поворот сбрасывается. Работает с экранным геймпадом и с геймпадами, которые держат телефон.</string>
+    <string name="gyro_aim_sensitivity">Чувствительность гироскопа: %1$.1f</string>
+    <string name="gyro_aim_invert_label">Гироскоп: поворачивать в другую сторону</string>
     <string name="new_game_instance_analyzing">Анализ файла игры, подождите…</string>
     <string name="new_game_instance_detect_failed">Не удалось прочитать ZIP игры. Убедитесь, что это корректный архив Project Zomboid, и попробуйте снова.</string>
 

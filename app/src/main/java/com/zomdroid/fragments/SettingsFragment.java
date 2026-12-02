@@ -538,6 +538,29 @@ public class SettingsFragment extends Fragment {
         binding.reverseLandscapeSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
                 settings.setReverseLandscape(isChecked));
 
+        // Gyroscope aim (prototype). The bar runs in tenths over the allowed range.
+        final float gyroMin = com.zomdroid.input.GyroAim.SENSITIVITY_MIN;
+        final float gyroMax = com.zomdroid.input.GyroAim.SENSITIVITY_MAX;
+        binding.gyroAimSwitch.setChecked(settings.isGyroAim());
+        binding.gyroAimSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
+                settings.setGyroAim(isChecked));
+        binding.gyroAimInvertSwitch.setChecked(settings.isGyroAimInverted());
+        binding.gyroAimInvertSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
+                settings.setGyroAimInverted(isChecked));
+        binding.gyroAimSensitivitySeek.setMax(Math.round((gyroMax - gyroMin) * 10));
+        binding.gyroAimSensitivitySeek.setProgress(Math.round((settings.getGyroAimSensitivity() - gyroMin) * 10));
+        binding.gyroAimSensitivityLabel.setText(getString(R.string.gyro_aim_sensitivity,
+                settings.getGyroAimSensitivity()));
+        binding.gyroAimSensitivitySeek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                float value = gyroMin + progress / 10f;
+                binding.gyroAimSensitivityLabel.setText(getString(R.string.gyro_aim_sensitivity, value));
+                if (fromUser) settings.setGyroAimSensitivity(value);
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar bar) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {}
+        });
+
         binding.settingsJargsInfo.setOnClickListener(v -> {
             new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                     .setTitle(getString(R.string.jvm_args_dialog_title))

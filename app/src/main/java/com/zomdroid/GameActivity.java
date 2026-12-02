@@ -601,7 +601,8 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
     // Forward every gamepad axis event to the native input interface
     @Override
     public void onGamepadAxis(int axis, float value) {
-        InputNativeInterface.sendJoystickAxis(axis, value);
+        // Through the gyroscope aim: it has to see the right stick.
+        com.zomdroid.input.GyroAim.get().axis(axis, value);
     }
 
     // Forward every gamepad dpad event to the native input interface
@@ -748,6 +749,12 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
     protected void onResume() {
         super.onResume();
         if (gamepadManager != null)  gamepadManager.register();
+        String gyroInstance = getIntent().getStringExtra(EXTRA_GAME_INSTANCE_NAME);
+        if (gyroInstance != null) {
+            com.zomdroid.game.InstanceSettings gyro = new com.zomdroid.game.InstanceSettings(gyroInstance);
+            com.zomdroid.input.GyroAim.get().start(this, gyro.isGyroAim(), gyro.getGyroAimSensitivity(),
+                    gyro.isGyroAimInverted());
+        }
         if (keyboardManager != null) keyboardManager.register();
         if (cursorOptionsFile != null) {
             cursorHandler.removeCallbacks(cursorOptionCheck);
@@ -766,6 +773,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
 
     @Override
     protected void onPause() {
+        com.zomdroid.input.GyroAim.get().stop();
         if (gamepadManager != null)  gamepadManager.unregister();
         if (keyboardManager != null) keyboardManager.unregister();
         cursorHandler.removeCallbacks(cursorOptionCheck);
