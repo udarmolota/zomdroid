@@ -247,9 +247,19 @@ public class DpadControlElement extends AbstractControlElement {
                 this.bindings.toArray(new GLFWBinding[0]), null, this.drawable.color,
                 this.drawable.alpha,
                 this.inputType, ControlElementDescription.Icon.NO_ICON, false,
-                ControlElementDescription.DEFAULT_SENSITIVITY, ControlElementDescription.DEFAULT_STYLE,
+                ControlElementDescription.DEFAULT_SENSITIVITY, this.drawable.style,
                 this.drawable.iconFile, this.drawable.noTint, false, false, false,
                 this.drawable.iconScale);
+    }
+
+    /** Console draws four round keys with arrows; every other style is the outlined cross. */
+    public void setStyle(ControlElementDescription.Style style) {
+        this.drawable.style = (style != null) ? style : ControlElementDescription.DEFAULT_STYLE;
+        this.parentView.invalidate();
+    }
+
+    public ControlElementDescription.Style getStyle() {
+        return this.drawable.style;
     }
 
     /** Replace the drawn cross with a user-supplied image from controls/icons (null clears it). */
@@ -298,7 +308,10 @@ public class DpadControlElement extends AbstractControlElement {
         private float x;
         private float y;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint consolePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
+        private final Path arrow = new Path();
+        private ControlElementDescription.Style style = ControlElementDescription.DEFAULT_STYLE;
         private String iconFile;        // user image filename in controls/icons, or null for the drawn cross
         private boolean noTint;         // keep the custom image's original colors when true
         private float iconScale = 1f;   // custom image size relative to the footprint (editor slider)
@@ -314,6 +327,7 @@ public class DpadControlElement extends AbstractControlElement {
                     description.centerYRelative * parentView.getHeight());
 
             this.paint.setStyle(Paint.Style.STROKE);
+            if (description.style != null) this.style = description.style;
 
             this.iconScale = description.iconScaleOrDefault();
             if (description.iconFile != null && !description.iconFile.isEmpty()) {
@@ -404,6 +418,11 @@ public class DpadControlElement extends AbstractControlElement {
                 return;
             }
 
+            if (this.style == ControlElementDescription.Style.CONSOLE) {
+                drawConsole(canvas);
+                return;
+            }
+
             // Outline
             int oldColor = this.paint.getColor();
             int oldAlpha = this.paint.getAlpha();
@@ -421,6 +440,48 @@ public class DpadControlElement extends AbstractControlElement {
             this.paint.setAlpha(oldAlpha);
             this.paint.setStrokeWidth(oldStroke);
             canvas.drawPath(this.path, this.paint);
+        }
+
+        /** Console: a round key on each arm, with an arrow pointing its way. */
+        private void drawConsole(Canvas canvas) {
+            float t = this.size / 6f, reach = this.size / 2f - t;
+            drawConsoleKey(canvas, 0, -1, t, reach);
+            drawConsoleKey(canvas, 0, 1, t, reach);
+            drawConsoleKey(canvas, -1, 0, t, reach);
+            drawConsoleKey(canvas, 1, 0, t, reach);
+        }
+
+        private void drawConsoleKey(Canvas canvas, int dx, int dy, float t, float reach) {
+            float cx = this.centerX + dx * reach, cy = this.centerY + dy * reach;
+            Paint p = this.consolePaint;
+            p.setColorFilter(this.colorFilter);
+            float stroke = this.paint.getStrokeWidth();
+
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(ControlElementDescription.CONSOLE_FILL_COLOR);
+            p.setAlpha(Math.round(this.alpha / 3f));
+            canvas.drawCircle(cx, cy, t, p);
+
+            p.setStyle(Paint.Style.STROKE);
+            p.setColor(android.graphics.Color.rgb(40, 40, 40));
+            p.setAlpha(Math.min(this.alpha, OUTLINE_ALPHA));
+            p.setStrokeWidth(stroke + OUTLINE_EXTRA_PX * parentView.pixelScale);
+            canvas.drawCircle(cx, cy, t, p);
+            p.setColor(this.color);
+            p.setAlpha(this.alpha);
+            p.setStrokeWidth(stroke);
+            canvas.drawCircle(cx, cy, t, p);
+
+            float tip = t * 0.45f, back = t * 0.25f, half = t * 0.38f;
+            this.arrow.reset();
+            this.arrow.moveTo(cx + dx * tip, cy + dy * tip);
+            this.arrow.lineTo(cx - dx * back - dy * half, cy - dy * back + dx * half);
+            this.arrow.lineTo(cx - dx * back + dy * half, cy - dy * back - dx * half);
+            this.arrow.close();
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(ControlElementDescription.CONSOLE_LABEL_COLOR);
+            p.setAlpha(this.alpha);
+            canvas.drawPath(this.arrow, p);
         }
 
         public void setColor(int color) {

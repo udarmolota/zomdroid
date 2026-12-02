@@ -15,6 +15,7 @@
     <string name="ctl_style_outline">描边</string>
     <string name="ctl_style_filled">填充</string>
     <string name="ctl_style_glass">玻璃</string>
+    <string name="ctl_style_console">主机</string>
     <string name="ctl_key_space">空格</string>
     <string name="ctl_key_left">左 %1$s</string>
     <string name="ctl_key_right">右 %1$s</string>

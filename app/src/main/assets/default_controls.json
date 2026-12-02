@@ -34,6 +34,7 @@
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "type": "DPAD"
   },
   {
@@ -47,6 +48,7 @@
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "text": "LB",
     "type": "BUTTON_RECT"
   },
@@ -61,6 +63,7 @@
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "text": "RB",
     "type": "BUTTON_RECT"
   },
@@ -71,10 +74,11 @@
     ],
     "centerXRelative": 0.825,
     "centerYRelative": 0.525,
-    "color": -3355444,
+    "color": -10436544,
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "text": "A",
     "type": "BUTTON_CIRCLE"
   },
@@ -85,10 +89,11 @@
     ],
     "centerXRelative": 0.875,
     "centerYRelative": 0.425,
-    "color": -3355444,
+    "color": -2080704,
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "text": "B",
     "type": "BUTTON_CIRCLE"
   },
@@ -99,10 +104,11 @@
     ],
     "centerXRelative": 0.775,
     "centerYRelative": 0.425,
-    "color": -3355444,
+    "color": -12545808,
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "text": "X",
     "type": "BUTTON_CIRCLE"
   },
@@ -113,10 +119,11 @@
     ],
     "centerXRelative": 0.825,
     "centerYRelative": 0.325,
-    "color": -3355444,
+    "color": -997328,
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "text": "Y",
     "type": "BUTTON_CIRCLE"
   },
@@ -131,6 +138,7 @@
     "icon": "GAMEPAD_BACK_ICON",
     "inputType": "GAMEPAD",
     "scale": 0.75,
+    "style": "CONSOLE",
     "text": "A",
     "type": "BUTTON_CIRCLE"
   },
@@ -145,6 +153,7 @@
     "icon": "GAMEPAD_START_ICON",
     "inputType": "GAMEPAD",
     "scale": 0.75,
+    "style": "CONSOLE",
     "text": "A",
     "type": "BUTTON_CIRCLE"
   },
@@ -159,6 +168,7 @@
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 0.75,
+    "style": "CONSOLE",
     "text": "L",
     "type": "BUTTON_CIRCLE"
   },
@@ -173,6 +183,7 @@
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 0.75,
+    "style": "CONSOLE",
     "text": "R",
     "type": "BUTTON_CIRCLE"
   },
@@ -187,6 +198,7 @@
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "text": "LT",
     "type": "BUTTON_RECT"
   },
@@ -201,6 +213,7 @@
     "icon": "NO_ICON",
     "inputType": "GAMEPAD",
     "scale": 1.0,
+    "style": "CONSOLE",
     "text": "RT",
     "type": "BUTTON_RECT"
   },
@@ -215,6 +228,7 @@
     "icon": "NO_ICON",
     "inputType": "MNK",
     "scale": 0.6,
+    "style": "CONSOLE",
     "text": "V",
     "type": "BUTTON_CIRCLE"
   },
@@ -229,6 +243,7 @@
     "icon": "NO_ICON",
     "inputType": "MNK",
     "scale": 0.6,
+    "style": "CONSOLE",
     "text": "KB",
     "type": "BUTTON_CIRCLE"
   },
@@ -243,6 +258,7 @@
     "icon": "NO_ICON",
     "inputType": "MNK",
     "scale": 0.6,
+    "style": "CONSOLE",
     "text": "F10",
     "type": "BUTTON_CIRCLE"
   }

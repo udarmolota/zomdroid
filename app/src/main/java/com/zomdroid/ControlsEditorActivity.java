@@ -489,6 +489,32 @@ public class ControlsEditorActivity extends AppCompatActivity {
                         binding.elementIconS.setVisibility(View.GONE);
                         binding.elementStyleTv.setVisibility(View.GONE);
                         binding.elementStyleS.setVisibility(View.GONE);
+                        // The composite D-pad has two looks: the cross, or Console's round keys.
+                        if (element instanceof com.zomdroid.input.DpadControlElement) {
+                            final com.zomdroid.input.DpadControlElement dpad =
+                                    (com.zomdroid.input.DpadControlElement) element;
+                            binding.elementStyleTv.setVisibility(View.VISIBLE);
+                            binding.elementStyleS.setVisibility(View.VISIBLE);
+                            ArrayAdapter<ControlElementDescription.Style> dpadStyles = new ControlLabels.Adapter<>(
+                                    ControlsEditorActivity.this, R.layout.spinner_item,
+                                    new ControlElementDescription.Style[] {
+                                            ControlElementDescription.Style.OUTLINE,
+                                            ControlElementDescription.Style.CONSOLE},
+                                    st -> ControlLabels.style(ControlsEditorActivity.this, st));
+                            binding.elementStyleS.setAdapter(dpadStyles);
+                            binding.elementStyleS.setOnItemSelectedListener(null);
+                            binding.elementStyleS.setSelection(
+                                    dpad.getStyle() == ControlElementDescription.Style.CONSOLE ? 1 : 0);
+                            binding.elementStyleS.post(() -> binding.elementStyleS.setOnItemSelectedListener(
+                                    new AdapterView.OnItemSelectedListener() {
+                                        @Override
+                                        public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                                            dpad.setStyle((ControlElementDescription.Style) parent.getSelectedItem());
+                                        }
+                                        @Override
+                                        public void onNothingSelected(AdapterView<?> parent) {}
+                                    }));
+                        }
 
                         // Custom image: replaces the drawn cross (composite DPAD) or the arrow
                         // (split DPAD_*, which are ButtonControlElements and already supported it).

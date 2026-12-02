@@ -15,6 +15,7 @@
     <string name="ctl_style_outline">Garis tepi</string>
     <string name="ctl_style_filled">Penuh</string>
     <string name="ctl_style_glass">Kaca</string>
+    <string name="ctl_style_console">Konsol</string>
     <string name="ctl_key_space">Spasi</string>
     <string name="ctl_key_left">%1$s kiri</string>
     <string name="ctl_key_right">%1$s kanan</string>

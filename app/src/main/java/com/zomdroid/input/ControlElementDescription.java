@@ -21,8 +21,20 @@ public class ControlElementDescription {
     public enum Style {
         OUTLINE,
         FILLED,
-        GLASS
+        GLASS,
+        /**
+         * The look of a console gamepad drawn on glass: a pale see-through fill whatever the
+         * button's colour, the contour in the button's colour (so A/B/X/Y can carry theirs), a
+         * white label, rounded corners on rectangular buttons, and a D-pad of four round keys with
+         * arrows. The default gamepad layout uses it. Layouts saved before it existed have other
+         * styles (or none = {@link #DEFAULT_STYLE}) and look as they did.
+         */
+        CONSOLE
     }
+
+    /** The pale fill and the label colour of {@link Style#CONSOLE}. */
+    public static final int CONSOLE_FILL_COLOR = 0xFFCCCCCC;
+    public static final int CONSOLE_LABEL_COLOR = 0xFFFFFFFF;
 
     public final float centerXRelative;
     public final float centerYRelative;

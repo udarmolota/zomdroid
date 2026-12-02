@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.OvalShape;
 import android.graphics.drawable.shapes.RectShape;
+import android.graphics.drawable.shapes.RoundRectShape;
 import android.text.TextPaint;
 import android.view.MotionEvent;
 import android.util.Log;
@@ -290,7 +291,7 @@ public class ButtonControlElement extends AbstractControlElement {
         return new ControlElementDescription(
                 this.drawable.centerX / this.parentView.getWidth(),
                 this.drawable.centerY / this.parentView.getHeight(),
-                this.drawable.scale, this.drawable.shapeDrawable.getShape().getClass() == RectShape.class ? Type.BUTTON_RECT : Type.BUTTON_CIRCLE,
+                this.drawable.scale, this.drawable.type,
                 this.bindings.toArray(new GLFWBinding[0]), this.drawable.text, this.drawable.color,
                 this.drawable.alpha,
                 this.inputType,
@@ -313,6 +314,10 @@ public class ButtonControlElement extends AbstractControlElement {
         private static final float BUTTON_CIRCLE_DIAMETER = 160.f;
         private static final float BUTTON_RECT_WIDTH = 240.f;
         private static final float BUTTON_RECT_HEIGHT = 120.f;
+        private static final float CONSOLE_CORNER = 24.f;
+        /** Console labels: one size for every button (times its scale), and a little see-through. */
+        private static final float CONSOLE_TEXT_SIZE = 44.f;
+        private static final float CONSOLE_TEXT_ALPHA = 0.66f;
 
         private final Type type;
         private int color;
@@ -346,18 +351,10 @@ public class ButtonControlElement extends AbstractControlElement {
             this.colorFilter = null;
             this.style = (description.style != null) ? description.style : ControlElementDescription.DEFAULT_STYLE;
 
-            switch (description.type) {
-                case BUTTON_CIRCLE:
-                    shapeDrawable.setShape(new OvalShape());
-                    break;
-                case BUTTON_RECT:
-                    shapeDrawable.setShape(new RectShape());
-                    break;
-
-            }
             this.shapeDrawable.getPaint().setStyle(Paint.Style.STROKE);
 
             setScale(description.scale);
+            applyShape();
             setCenterPosition(description.centerXRelative * parentView.getWidth(),
                     description.centerYRelative * parentView.getHeight());
 
@@ -391,15 +388,17 @@ public class ButtonControlElement extends AbstractControlElement {
             // (or a square frame on a rectangular button) next to it. The editor still shows where the
             // button is, with a thin dashed outline that does not read as part of the picture.
             boolean badge = this.roundBadge && this.iconFile != null && this.iconDrawable != null;
+            boolean console = this.style == ControlElementDescription.Style.CONSOLE;
 
-            // --- Fill pass (for FILLED / GLASS styles) ---
+            // --- Fill pass (for FILLED / GLASS / CONSOLE styles). Console: pale, whatever the
+            //     button's colour, which only its contour carries. ---
             if (!badge && (this.style == ControlElementDescription.Style.FILLED
-                    || this.style == ControlElementDescription.Style.GLASS)) {
+                    || this.style == ControlElementDescription.Style.GLASS || console)) {
                 Paint.Style oldPaintStyle = p.getStyle();
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(oldColor);
-                p.setAlpha(this.style == ControlElementDescription.Style.GLASS
-                        ? Math.round(oldAlpha / 3f) : oldAlpha);
+                p.setColor(console ? ControlElementDescription.CONSOLE_FILL_COLOR : oldColor);
+                p.setAlpha(this.style == ControlElementDescription.Style.FILLED
+                        ? oldAlpha : Math.round(oldAlpha / 3f));
                 p.setColorFilter(oldFilter);
                 this.shapeDrawable.draw(canvas);
                 // restore for the outline/normal stroke passes below
@@ -467,9 +466,9 @@ public class ButtonControlElement extends AbstractControlElement {
                 canvas.drawText(this.text, this.centerX, this.textY - o, this.textPaint);
                 canvas.drawText(this.text, this.centerX, this.textY + o, this.textPaint);
 
-                // normal pass: the label keeps its own colour, toggled or not
-                this.textPaint.setColor(oldTextColor);
-                this.textPaint.setAlpha(oldTextAlpha);
+                // normal pass: the label keeps its own colour, toggled or not (white on Console)
+                this.textPaint.setColor(console ? ControlElementDescription.CONSOLE_LABEL_COLOR : oldTextColor);
+                this.textPaint.setAlpha(console ? Math.round(oldTextAlpha * CONSOLE_TEXT_ALPHA) : oldTextAlpha);
                 this.textPaint.setColorFilter(oldTextFilter);
                 canvas.drawText(this.text, this.centerX, this.textY, this.textPaint);
             }
@@ -511,6 +510,20 @@ public class ButtonControlElement extends AbstractControlElement {
 
         public void setStyle(ControlElementDescription.Style style) {
             this.style = (style != null) ? style : ControlElementDescription.DEFAULT_STYLE;
+            applyShape();
+            setTextSizeToFit();
+        }
+
+        /** The outline's shape: by the type, with rounded corners on a Console rectangle. */
+        private void applyShape() {
+            if (this.type == Type.BUTTON_CIRCLE) {
+                if (!(shapeDrawable.getShape() instanceof OvalShape)) shapeDrawable.setShape(new OvalShape());
+            } else if (this.style == ControlElementDescription.Style.CONSOLE) {
+                float r = CONSOLE_CORNER * parentView.pixelScale * this.scale;
+                shapeDrawable.setShape(new RoundRectShape(new float[] {r, r, r, r, r, r, r, r}, null, null));
+            } else {
+                shapeDrawable.setShape(new RectShape());
+            }
         }
 
         public ControlElementDescription.Style getStyle() {
@@ -520,6 +533,7 @@ public class ButtonControlElement extends AbstractControlElement {
         public void setScale(float scale) {
             this.scale = scale;
             updateDimensions();
+            if (this.style != null) applyShape();   // the corner radius follows the size
         }
 
         public void setCenterPosition(float x, float y) {
@@ -620,6 +634,21 @@ public class ButtonControlElement extends AbstractControlElement {
             if (this.text == null) return;
 
             RectF contentBounds = getContentBounds();
+
+            if (this.style == ControlElementDescription.Style.CONSOLE) {
+                // A fixed size, made smaller only for a label too long for the button.
+                float size = CONSOLE_TEXT_SIZE * parentView.pixelScale * this.scale;
+                Rect b = new Rect();
+                this.textPaint.setTextSize(size);
+                this.textPaint.getTextBounds(this.text, 0, this.text.length(), b);
+                while (size > 5f && (b.width() > contentBounds.width() || b.height() > contentBounds.height())) {
+                    size -= 1f;
+                    this.textPaint.setTextSize(size);
+                    this.textPaint.getTextBounds(this.text, 0, this.text.length(), b);
+                }
+                this.textY = this.centerY - b.exactCenterY();
+                return;
+            }
 
             float textSize = 5f;
             this.textPaint.setTextSize(textSize);

@@ -18,6 +18,7 @@
     <string name="ctl_style_outline">Outline</string>
     <string name="ctl_style_filled">Filled</string>
     <string name="ctl_style_glass">Glass</string>
+    <string name="ctl_style_console">Console</string>
     <string name="ctl_key_space">Space</string>
     <string name="ctl_key_left">Left %1$s</string>
     <string name="ctl_key_right">Right %1$s</string>
