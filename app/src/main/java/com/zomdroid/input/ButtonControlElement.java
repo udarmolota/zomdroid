@@ -379,7 +379,7 @@ public class ButtonControlElement extends AbstractControlElement {
             // the paint is mutated across passes (and the toggle-ON contour leaves it orange),
             // so reading p.getColor() here would leak the ON color into the next frame and keep
             // the contour permanently highlighted.
-            int oldColor = this.color;
+            int oldColor = shownColor();
             int oldAlpha = this.alpha;
             float oldStroke = p.getStrokeWidth();
             ColorFilter oldFilter = this.colorFilter;
@@ -450,7 +450,7 @@ public class ButtonControlElement extends AbstractControlElement {
                 float o = TEXT_OUTLINE_PX * parentView.pixelScale;
 
                 // сохраняем параметры (берём из полей, а не из «загрязнённой» краски — см. выше)
-                int oldTextColor = this.color;
+                int oldTextColor = oldColor;
                 int oldTextAlpha = this.alpha;
                 ColorFilter oldTextFilter = this.colorFilter;
 
@@ -472,6 +472,19 @@ public class ButtonControlElement extends AbstractControlElement {
                 this.textPaint.setColorFilter(oldTextFilter);
                 canvas.drawText(this.text, this.centerX, this.textY, this.textPaint);
             }
+        }
+
+        /**
+         * The colour drawn: A/B/X/Y take their gamepad colours in the Console style only. A layout
+         * saved by the 1.5.5 test builds has those colours written in; outside Console they show
+         * as the default grey.
+         */
+        private int shownColor() {
+            int face = ControlElementDescription.consoleFaceColor(
+                    ButtonControlElement.this.bindings);
+            if (face == 0) return this.color;
+            if (this.style == ControlElementDescription.Style.CONSOLE) return face;
+            return this.color == face ? ControlElementDescription.DEFAULT_COLOR : this.color;
         }
 
         public boolean isPointOver(float x, float y) {

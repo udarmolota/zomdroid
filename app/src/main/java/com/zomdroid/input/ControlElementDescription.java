@@ -35,6 +35,25 @@ public class ControlElementDescription {
     /** The pale fill and the label colour of {@link Style#CONSOLE}. */
     public static final int CONSOLE_FILL_COLOR = 0xFFCCCCCC;
     public static final int CONSOLE_LABEL_COLOR = 0xFFFFFFFF;
+    /** The colour every control has unless its layout says otherwise. */
+    public static final int DEFAULT_COLOR = 0xFFCCCCCC;
+
+    /**
+     * Console style only: A/B/X/Y in the gamepad's own colours, whatever the layout says; 0 for
+     * any other button. Other styles draw them in the button's colour like everything else.
+     */
+    public static int consoleFaceColor(Iterable<GLFWBinding> bindings) {
+        for (GLFWBinding b : bindings) {
+            switch (b) {
+                case GAMEPAD_BUTTON_A: return 0xFF60C040;
+                case GAMEPAD_BUTTON_B: return 0xFFE04040;
+                case GAMEPAD_BUTTON_X: return 0xFF4090F0;
+                case GAMEPAD_BUTTON_Y: return 0xFFF0C830;
+                default: break;
+            }
+        }
+        return 0;
+    }
 
     public final float centerXRelative;
     public final float centerYRelative;
