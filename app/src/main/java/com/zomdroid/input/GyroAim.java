@@ -26,7 +26,7 @@ public final class GyroAim implements SensorEventListener {
     static final float STICK_ON = 0.35f;
     /** Turn rate (rad/s) below which the phone counts as held still. */
     static final float RATE_DEAD = 0.03f;
-    public static final float SENSITIVITY_MIN = 0.5f, SENSITIVITY_MAX = 6f, SENSITIVITY_DEFAULT = 2f;
+    public static final float SENSITIVITY_MIN = 0.5f, SENSITIVITY_MAX = 10f, SENSITIVITY_DEFAULT = 2f;
 
     private static final int RX = GLFWBinding.GAMEPAD_AXIS_RX.code, RY = GLFWBinding.GAMEPAD_AXIS_RY.code;
 
