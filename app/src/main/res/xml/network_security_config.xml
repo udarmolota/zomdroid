@@ -2,14 +2,15 @@
 <network-security-config>
     <!--
       Steam content CDN edge nodes are sometimes served over plain HTTP. Depot chunks are
-      AES-encrypted and hash-verified by Steam regardless of transport, so permitting cleartext
-      for these specific CDN domains is safe; everything else stays HTTPS-only.
+      AES-encrypted and hash-verified by Steam regardless of transport, so cleartext is safe for
+      them; our own requests are all https by URL.
+
+      This must stay a base-config, with NO domain-config anywhere in this file. With any
+      per-domain entry Android's trust manager refuses the plain checkServerTrusted(chain, type)
+      call ("Domain specific configurations require that hostname aware checkServerTrusted is
+      used"), and that is the call JavaSteam's WebSocket client (Ktor CIO) makes. Since Steam
+      lists only WebSocket connection servers (2026-12-10), a domain-config here means no
+      download ever connects. Ktor checks the host name itself.
     -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">steamcontent.com</domain>
-        <domain includeSubdomains="true">steampipe.steamcontent.com</domain>
-        <domain includeSubdomains="true">steamstatic.com</domain>
-        <domain includeSubdomains="true">akamaihd.net</domain>
-        <domain includeSubdomains="true">akamaized.net</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

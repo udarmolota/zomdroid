@@ -167,6 +167,7 @@ public class SteamModDownloader implements Runnable, Cancellable {
     @Override
     public void run() {
         try {
+            SteamLog.install();
             steamClient = new SteamClient();
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
