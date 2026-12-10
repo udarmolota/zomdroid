@@ -1104,6 +1104,9 @@ public class InstallerService extends Service implements TaskProgressListener {
             // this is the only record of whether it was a signal, a memory kill or a normal exit
             // (42.22.2: SIGNALED status=6 was the one clue to the signed-jar SecurityException).
             writeLogUtf8(zos, recentExits(context));
+            // Which gamepads, keyboards and mice Android sees, and which of them we use as a gamepad.
+            writeLogUtf8(zos, com.zomdroid.input.GamepadManager.describeInputDevices(
+                    settings.isTouchControlsEnabled()));
             // Where the last run lost its frames: FPS, stalls, busy threads, swap, GC, heat.
             writeLogUtf8(zos, com.zomdroid.game.PerfSummary.format(nativeLog, debugLog));
             writeLogUtf8(zos, "===========================\n");

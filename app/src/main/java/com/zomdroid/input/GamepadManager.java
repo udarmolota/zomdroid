@@ -190,6 +190,10 @@ public class GamepadManager implements InputManager.InputDeviceListener {
         if (isTouchOverrideEnabled()) {
             return false;
         }
+        return looksLikeGamepad(device);
+    }
+
+    private static boolean looksLikeGamepad(InputDevice device) {
         if (device == null) return false;
 
         // Check if the device reports itself as a gamepad or joystick
@@ -203,6 +207,57 @@ public class GamepadManager implements InputManager.InputDeviceListener {
 
         // Final decision: must be gamepad-like, have motion and keys, be physical, and not ghost
         return isGamepadSource && hasMotion;
+    }
+
+    /**
+     * For the bug report: every external input device Android lists right now, what it says it
+     * is, and whether we take it for a gamepad. "My gamepad is not recognised" reports held no
+     * trace of the gamepad at all (report 09122026_1206).
+     */
+    public static String describeInputDevices(boolean touchControlsForced) {
+        StringBuilder sb = new StringBuilder("Input    : ");
+        StringBuilder rows = new StringBuilder();
+        int external = 0, builtIn = 0;
+        for (int id : InputDevice.getDeviceIds()) {
+            try {
+                InputDevice dev = InputDevice.getDevice(id);
+                if (dev == null || dev.isVirtual()) continue;
+                boolean gamepad = looksLikeGamepad(dev);
+                if (!dev.isExternal() && !gamepad) {
+                    builtIn++;
+                    continue;
+                }
+                external++;
+                int axes = dev.getMotionRanges() == null ? 0 : dev.getMotionRanges().size();
+                rows.append("           ").append(dev.getName())
+                        .append(String.format(java.util.Locale.ROOT, " [%04x:%04x] ",
+                                dev.getVendorId(), dev.getProductId()))
+                        .append(dev.isExternal() ? "external" : "built-in")
+                        .append(", sources ").append(sourceNames(dev.getSources()))
+                        .append(", ").append(axes).append(" axes -> ")
+                        .append(gamepad ? "gamepad" : "not a gamepad").append('\n');
+            } catch (Throwable t) {
+                rows.append("           device ").append(id).append(": ").append(t).append('\n');
+            }
+        }
+        sb.append(external).append(" external device(s) at report time, ")
+                .append(builtIn).append(" built-in not listed");
+        if (touchControlsForced) {
+            sb.append("; on-screen controls are forced on, so gamepads are ignored");
+        }
+        return sb.append('\n').append(rows).toString();
+    }
+
+    private static String sourceNames(int sources) {
+        StringBuilder sb = new StringBuilder();
+        int[] bits = {InputDevice.SOURCE_GAMEPAD, InputDevice.SOURCE_JOYSTICK, InputDevice.SOURCE_DPAD,
+                InputDevice.SOURCE_KEYBOARD, InputDevice.SOURCE_MOUSE, InputDevice.SOURCE_TOUCHSCREEN,
+                InputDevice.SOURCE_TOUCHPAD};
+        String[] names = {"gamepad", "joystick", "dpad", "keyboard", "mouse", "touchscreen", "touchpad"};
+        for (int i = 0; i < bits.length; i++) {
+            if ((sources & bits[i]) == bits[i]) sb.append(sb.length() == 0 ? "" : "+").append(names[i]);
+        }
+        return sb.length() == 0 ? "0x" + Integer.toHexString(sources) : sb.toString();
     }
 
     @Override
