@@ -79,9 +79,16 @@ public final class MainScreenStatePatchApplier {
 
         try {
             byte[] original = Files.readAllBytes(target.toPath());
-            byte[] patched = neuter(original, "printSpecs", "()V", Result.VOID);
-            patched = neuter(patched, "renderVideo", "()Z", Result.FALSE);
+            byte[] noSpecs = neuter(original, "printSpecs", "()V", Result.VOID);
+            byte[] patched = neuter(noSpecs, "renderVideo", "()Z", Result.FALSE);
+            // 42.23 made it void: the video is the only background there, and
+            // renderOriginalBackground(F) is left without a caller. With the method emptied the
+            // menu draws over a black background instead of dying in VideoTexture's
+            // System.loadLibrary("bink64") (x86_64 only). Until 2026-12-11 this method was looked
+            // for as ()Z alone, missed on 42.23, and the log still claimed it was neutered.
+            patched = neuter(patched, "renderVideo", "()V", Result.VOID);
             if (Arrays.equals(patched, original)) return; // already done, or neither method here
+            boolean specs = !Arrays.equals(noSpecs, original), video = !Arrays.equals(patched, noSpecs);
 
             File backup = new File(target.getAbsolutePath() + ".disabled");
             if (!backup.exists()) {
@@ -91,7 +98,8 @@ public final class MainScreenStatePatchApplier {
             Files.write(tmp.toPath(), patched);
             Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-            Log.i(LOG_TAG, "Neutered MainScreenState.printSpecs()/renderVideo() ("
+            Log.i(LOG_TAG, "Neutered MainScreenState" + (specs ? " printSpecs()" : "")
+                    + (video ? " renderVideo()" : "") + " ("
                     + original.length + " -> " + patched.length + " bytes)");
         } catch (Exception e) {
             // A half-written class is worse than the original crash staying diagnosable.
