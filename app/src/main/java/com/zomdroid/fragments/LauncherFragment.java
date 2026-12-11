@@ -192,72 +192,7 @@ public class LauncherFragment extends Fragment {
                 }
                 bannerIv.setImageResource(bannerRes);
 
-                launchIb.setOnClickListener(v -> {
-                    if (!gameInstance.isInstallationFinished()) {
-                        Toast.makeText(getContext(), R.string.installation_not_finished,
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    } else if (!gameInstance.hasGameFiles()) {
-                        new MaterialAlertDialogBuilder(requireContext())
-                                .setTitle(R.string.dialog_title_game_files_missing)
-                                .setMessage(R.string.game_files_missing)
-                                .setCancelable(true)
-                                .setPositiveButton(R.string.dialog_button_view_guide, (dialog, which) -> {
-                                    Navigation.findNavController(v).navigate(R.id.wiki_fragment, WikiFragment.section("get-game-files"));
-                                })
-                                .setNegativeButton(R.string.dialog_button_close, null)
-                                .create()
-                                .show();
-                        return;
-                    } else if (!gameInstance.hasFilesForLinux()) {
-                        new MaterialAlertDialogBuilder(requireContext())
-                                .setTitle(R.string.dialog_title_game_files_not_for_linux)
-                                .setMessage(R.string.game_files_not_for_linux)
-                                .setCancelable(true)
-                                .setPositiveButton(R.string.dialog_button_view_guide, (dialog, which) -> {
-                                    Navigation.findNavController(v).navigate(R.id.wiki_fragment, WikiFragment.section("get-game-files"));
-                                })
-                                .setNegativeButton(R.string.dialog_button_close, null)
-                                .create()
-                                .show();
-                        return;
-                    }
-                    boolean areDependenciesInstalled = requireContext().getSharedPreferences(C.shprefs.NAME, MODE_PRIVATE)
-                            .getBoolean(C.shprefs.keys.ARE_DEPENDENCIES_INSTALLED, false);
-                    if (!areDependenciesInstalled) {
-                        Toast.makeText(getContext(), R.string.dependencies_not_installed,
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    // A crash left its marker and there is a complete backup to offer: ask BEFORE
-                    // the JVM starts, while nothing holds the save open. Never silent - the player
-                    // may honestly prefer the streamed state they crashed in.
-                    BackupManager.Backup crashed = BackupManager.findCrashed(gameInstance);
-                    if (crashed != null) {
-                        java.text.DateFormat df = java.text.DateFormat.getDateTimeInstance(
-                                java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT);
-                        new MaterialAlertDialogBuilder(requireContext())
-                                .setTitle(R.string.backup_restore_title)
-                                .setMessage(getString(R.string.backup_restore_message,
-                                        crashed.worldRel,
-                                        df.format(new java.util.Date(crashed.timestamp)),
-                                        crashed.sizeBytes >> 20))
-                                .setCancelable(false)
-                                .setNegativeButton(R.string.backup_restore_continue, (d, w) -> {
-                                    // Asked once per crash: either answer clears the marker; the
-                                    // agent writes a fresh one when a world loads again.
-                                    BackupManager.clearCrashMarker(gameInstance);
-                                    launchGame(gameInstance);
-                                })
-                                .setPositiveButton(R.string.backup_restore_do, (d, w) -> {
-                                    BackupManager.clearCrashMarker(gameInstance);
-                                    restoreBackup(gameInstance, crashed, true);
-                                })
-                                .show();
-                        return;
-                    }
-                    launchOrWarnMissingDriver(v, gameInstance);
-                });
+                launchIb.setOnClickListener(v -> play(v, gameInstance));
 
                 // The gear opens this instance's launch settings; storage, backup and delete
                 // live under the overflow next to it.
@@ -306,6 +241,10 @@ public class LauncherFragment extends Fragment {
                                 return true;
                             }
                             int itemId = item.getItemId();
+                            if (itemId == R.id.action_game_instance_shortcut) {
+                                com.zomdroid.InstanceShortcuts.pin(requireContext(), gameInstance);
+                                return true;
+                            }
                             if (itemId == R.id.action_game_instance_restore_backup) {
                                 BackupManager.Backup backup = BackupManager.find(gameInstance);
                                 if (backup == null) {
@@ -572,6 +511,77 @@ public class LauncherFragment extends Fragment {
                         p.getProperty("stage", "?"), entry, mb, Math.max(0, (updated - started) / 60000)))
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
+    }
+
+    /**
+     * The Play button, and a home-screen shortcut doing the same: every check in front of a
+     * start, then the start. {@code v} is any view of this screen (navigation, dialogs).
+     */
+    private void play(View v, GameInstance gameInstance) {
+        if (!gameInstance.isInstallationFinished()) {
+            Toast.makeText(getContext(), R.string.installation_not_finished,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        } else if (!gameInstance.hasGameFiles()) {
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.dialog_title_game_files_missing)
+                    .setMessage(R.string.game_files_missing)
+                    .setCancelable(true)
+                    .setPositiveButton(R.string.dialog_button_view_guide, (dialog, which) -> {
+                        Navigation.findNavController(v).navigate(R.id.wiki_fragment, WikiFragment.section("get-game-files"));
+                    })
+                    .setNegativeButton(R.string.dialog_button_close, null)
+                    .create()
+                    .show();
+            return;
+        } else if (!gameInstance.hasFilesForLinux()) {
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.dialog_title_game_files_not_for_linux)
+                    .setMessage(R.string.game_files_not_for_linux)
+                    .setCancelable(true)
+                    .setPositiveButton(R.string.dialog_button_view_guide, (dialog, which) -> {
+                        Navigation.findNavController(v).navigate(R.id.wiki_fragment, WikiFragment.section("get-game-files"));
+                    })
+                    .setNegativeButton(R.string.dialog_button_close, null)
+                    .create()
+                    .show();
+            return;
+        }
+        boolean areDependenciesInstalled = requireContext().getSharedPreferences(C.shprefs.NAME, MODE_PRIVATE)
+                .getBoolean(C.shprefs.keys.ARE_DEPENDENCIES_INSTALLED, false);
+        if (!areDependenciesInstalled) {
+            Toast.makeText(getContext(), R.string.dependencies_not_installed,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        // A crash left its marker and there is a complete backup to offer: ask BEFORE
+        // the JVM starts, while nothing holds the save open. Never silent - the player
+        // may honestly prefer the streamed state they crashed in.
+        BackupManager.Backup crashed = BackupManager.findCrashed(gameInstance);
+        if (crashed != null) {
+            java.text.DateFormat df = java.text.DateFormat.getDateTimeInstance(
+                    java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT);
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.backup_restore_title)
+                    .setMessage(getString(R.string.backup_restore_message,
+                            crashed.worldRel,
+                            df.format(new java.util.Date(crashed.timestamp)),
+                            crashed.sizeBytes >> 20))
+                    .setCancelable(false)
+                    .setNegativeButton(R.string.backup_restore_continue, (d, w) -> {
+                        // Asked once per crash: either answer clears the marker; the
+                        // agent writes a fresh one when a world loads again.
+                        BackupManager.clearCrashMarker(gameInstance);
+                        launchGame(gameInstance);
+                    })
+                    .setPositiveButton(R.string.backup_restore_do, (d, w) -> {
+                        BackupManager.clearCrashMarker(gameInstance);
+                        restoreBackup(gameInstance, crashed, true);
+                    })
+                    .show();
+            return;
+        }
+        launchOrWarnMissingDriver(v, gameInstance);
     }
 
     private void launchOrWarnMissingDriver(View anchor, GameInstance gameInstance) {
@@ -871,6 +881,23 @@ public class LauncherFragment extends Fragment {
         showFailedSafeStarts();
         if (adapter != null) adapter.notifyDataSetChanged();
         updateEmptyState();
+        // The app icon's long-press actions follow the instance list.
+        com.zomdroid.InstanceShortcuts.publish(requireContext().getApplicationContext(),
+                GameInstanceManager.requireSingleton().getInstances());
+        // A home-screen shortcut: start its instance as a tap on Play would.
+        if (getActivity() instanceof com.zomdroid.LauncherActivity) {
+            String name = ((com.zomdroid.LauncherActivity) getActivity()).takeLaunchRequest();
+            if (name != null && !com.zomdroid.InstanceShortcuts.bringRunningGameToFront(requireContext())) {
+                GameInstance wanted = GameInstanceManager.requireSingleton().getInstanceByName(name);
+                View root = getView();
+                if (wanted == null) {
+                    Toast.makeText(requireContext(), getString(R.string.instance_shortcut_missing, name),
+                            Toast.LENGTH_LONG).show();
+                } else if (root != null) {
+                    play(root, wanted);
+                }
+            }
+        }
 
         bindInstallerService();
 

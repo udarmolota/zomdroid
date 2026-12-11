@@ -972,4 +972,8 @@
     <string name="steam_playtime_step_approve">Approve the sign-in in your Steam Mobile app…</string>
     <string name="steam_playtime_failed">Steam sign-in failed: %1$s</string>
     <string name="steam_playtime_keepalive">Signing in to Steam</string>
+    <string name="instance_shortcut">Add to home screen</string>
+    <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
+    <string name="instance_shortcut_unsupported">This home screen does not allow apps to add shortcuts.</string>
+    <string name="instance_shortcut_missing">Instance not found: %1$s</string>
 </resources>

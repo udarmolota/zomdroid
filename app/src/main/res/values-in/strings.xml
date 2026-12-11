@@ -951,4 +951,8 @@
     <string name="steam_playtime_step_approve">Setujui login di aplikasi Steam Mobile…</string>
     <string name="steam_playtime_failed">Login Steam gagal: %1$s</string>
     <string name="steam_playtime_keepalive">Masuk ke Steam</string>
+    <string name="instance_shortcut">Tambahkan ke layar utama</string>
+    <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
+    <string name="instance_shortcut_unsupported">Layar utama ini tidak mengizinkan aplikasi menambahkan pintasan.</string>
+    <string name="instance_shortcut_missing">Instance tidak ditemukan: %1$s</string>
 </resources>

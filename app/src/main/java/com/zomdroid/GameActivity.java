@@ -67,6 +67,8 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
         }
     };
     private static final String LOG_TAG = GameActivity.class.getName();
+    /** A game screen exists in this process: a shortcut brings it back instead of a second start. */
+    public static volatile boolean running;
 
     private ActivityGameBinding binding;
     private Surface gameSurface;
@@ -110,6 +112,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
     @SuppressLint({"UnsafeDynamicallyLoadedCode", "ClickableViewAccessibility"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        running = true;
         super.onCreate(savedInstanceState);
         if (DedicatedServerService.active(this)) {
             android.widget.Toast.makeText(this, R.string.ds_busy, android.widget.Toast.LENGTH_LONG).show();
@@ -554,6 +557,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
     @Override
     protected void onDestroy() {
       super.onDestroy();
+      running = false;
       com.zomdroid.steam.SteamPlaytime.stop();
       if (perfThread != null) { perfThread.quitSafely(); perfThread = null; perfHandler = null; }
       if (hostingOffNotice != null) hostingOffNotice.close();

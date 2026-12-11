@@ -950,4 +950,8 @@
     <string name="steam_playtime_step_approve">Aprove o login no app Steam Mobile…</string>
     <string name="steam_playtime_failed">Falha no login da Steam: %1$s</string>
     <string name="steam_playtime_keepalive">Entrando na Steam</string>
+    <string name="instance_shortcut">Adicionar à tela inicial</string>
+    <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
+    <string name="instance_shortcut_unsupported">Esta tela inicial não permite que apps adicionem atalhos.</string>
+    <string name="instance_shortcut_missing">Instância não encontrada: %1$s</string>
 </resources>

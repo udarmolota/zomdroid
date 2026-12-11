@@ -12,6 +12,10 @@
         android:title="@string/game_instance_restore_backup"
         app:showAsAction="never"/>
     <item
+        android:id="@+id/action_game_instance_shortcut"
+        android:title="@string/instance_shortcut"
+        app:showAsAction="never"/>
+    <item
         android:id="@+id/action_game_instance_delete"
         android:icon="@drawable/mt_icon_delete"
         android:title="@string/game_instance_delete"

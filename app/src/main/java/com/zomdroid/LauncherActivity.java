@@ -58,11 +58,52 @@ public class LauncherActivity extends AppCompatActivity {
             R.id.transfer_fragment, R.id.projects_fragment};
     private boolean inited = false;
 
+    /**
+     * A home-screen shortcut (InstanceShortcuts) asks to start an instance right away, as the
+     * Play button would. Read by LauncherFragment, which owns everything a start goes through.
+     */
+    public static final String ACTION_LAUNCH_INSTANCE = "com.zomdroid.action.LAUNCH_INSTANCE";
+    public static final String EXTRA_LAUNCH_INSTANCE = "instance";
+    private String pendingLaunchInstance;
+
+    /** The instance a shortcut asked to start, once; null when there is none. */
+    public String takeLaunchRequest() {
+        String name = pendingLaunchInstance;
+        pendingLaunchInstance = null;
+        return name;
+    }
+
+    private void readLaunchRequest(Intent intent) {
+        if (intent == null || !ACTION_LAUNCH_INSTANCE.equals(intent.getAction())) return;
+        pendingLaunchInstance = intent.getStringExtra(EXTRA_LAUNCH_INSTANCE);
+        // Once: a rotation recreates us with the same intent, and must not start the game again.
+        intent.setAction(Intent.ACTION_MAIN);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        readLaunchRequest(intent);
+        // Back to the main screen, where LauncherFragment picks the request up on resume.
+        if (pendingLaunchInstance != null && navController != null)
+            navController.popBackStack(R.id.launcher_fragment, false);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
 
         super.onCreate(savedInstanceState);
+
+        // A shortcut tapped while the game is up: show the game, and do not stay in its way.
+        if (savedInstanceState == null && getIntent() != null
+                && ACTION_LAUNCH_INSTANCE.equals(getIntent().getAction())
+                && InstanceShortcuts.bringRunningGameToFront(this)) {
+            finish();
+            return;
+        }
+        if (savedInstanceState == null) readLaunchRequest(getIntent());
 
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());

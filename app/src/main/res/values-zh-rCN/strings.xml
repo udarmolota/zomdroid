@@ -944,4 +944,8 @@
     <string name="steam_playtime_step_approve">请在 Steam 手机应用中确认登录…</string>
     <string name="steam_playtime_failed">Steam 登录失败：%1$s</string>
     <string name="steam_playtime_keepalive">正在登录 Steam</string>
+    <string name="instance_shortcut">添加到主屏幕</string>
+    <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
+    <string name="instance_shortcut_unsupported">此桌面不允许应用添加快捷方式。</string>
+    <string name="instance_shortcut_missing">未找到实例：%1$s</string>
 </resources>
