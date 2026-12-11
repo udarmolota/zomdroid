@@ -647,6 +647,7 @@
     <string name="control_element_icon_no_tint">Сохранить исходные цвета</string>
     <string name="control_element_icon_scale">Размер картинки</string>
     <string name="vibrate_on_touch_switch_label">Вибрация при нажатии</string>
+    <string name="press_flash_switch_label">Вспышка при нажатии</string>
     <string name="reverse_landscape_label">Зеркальная ориентация (180°)</string>
     <string name="reverse_landscape_hint">Игра держит одну альбомную ориентацию и не поворачивается вместе с телефоном. Включи, если геймпад или держатель фиксирует телефон «вверх ногами».</string>
     <string name="gyro_aim_label">Прицел гироскопом (режим геймпада, тест)</string>

@@ -108,6 +108,7 @@ public class ButtonControlElement extends AbstractControlElement {
                 if (!this.drawable.isPointOver(x, y)) return false;
                 this.pointerId = pointerId;
                 maybeHaptic();
+                startPressFlash();
 
                 if (getToggle()) {
                     if (isToggledOn) {
@@ -437,6 +438,16 @@ public class ButtonControlElement extends AbstractControlElement {
                         6f * parentView.pixelScale, 6f * parentView.pixelScale}, 0f));
                 this.shapeDrawable.draw(canvas);
                 p.setPathEffect(null);
+            }
+            // A press: the contour once more in the flash colour, fading out (contour only, the
+            // fill, icon and label stay as they are).
+            float flash = pressFlash();
+            if (flash > 0f) {
+                p.setColor(PRESS_FLASH_COLOR);
+                p.setAlpha(Math.round(255 * flash));
+                p.setStrokeWidth(oldStroke * 1.6f);
+                p.setColorFilter(null);
+                this.shapeDrawable.draw(canvas);
             }
             // Restore the paint to the base state so nothing leaks into the next frame.
             p.setStrokeWidth(oldStroke);

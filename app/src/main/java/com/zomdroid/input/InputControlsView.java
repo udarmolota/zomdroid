@@ -633,6 +633,17 @@ public class InputControlsView extends View {
         return vibrateOnTouch;
     }
 
+    // Per-instance "flash on button press", pushed in by GameActivity like the haptic flag.
+    private boolean pressFlash = false;
+
+    public void setPressFlash(boolean enabled) {
+        this.pressFlash = enabled;
+    }
+
+    public boolean isPressFlash() {
+        return pressFlash && !isEditMode;
+    }
+
     public float getRenderScale() {
         return renderScale;
     }

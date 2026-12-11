@@ -648,6 +648,7 @@
     <string name="control_element_icon_no_tint">Pertahankan warna asli</string>
     <string name="control_element_icon_scale">Ukuran gambar</string>
     <string name="vibrate_on_touch_switch_label">Getar saat menekan tombol</string>
+    <string name="press_flash_switch_label">Kilatan saat menekan tombol</string>
     <string name="reverse_landscape_label">Balik gambar (180°)</string>
     <string name="reverse_landscape_hint">Game tetap dalam satu orientasi lanskap dan tidak berputar mengikuti ponsel. Aktifkan jika gamepad atau penyangga memegang ponsel terbalik.</string>
     <string name="gyro_aim_label">Bidik dengan giroskop (mode gamepad, uji)</string>

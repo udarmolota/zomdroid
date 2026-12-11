@@ -203,6 +203,7 @@
     <string name="touch_controls_description">Touch control mode disables gamepad support and enables on-screen buttons only.</string>
     <string name="touch_controls_switch_label">Enable on-screen touch controls</string>
     <string name="vibrate_on_touch_switch_label">Vibrate on button press</string>
+    <string name="press_flash_switch_label">Flash on button press</string>
     <string name="reverse_landscape_label">Mirror the picture (180°)</string>
     <string name="reverse_landscape_hint">The game stays in one landscape and does not turn with the phone. Turn on if your gamepad or cradle holds the phone the other way up.</string>
     <string name="gyro_aim_label">Gyroscope aim (gamepad mode, test)</string>

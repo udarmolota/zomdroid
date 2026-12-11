@@ -91,6 +91,34 @@ public abstract class AbstractControlElement {
 
     public abstract void setHighlighted(boolean highlighted);
 
+    /** The contour of a pressed control lights up in this colour and fades back. */
+    protected static final int PRESS_FLASH_COLOR = 0xFF9CFF9C;
+    private static final long PRESS_FLASH_MS = 220L;
+    private long pressFlashAt;
+
+    /** A press: starts the flash, when the instance has it switched on. */
+    protected void startPressFlash() {
+        if (!this.parentView.isPressFlash()) return;
+        this.pressFlashAt = android.os.SystemClock.uptimeMillis();
+        this.parentView.invalidate();
+    }
+
+    /** What is left of the flash: 1 at the press, 0 once it is over. Asks for the next frame itself. */
+    protected float pressFlash() {
+        float left = flashLeft(this.pressFlashAt);
+        if (left <= 0f) this.pressFlashAt = 0;
+        return left;
+    }
+
+    /** The same for a flash that started at {@code at} (0 = none), for controls with several parts. */
+    protected float flashLeft(long at) {
+        if (at == 0) return 0f;
+        float left = 1f - (android.os.SystemClock.uptimeMillis() - at) / (float) PRESS_FLASH_MS;
+        if (left <= 0f) return 0f;
+        this.parentView.postInvalidateOnAnimation();
+        return left;
+    }
+
     public abstract void setAlpha(int alpha);
 
     public abstract int getAlpha();

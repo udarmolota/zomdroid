@@ -1024,6 +1024,15 @@
                     android:text="@string/vibrate_on_touch_switch_label"/>
 
                 <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/press_flash_switch"
+                    android:textStyle="bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/press_flash_switch_label"/>
+
+                <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/reverse_landscape_switch"
                     android:textStyle="bold"
                     android:layout_width="match_parent"

@@ -629,6 +629,7 @@
     <string name="control_element_icon_no_tint">保留原始颜色</string>
     <string name="control_element_icon_scale">图片大小</string>
     <string name="vibrate_on_touch_switch_label">按下按钮时振动</string>
+    <string name="press_flash_switch_label">按下按钮时闪光</string>
     <string name="reverse_landscape_label">画面翻转（180°）</string>
     <string name="reverse_landscape_hint">游戏固定为一个横屏方向，不会随手机旋转。如果你的手柄或支架把手机反着夹，就打开它。</string>
     <string name="gyro_aim_label">陀螺仪瞄准（手柄模式，测试）</string>

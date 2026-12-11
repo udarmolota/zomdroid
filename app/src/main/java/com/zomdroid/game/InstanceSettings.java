@@ -207,6 +207,15 @@ public class InstanceSettings {
         prefs.edit().putBoolean(keyPrefix + "vibrate_on_touch", enabled).apply();
     }
 
+    /** On-screen controls: the contour of a pressed button flashes. Off unless switched on. */
+    public boolean isPressFlash() {
+        return prefs.getBoolean(keyPrefix + "press_flash", false);
+    }
+
+    public void setPressFlash(boolean enabled) {
+        prefs.edit().putBoolean(keyPrefix + "press_flash", enabled).apply();
+    }
+
     // --- Orientation -----------------------------------------------------------------------
     // The game is held in one fixed landscape and ignores the rotation sensor: a 180° flip
     // replaced the surface under a loading game and froze it (report 12112026_1701). Reversed is

@@ -172,6 +172,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
             }
         }
         binding.inputControlsV.setVibrateOnTouch(instanceSettings.isVibrateOnTouch());
+        binding.inputControlsV.setPressFlash(instanceSettings.isPressFlash());
 
         binding.gameSv.setFocusable(true);
         binding.gameSv.setFocusableInTouchMode(true);

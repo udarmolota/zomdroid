@@ -647,6 +647,7 @@
     <string name="control_element_icon_no_tint">Manter cores originais</string>
     <string name="control_element_icon_scale">Tamanho da imagem</string>
     <string name="vibrate_on_touch_switch_label">Vibrar ao pressionar botão</string>
+    <string name="press_flash_switch_label">Brilho ao pressionar botão</string>
     <string name="reverse_landscape_label">Girar a imagem (180°)</string>
     <string name="reverse_landscape_hint">O jogo fica fixo em uma orientação paisagem e não gira com o celular. Ative se o seu controle ou suporte segura o celular de cabeça para baixo.</string>
     <string name="gyro_aim_label">Mira por giroscópio (modo controle, teste)</string>
