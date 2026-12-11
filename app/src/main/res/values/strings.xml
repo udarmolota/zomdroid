@@ -202,6 +202,7 @@
     <!-- Onscreen controls -->
     <string name="touch_controls_description">Touch control mode disables gamepad support and enables on-screen buttons only.</string>
     <string name="touch_controls_switch_label">Enable on-screen touch controls</string>
+    <string name="touch_controls_force_message">This forces the on-screen buttons on. It is meant for the phones on which the game does not show them because it wrongly sees a connected gamepad, which happens on some models. While it is on, a real gamepad is ignored.</string>
     <string name="vibrate_on_touch_switch_label">Vibrate on button press</string>
     <string name="press_flash_switch_label">Flash on button press</string>
     <string name="reverse_landscape_label">Mirror the picture (180°)</string>

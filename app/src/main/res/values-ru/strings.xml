@@ -159,6 +159,7 @@
     <!-- Onscreen controls -->
     <string name="touch_controls_description">Режим сенсорного управления отключает поддержку геймпада и включает только экранные кнопки.</string>
     <string name="touch_controls_switch_label">Включить сенсорное управление</string>
+    <string name="touch_controls_force_message">Это принудительное включение наэкранных кнопок. Оно нужно для случаев, когда игра не показывает наэкранные кнопки, потому что ошибочно видит подключённый геймпад — так бывает на некоторых моделях телефонов. Пока оно включено, настоящий геймпад не используется.</string>
     <string name="touch_controls_enabled_toast">Сенсорное управление включено</string>
     <string name="touch_controls_disabled_toast">Сенсорное управление отключено</string>
     <string name="fragment_label_touch_controls">Сенсорное управление</string>

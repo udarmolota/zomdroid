@@ -159,6 +159,7 @@
     <!-- Onscreen controls -->
     <string name="touch_controls_description">O modo de controle por toque desativa o suporte ao gamepad e ativa apenas os botões na tela.</string>
     <string name="touch_controls_switch_label">Ativar controles por toque na tela</string>
+    <string name="touch_controls_force_message">Isto força a exibição dos botões na tela. Serve para os aparelhos em que o jogo não mostra os botões porque detecta por engano um gamepad conectado, o que acontece em alguns modelos. Enquanto estiver ativo, um gamepad de verdade é ignorado.</string>
     <string name="touch_controls_enabled_toast">Controles por toque ativados</string>
     <string name="touch_controls_disabled_toast">Controles por toque desativados</string>
     <string name="fragment_label_touch_controls">Controles por toque</string>

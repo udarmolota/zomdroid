@@ -147,6 +147,7 @@
     <!-- Onscreen controls -->
     <string name="touch_controls_description">触摸控制模式将禁用游戏手柄支持，仅启用屏幕按钮。</string>
     <string name="touch_controls_switch_label">启用屏幕触摸控制</string>
+    <string name="touch_controls_force_message">此项会强制显示屏幕按钮。适用于游戏误以为已连接手柄而不显示屏幕按钮的情况，部分机型会出现这种问题。开启期间，真实手柄将被忽略。</string>
     <string name="touch_controls_enabled_toast">触摸控制已启用</string>
     <string name="touch_controls_disabled_toast">触摸控制已禁用</string>
     <string name="fragment_label_touch_controls">触摸控制</string>

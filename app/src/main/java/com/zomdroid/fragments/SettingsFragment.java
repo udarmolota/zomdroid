@@ -525,10 +525,14 @@ public class SettingsFragment extends Fragment {
         binding.touchControlsSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             settings.setTouchControlsEnabled(isChecked);
             GamepadManager.setTouchOverride(isChecked);
-            Toast.makeText(requireContext(),
-                isChecked ? getString(R.string.touch_controls_enabled_toast)
-                          : getString(R.string.touch_controls_disabled_toast),
-                Toast.LENGTH_SHORT).show();
+            // Switching it on says what it is for: a window, since a toast cuts the text short.
+            if (isChecked && buttonView.isPressed()) {
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.touch_controls_switch_label)
+                        .setMessage(R.string.touch_controls_force_message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            }
         });
 
         binding.vibrateOnTouchSwitch.setChecked(settings.isVibrateOnTouch());

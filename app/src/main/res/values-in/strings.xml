@@ -158,6 +158,7 @@
     <!-- Onscreen controls -->
     <string name="touch_controls_description">Mode kontrol sentuh menonaktifkan dukungan gamepad dan mengaktifkan hanya tombol layar.</string>
     <string name="touch_controls_switch_label">Aktifkan kontrol sentuh layar</string>
+    <string name="touch_controls_force_message">Ini memaksa tombol di layar tetap tampil. Gunakan pada ponsel yang tidak menampilkan tombol di layar karena game keliru mendeteksi gamepad yang terhubung, seperti yang terjadi pada beberapa model. Selama aktif, gamepad sungguhan diabaikan.</string>
     <string name="touch_controls_enabled_toast">Kontrol sentuh diaktifkan</string>
     <string name="touch_controls_disabled_toast">Kontrol sentuh dinonaktifkan</string>
     <string name="fragment_label_touch_controls">Kontrol Sentuh</string>

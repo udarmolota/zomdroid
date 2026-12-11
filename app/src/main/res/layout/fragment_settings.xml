@@ -998,22 +998,6 @@
                     android:textColor="?attr/colorPrimary"
                     android:textSize="13sp"/>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/touch_controls_description"
-                    android:textSize="12sp"
-                    android:textColor="?android:attr/textColorSecondary"/>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/touch_controls_switch"
-                    android:textStyle="bold"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:text="@string/touch_controls_switch_label"/>
-
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/vibrate_on_touch_switch"
                     android:textStyle="bold"
@@ -1083,6 +1067,24 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:text="@string/gyro_aim_invert_label"/>
+
+                <!-- Last on purpose: a workaround for phones on which the game wrongly sees a
+                     gamepad and hides the on-screen buttons. Switching it on explains that. -->
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/touch_controls_switch"
+                    android:textStyle="bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/touch_controls_switch_label"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/touch_controls_description"
+                    android:textSize="12sp"
+                    android:textColor="?android:attr/textColorSecondary"/>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
