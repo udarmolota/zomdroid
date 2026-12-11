@@ -116,6 +116,9 @@ public class SteamModDownloader implements Runnable, Cancellable {
     private volatile boolean running;
     private volatile boolean started;       // anonymous logon succeeded → real work began
     private int connectAttempts = 0;
+    /** Reconnects after the connection dropped while the download was already running. */
+    private int reconnects = 0;
+    private static final int MAX_RECONNECTS = 10;
     private static final int MAX_CONNECT_ATTEMPTS = 10;
     private volatile String lastTitle;
     private volatile long lastManifest;
@@ -218,10 +221,21 @@ public class SteamModDownloader implements Runnable, Cancellable {
         if (!started) {
             done("Could not connect to Steam after " + connectAttempts
                     + " attempts. Check your connection and try again.");
-        } else {
-            progress("Disconnected.");
+            running = false;
+            return;
         }
-        running = false;
+        // Already downloading: sign in again and carry on instead of dropping the whole list
+        // (2026-12-10: the WebSocket connection servers drop a session now and then).
+        if (cb.isUserInitiated() || reconnects >= MAX_RECONNECTS) {
+            progress("Disconnected.");
+            running = false;
+            return;
+        }
+        reconnects++;
+        progress("Connection to Steam lost — reconnecting (" + reconnects + "/" + MAX_RECONNECTS + ")...");
+        try { Thread.sleep(2000L); } catch (InterruptedException ignored) {}
+        if (!running) return;
+        steamClient.connect();
     }
 
     private void onLoggedOn(LoggedOnCallback cb) {
@@ -230,6 +244,7 @@ public class SteamModDownloader implements Runnable, Cancellable {
             running = false;
             return;
         }
+        if (started) { progress("Reconnected to Steam."); return; }
         started = true;
         workerThread = new Thread(this::downloadAll, "zd-anon-mod-dl");
         workerThread.start();

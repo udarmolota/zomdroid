@@ -89,7 +89,7 @@ public class SteamGameDownloader implements Runnable, Cancellable {
         default void onGameDownloaded(File dir) {}
     }
 
-    private final String username, password;
+    private final SteamLogin login;
     private final long manifestId;       // 0 = latest build on the branch; >0 = pin this build
     private boolean knownGood;           // Build 42: the build known to work in Zomdroid, not the newest
 
@@ -112,16 +112,16 @@ public class SteamGameDownloader implements Runnable, Cancellable {
     private String librariesInstanceName; // macOS pack: whose "Libraries in use" to switch on
     private LibraryPack libraryPack;
 
-    public static SteamGameDownloader macos(String username, String password, String instanceName,
+    public static SteamGameDownloader macos(SteamLogin login, String instanceName,
                                             File gameDir, Listener listener) {
-        SteamGameDownloader downloader = libraries(username, password, gameDir, LibraryPack.MACOS, listener);
+        SteamGameDownloader downloader = libraries(login, gameDir, LibraryPack.MACOS, listener);
         downloader.librariesInstanceName = instanceName;
         return downloader;
     }
 
-    public static SteamGameDownloader libraries(String username, String password, File gameDir,
+    public static SteamGameDownloader libraries(SteamLogin login, File gameDir,
                                                 LibraryPack pack, Listener listener) {
-        SteamGameDownloader downloader = new SteamGameDownloader(username, password, pack.manifest, pack.branch, "42", listener);
+        SteamGameDownloader downloader = new SteamGameDownloader(login, pack.manifest, pack.branch, "42", listener);
         downloader.librariesGameDir = gameDir;
         downloader.libraryPack = pack;
         return downloader;
@@ -137,20 +137,19 @@ public class SteamGameDownloader implements Runnable, Cancellable {
     private SteamUser steamUser;
     private List<License> licenseList;
 
-    private volatile String accountName;
-    private volatile String refreshToken;   // in-memory only
-
     private volatile boolean running;
     private volatile boolean started;
     private int connectAttempts = 0;
     private static final int MAX_CONNECT_ATTEMPTS = 10;
+    /** Reconnects after the Steam connection dropped while the download was already running. */
+    private int reconnects = 0;
+    private static final int MAX_RECONNECTS = 10;
     private volatile Thread workerThread;   // the thread running download()
     private volatile boolean finished;      // ensure done() fires once
 
-    public SteamGameDownloader(String username, String password, long manifestId,
+    public SteamGameDownloader(SteamLogin login, long manifestId,
                               String branch, String buildLabel, Listener listener) {
-        this.username = username;
-        this.password = password;
+        this.login = login;
         this.manifestId = manifestId;
         this.branch = (branch != null && !branch.isEmpty()) ? branch : "public";
         this.buildLabel = (buildLabel != null && !buildLabel.isEmpty()) ? buildLabel : "41";
@@ -307,40 +306,23 @@ public class SteamGameDownloader implements Runnable, Cancellable {
 
     private void onConnected(ConnectedCallback cb) {
         try {
-            if (refreshToken != null) { logOnWithToken(); return; }
-            progress("Connected. Authenticating '" + username + "'...");
-            AuthSessionDetails details = new AuthSessionDetails();
-            details.username = username;
-            details.password = password;
-            details.persistentSession = false;          // ephemeral — no token stored on disk
-            details.deviceFriendlyName = "Zomdroid";
-            details.authenticator = new PushAuthenticator();
-
-            CredentialsAuthSession session =
-                    new SteamAuthentication(steamClient).beginAuthSessionViaCredentials(details).get();
-            progress("Approve the sign-in in your Steam Mobile app...");
-            AuthPollResult poll = session.pollingWaitForResult().get();
-            accountName = poll.getAccountName();
-            refreshToken = poll.getRefreshToken();       // memory only
-            logOnWithToken();
+            // A remembered sign-in, or the token this download already got (a reconnect), logs on
+            // straight away; otherwise the password sign-in, approved in Steam Mobile.
+            progress(login.hasToken() ? "Connected. Logging in..."
+                    : "Connected. Authenticating '" + login.accountName() + "'...");
+            LogOnDetails lod = login.logOnDetails(steamClient, listener, 149);
+            if (!running) return;
+            steamUser.logOn(lod);
         } catch (Throwable t) {
-            Log.e(TAG, "Auth failed", t);
-            done("auth error: " + describe(t));
+            Log.e(TAG, "Auth failed: " + t.getClass().getSimpleName());
+            done("auth error: " + SteamLogin.authError(t));
             running = false;
         }
     }
 
-    private void logOnWithToken() {
-        LogOnDetails lod = new LogOnDetails();
-        lod.setUsername(accountName);
-        lod.setAccessToken(refreshToken);
-        lod.setLoginID(149);
-        progress("Logging in...");
-        steamUser.logOn(lod);
-    }
-
     private void onDisconnected(DisconnectedCallback cb) {
         if (!running) return;
+        boolean userDisconnect = cb.isUserInitiated();
         // Before the download starts, a disconnect means the connection/auth dropped — Steam often
         // drops the first connect attempts. Five was not enough: four or five drops in a row happen
         // on an ordinary home connection, and the whole download died on a run of them (2026-09-27).
@@ -358,16 +340,38 @@ public class SteamGameDownloader implements Runnable, Cancellable {
         if (!started) {
             done("Could not connect to Steam after " + connectAttempts
                     + " attempts. Check your connection and try again.");
+            running = false;
+            return;
         }
-        running = false;
+        // The download is already running. Its chunks come from the CDN over HTTP and do not need
+        // this connection, so the workers go on; we only sign in again with the token we hold, for
+        // the CDN tokens of servers not asked yet. Stopping here ("Aborted.") cost a 10 GB download
+        // every time the connection blinked (2026-12-10, WebSocket connection servers).
+        if (userDisconnect || reconnects >= MAX_RECONNECTS || !login.hasToken()) {
+            // No more reconnects; download() ends the session when the workers are done.
+            if (!userDisconnect) progress("Connection to Steam lost.");
+            return;
+        }
+        reconnects++;
+        progress("Connection to Steam lost — reconnecting (" + reconnects + "/" + MAX_RECONNECTS + ")...");
+        try { Thread.sleep(2000L); } catch (InterruptedException ignored) {}
+        if (!running) return;
+        steamClient.connect();
     }
 
     private void onLoggedOn(LoggedOnCallback cb) {
         if (cb.getResult() != EResult.OK) {
-            done("logOn failed: " + cb.getResult());
+            if (started) {   // a reconnect during the download: the workers carry on without it
+                progress("Steam did not take the sign-in again: " + cb.getResult());
+                return;
+            }
+            done(login.logonRejected(cb.getResult()));
             running = false;
             return;
         }
+        String saved = login.logonSucceeded();   // "Remember": the sign-in saved, or why not
+        if (saved != null) progress(saved);
+        if (started) { progress("Reconnected to Steam."); return; }
         progress("Logged on. Waiting for license list...");
     }
 
@@ -994,25 +998,5 @@ public class SteamGameDownloader implements Runnable, Cancellable {
             if (c.getMessage() != null) sb.append(": ").append(c.getMessage());
         }
         return sb.toString();
-    }
-
-    /** Approves via Steam Mobile push when possible; otherwise asks the UI for a Steam Guard code. */
-    private class PushAuthenticator implements IAuthenticator {
-        @Override
-        public CompletableFuture<Boolean> acceptDeviceConfirmation() {
-            return CompletableFuture.completedFuture(Boolean.TRUE);
-        }
-        @Override
-        public CompletableFuture<String> getDeviceCode(boolean previousCodeWasIncorrect) {
-            return listener != null
-                    ? listener.requestSteamGuardCode(previousCodeWasIncorrect, null)
-                    : CompletableFuture.completedFuture("");
-        }
-        @Override
-        public CompletableFuture<String> getEmailCode(String email, boolean previousCodeWasIncorrect) {
-            return listener != null
-                    ? listener.requestSteamGuardCode(previousCodeWasIncorrect, email)
-                    : CompletableFuture.completedFuture("");
-        }
     }
 }

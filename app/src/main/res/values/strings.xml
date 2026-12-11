@@ -949,4 +949,26 @@
     <string name="mods_update_link_hint">Workshop link or ID</string>
     <string name="mods_update_link_bad">No Workshop ID in that.</string>
     <string name="mods_workshop_id">Workshop: %1$s</string>
+    <string name="steam_account_menu">Steam account</string>
+    <string name="steam_session_remember">Remember Steam sign-in</string>
+    <string name="steam_session_account_label">Saved Steam account:</string>
+    <string name="steam_session_account_info">The Steam sign-in for %1$s is kept on this phone, encrypted, for downloads and play time. The password is never saved.</string>
+    <string name="steam_session_forget">Forget Steam sign-in</string>
+    <string name="steam_session_saved">Steam sign-in saved on this device.</string>
+    <string name="steam_session_save_failed">Signed in, but the sign-in was not saved.</string>
+    <string name="steam_session_forget_failed">Could not remove the saved Steam sign-in. Try again.</string>
+    <string name="steam_session_sign_in_again">The saved Steam sign-in is no longer available. Sign in again and confirm with Steam Guard.</string>
+    <string name="steam_account_remember_hint">To remember your Steam sign-in, tick “Remember Steam sign-in” when you download the game or when the game starts. Zomdroid then keeps an encrypted sign-in token on this phone; the password itself is never saved.</string>
+    <string name="steam_account_sign_in">Sign in</string>
+    <string name="steam_account_signed_in">Signed in as %1$s</string>
+    <string name="steam_account_signed_out">Not signed in</string>
+    <string name="steam_account_forget_confirm">Remove the saved Steam sign-in from this phone?</string>
+    <string name="steam_playtime_label">Count play time on Steam</string>
+    <string name="steam_playtime_hint">When you start the game, Zomdroid signs in to Steam first: with the remembered sign-in, or it asks for your login. While the game runs, Steam shows Project Zomboid as running and counts the hours. The sign-in window always lets you play without Steam.</string>
+    <string name="steam_playtime_signin_title">Steam sign-in</string>
+    <string name="steam_playtime_play_without">Play without Steam</string>
+    <string name="steam_playtime_step_connect">Connecting to Steam…</string>
+    <string name="steam_playtime_step_approve">Approve the sign-in in your Steam Mobile app…</string>
+    <string name="steam_playtime_failed">Steam sign-in failed: %1$s</string>
+    <string name="steam_playtime_keepalive">Signing in to Steam</string>
 </resources>

@@ -921,4 +921,26 @@
     <string name="mods_update_link_hint">创意工坊链接或 ID</string>
     <string name="mods_update_link_bad">这里没有创意工坊 ID。</string>
     <string name="mods_workshop_id">创意工坊：%1$s</string>
+    <string name="steam_account_menu">Steam 账号</string>
+    <string name="steam_session_remember">记住 Steam 登录</string>
+    <string name="steam_session_account_label">已保存的 Steam 账号：</string>
+    <string name="steam_session_account_info">%1$s 的 Steam 登录信息已加密保存在本机，用于下载和游戏时间统计。密码不会被保存。</string>
+    <string name="steam_session_forget">忘记 Steam 登录</string>
+    <string name="steam_session_saved">Steam 登录已保存在本设备。</string>
+    <string name="steam_session_save_failed">已登录，但登录信息未能保存。</string>
+    <string name="steam_session_forget_failed">无法删除已保存的 Steam 登录，请重试。</string>
+    <string name="steam_session_sign_in_again">已保存的 Steam 登录已失效。请重新登录并通过 Steam 令牌确认。</string>
+    <string name="steam_account_remember_hint">要记住 Steam 登录，请在下载游戏或启动游戏时勾选“记住 Steam 登录”。之后 Zomdroid 会在本机保存加密的登录令牌；密码本身不会被保存。</string>
+    <string name="steam_account_sign_in">登录</string>
+    <string name="steam_account_signed_in">已登录：%1$s</string>
+    <string name="steam_account_signed_out">未登录</string>
+    <string name="steam_account_forget_confirm">从本机删除已保存的 Steam 登录？</string>
+    <string name="steam_playtime_label">在 Steam 上统计游戏时间</string>
+    <string name="steam_playtime_hint">启动游戏时，Zomdroid 会先登录 Steam：使用已记住的登录，或提示输入账号。游戏运行期间，Steam 会显示 Project Zomboid 正在运行并统计时长。登录窗口中始终可以选择不使用 Steam 游玩。</string>
+    <string name="steam_playtime_signin_title">Steam 登录</string>
+    <string name="steam_playtime_play_without">不使用 Steam 游玩</string>
+    <string name="steam_playtime_step_connect">正在连接 Steam…</string>
+    <string name="steam_playtime_step_approve">请在 Steam 手机应用中确认登录…</string>
+    <string name="steam_playtime_failed">Steam 登录失败：%1$s</string>
+    <string name="steam_playtime_keepalive">正在登录 Steam</string>
 </resources>

@@ -51,6 +51,9 @@
         android:id="@+id/action_download_gog"
         app:destination="@id/gog_download_fragment" />
     <action
+        android:id="@+id/action_open_steam_account"
+        app:destination="@id/steam_account_fragment" />
+    <action
         android:id="@+id/action_open_transfer"
         app:destination="@id/transfer_fragment" />
     <action
@@ -166,6 +169,11 @@
         android:id="@+id/steam_download_fragment"
         android:name="com.zomdroid.fragments.SteamDownloadFragment"
         android:label="@string/steam_dl_menu" />
+
+    <fragment
+        android:id="@+id/steam_account_fragment"
+        android:name="com.zomdroid.fragments.SteamAccountFragment"
+        android:label="@string/steam_account_menu" />
 
     <fragment
         android:id="@+id/gog_download_fragment"

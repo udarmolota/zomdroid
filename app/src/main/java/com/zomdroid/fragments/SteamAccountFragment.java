@@ -1,0 +1,75 @@
+package com.zomdroid.fragments;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.fragment.app.Fragment;
+
+import com.zomdroid.R;
+import com.zomdroid.steam.SteamLogin;
+import com.zomdroid.steam.SteamPlaytime;
+
+/**
+ * Steam account: which sign-in is remembered (an encrypted token, never the password), Forget, and
+ * play time counted on Steam. A sign-in is remembered where one happens anyway - the game download
+ * and the game start, each with its "Remember" box - so this screen has no sign-in of its own.
+ */
+public class SteamAccountFragment extends Fragment {
+    private Context appCtx;
+    private TextView tvStatus;
+    private Button btnForget;
+    private SwitchCompat swPlaytime;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
+        return inflater.inflate(R.layout.fragment_steam_account, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View v, @Nullable Bundle state) {
+        super.onViewCreated(v, state);
+        appCtx = requireContext().getApplicationContext();
+        tvStatus = v.findViewById(R.id.tv_steam_account_status);
+        btnForget = v.findViewById(R.id.btn_steam_forget);
+        swPlaytime = v.findViewById(R.id.sw_steam_playtime);
+        btnForget.setOnClickListener(view -> confirmForget());
+        swPlaytime.setChecked(SteamPlaytime.isEnabled(appCtx));
+        swPlaytime.setOnCheckedChangeListener((b, on) -> SteamPlaytime.setEnabled(appCtx, on));
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
+        SteamLogin saved = SteamLogin.saved(appCtx);
+        tvStatus.setText(saved != null
+                ? getString(R.string.steam_account_signed_in, saved.accountName())
+                : getString(R.string.steam_account_signed_out));
+        btnForget.setVisibility(saved != null ? View.VISIBLE : View.GONE);
+    }
+
+    private void confirmForget() {
+        new AlertDialog.Builder(requireActivity())
+                .setMessage(R.string.steam_account_forget_confirm)
+                .setPositiveButton(R.string.steam_session_forget, (d, w) -> {
+                    if (!SteamLogin.forget(appCtx))
+                        Toast.makeText(appCtx, R.string.steam_session_forget_failed, Toast.LENGTH_LONG).show();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+}

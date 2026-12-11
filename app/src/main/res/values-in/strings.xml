@@ -928,4 +928,26 @@
     <string name="mods_update_link_hint">Tautan atau ID Workshop</string>
     <string name="mods_update_link_bad">Tidak ada ID Workshop di situ.</string>
     <string name="mods_workshop_id">Workshop: %1$s</string>
+    <string name="steam_account_menu">Akun Steam</string>
+    <string name="steam_session_remember">Ingat login Steam</string>
+    <string name="steam_session_account_label">Akun Steam tersimpan:</string>
+    <string name="steam_session_account_info">Login Steam untuk %1$s disimpan di ponsel ini, terenkripsi, untuk unduhan dan waktu bermain. Kata sandi tidak pernah disimpan.</string>
+    <string name="steam_session_forget">Lupakan login Steam</string>
+    <string name="steam_session_saved">Login Steam disimpan di perangkat ini.</string>
+    <string name="steam_session_save_failed">Berhasil masuk, tetapi login tidak tersimpan.</string>
+    <string name="steam_session_forget_failed">Tidak dapat menghapus login Steam yang tersimpan. Coba lagi.</string>
+    <string name="steam_session_sign_in_again">Login Steam yang tersimpan tidak lagi berlaku. Masuk lagi dan konfirmasi dengan Steam Guard.</string>
+    <string name="steam_account_remember_hint">Untuk mengingat login Steam, centang “Ingat login Steam” saat mengunduh game atau saat game dimulai. Zomdroid lalu menyimpan token login terenkripsi di ponsel ini; kata sandi sendiri tidak pernah disimpan.</string>
+    <string name="steam_account_sign_in">Masuk</string>
+    <string name="steam_account_signed_in">Masuk sebagai %1$s</string>
+    <string name="steam_account_signed_out">Belum masuk</string>
+    <string name="steam_account_forget_confirm">Hapus login Steam yang tersimpan dari ponsel ini?</string>
+    <string name="steam_playtime_label">Hitung waktu bermain di Steam</string>
+    <string name="steam_playtime_hint">Saat game dimulai, Zomdroid masuk ke Steam lebih dulu: dengan login yang diingat, atau meminta login Anda. Selama game berjalan, Steam menampilkan Project Zomboid sedang berjalan dan menghitung jamnya. Jendela login selalu menyediakan pilihan bermain tanpa Steam.</string>
+    <string name="steam_playtime_signin_title">Login Steam</string>
+    <string name="steam_playtime_play_without">Main tanpa Steam</string>
+    <string name="steam_playtime_step_connect">Menghubungkan ke Steam…</string>
+    <string name="steam_playtime_step_approve">Setujui login di aplikasi Steam Mobile…</string>
+    <string name="steam_playtime_failed">Login Steam gagal: %1$s</string>
+    <string name="steam_playtime_keepalive">Masuk ke Steam</string>
 </resources>

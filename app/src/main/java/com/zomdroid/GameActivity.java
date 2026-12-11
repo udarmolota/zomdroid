@@ -183,6 +183,10 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
 
         setUpHud(instanceSettings.getHudMode());
 
+        // Steam play time: the launcher signed in before starting us (SteamPlaytimeLaunch), if
+        // the player wanted it; from here the session counts as playing.
+        com.zomdroid.steam.SteamPlaytime.gameStarted();
+
         // Initialize and register GamepadManager for gamepad hotplug and input events
         try {
             gamepadManager = new GamepadManager(this, this);
@@ -550,6 +554,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
     @Override
     protected void onDestroy() {
       super.onDestroy();
+      com.zomdroid.steam.SteamPlaytime.stop();
       if (perfThread != null) { perfThread.quitSafely(); perfThread = null; perfHandler = null; }
       if (hostingOffNotice != null) hostingOffNotice.close();
       if (gameLinkOpener != null) gameLinkOpener.close();

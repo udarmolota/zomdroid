@@ -54,6 +54,10 @@
             android:title="@string/workshop_menu"
             android:icon="@drawable/ic_steam"
             app:showAsAction="never"/>
+        <item
+            android:id="@+id/action_open_steam_account"
+            android:title="@string/steam_account_menu"
+            android:icon="@drawable/ic_steam" />
     </group>
 
     <group android:id="@+id/group_mods" android:checkableBehavior="none">

@@ -58,6 +58,9 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
 
     private EditText etUser, etPass, etManifest, etModsIds;
     private android.widget.CheckBox cbKnownGood;   // Build 42: the build tested with Zomdroid
+    private android.widget.CheckBox cbRemember;    // keep the Steam sign-in (SteamSessionStore)
+    private View rowSaved;                         // shown instead of the fields when one is kept
+    private Button btnSavedAccount;
     private Button btnStart, btnModsStart, btnCancel, btnCreateInstance;
     private ProgressBar progress;
     private TextView tvStatus;
@@ -78,6 +81,11 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
         mpInstanceName = getArguments() == null ? null : getArguments().getString(ARG_MP_INSTANCE);
         etUser = v.findViewById(R.id.et_dl_user);
         etPass = v.findViewById(R.id.et_dl_pass);
+        cbRemember = v.findViewById(R.id.cb_dl_remember);
+        rowSaved = v.findViewById(R.id.row_dl_saved);
+        btnSavedAccount = v.findViewById(R.id.btn_dl_saved_account);
+        btnSavedAccount.setOnClickListener(view -> showSavedAccount());
+        refreshLogin();
         etManifest = v.findViewById(R.id.et_dl_manifest);
         etModsIds = v.findViewById(R.id.et_mods_ids);
         btnStart = v.findViewById(R.id.btn_dl_start);
@@ -261,9 +269,18 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
     // ---- start ----
     private void startGame() {
         if (SteamDownloadState.get().isDownloading()) return;
-        if (text(etUser).isEmpty()) { etUser.setError(getString(R.string.steam_dl_required)); return; }
-        if (etPass.getText().toString().isEmpty()) { etPass.setError(getString(R.string.steam_dl_required)); return; }
+        com.zomdroid.steam.SteamLogin saved = com.zomdroid.steam.SteamLogin.saved(appCtx);
+        if (saved == null) {
+            if (text(etUser).isEmpty()) { etUser.setError(getString(R.string.steam_dl_required)); return; }
+            if (etPass.getText().toString().isEmpty()) { etPass.setError(getString(R.string.steam_dl_required)); return; }
+        }
         if (macosInstanceName == null && mpInstanceName == null && !ensureAllFilesAccess()) return;
+        // A remembered sign-in, or this one - kept only if "Remember" is ticked. The password does
+        // not stay in the field once it is handed over.
+        final com.zomdroid.steam.SteamLogin login = saved != null ? saved
+                : com.zomdroid.steam.SteamLogin.credentials(appCtx, text(etUser),
+                        etPass.getText().toString(), cbRemember.isChecked());
+        if (saved == null) etPass.setText("");
 
         String manifestText = text(etManifest);
         long manifestId = parseManifestId(manifestText);
@@ -292,8 +309,7 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
         }
 
         SteamDownloadState st = SteamDownloadState.get();
-        SteamGameDownloader dl = new SteamGameDownloader(text(etUser), etPass.getText().toString(),
-                manifestId, branch, buildLabel, st);
+        SteamGameDownloader dl = new SteamGameDownloader(login, manifestId, branch, buildLabel, st);
         if (manifestId <= 0 && "42".equals(buildLabel) && macosInstanceName == null && mpInstanceName == null
                 && cbKnownGood != null && cbKnownGood.isChecked()) {
             dl.knownGoodBuild(true);
@@ -305,7 +321,7 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
                 Toast.makeText(appCtx, R.string.macos_libs_invalid_instance, Toast.LENGTH_LONG).show();
                 return;
             }
-            dl = SteamGameDownloader.macos(text(etUser), etPass.getText().toString(),
+            dl = SteamGameDownloader.macos(login,
                     macosInstanceName, new java.io.File(instance.getGamePath()), st);
         }
         if (mpInstanceName != null) {
@@ -315,7 +331,7 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
                 Toast.makeText(appCtx, R.string.mp_libs_invalid_instance, Toast.LENGTH_LONG).show();
                 return;
             }
-            dl = SteamGameDownloader.libraries(text(etUser), etPass.getText().toString(),
+            dl = SteamGameDownloader.libraries(login,
                     new java.io.File(instance.getGamePath()), com.zomdroid.steam.LibraryPack.B41_MULTIPLAYER, st);
         }
         Thread th = new Thread(dl, "zd-download");
@@ -365,9 +381,41 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
                 .show();
     }
 
+    /** The sign-in fields, or the remembered account in their place. */
+    private void refreshLogin() {
+        if (rowSaved == null) return;
+        com.zomdroid.steam.SteamLogin saved = com.zomdroid.steam.SteamLogin.saved(appCtx);
+        int fields = saved == null ? View.VISIBLE : View.GONE;
+        etUser.setVisibility(fields);
+        etPass.setVisibility(fields);
+        cbRemember.setVisibility(fields);
+        if (saved != null) cbRemember.setChecked(false);
+        rowSaved.setVisibility(saved == null ? View.GONE : View.VISIBLE);
+        btnSavedAccount.setText(saved == null ? "" : saved.accountName());
+    }
+
+    /** The remembered account: what is kept, and Forget (not one tap away on the screen). */
+    private void showSavedAccount() {
+        com.zomdroid.steam.SteamLogin saved = com.zomdroid.steam.SteamLogin.saved(appCtx);
+        if (saved == null) { refreshLogin(); return; }
+        new AlertDialog.Builder(requireActivity())
+                .setTitle(saved.accountName())
+                .setMessage(getString(R.string.steam_session_account_info, saved.accountName()))
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(R.string.steam_session_forget, (d, w) -> {
+                    if (!com.zomdroid.steam.SteamLogin.forget(appCtx))
+                        Toast.makeText(appCtx, R.string.steam_session_forget_failed, Toast.LENGTH_LONG).show();
+                    refreshLogin();
+                })
+                .show();
+    }
+
     private void setControlsEnabled(boolean enabled) {
+        if (enabled) refreshLogin();   // a download that just ended may have saved or lost the sign-in
         if (etUser != null) etUser.setEnabled(enabled);
         if (etPass != null) etPass.setEnabled(enabled);
+        if (cbRemember != null) cbRemember.setEnabled(enabled);
+        if (btnSavedAccount != null) btnSavedAccount.setEnabled(enabled);
         if (etManifest != null) etManifest.setEnabled(enabled);
         if (cbKnownGood != null) cbKnownGood.setEnabled(enabled);
         if (btnStart != null) btnStart.setEnabled(enabled);

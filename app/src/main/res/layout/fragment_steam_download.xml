@@ -111,6 +111,40 @@
                     android:inputType="textPassword"
                     android:autofillHints="password"
                     android:textSize="14sp"/>
+
+                <CheckBox
+                    android:id="@+id/cb_dl_remember"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/steam_session_remember"
+                    android:textSize="14sp"/>
+
+                <!-- A remembered sign-in replaces the fields above; the account name opens
+                     what is kept and Forget. -->
+                <LinearLayout
+                    android:id="@+id/row_dl_saved"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/steam_session_account_label"
+                        android:textSize="14sp"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_dl_saved_account"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:textAllCaps="false"
+                        android:maxLines="1"
+                        android:ellipsize="end"/>
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

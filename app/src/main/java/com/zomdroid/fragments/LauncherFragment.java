@@ -606,6 +606,17 @@ public class LauncherFragment extends Fragment {
     }
 
     private void launchGame(GameInstance gameInstance, boolean safeStart) {
+        // Safe start is a bare test run: no Steam in front of it.
+        if (safeStart) {
+            startGameActivity(gameInstance, true);
+            return;
+        }
+        // With "Count play time on Steam" on, the Steam sign-in comes first; its windows always
+        // offer to play without Steam.
+        SteamPlaytimeLaunch.start(this, () -> startGameActivity(gameInstance, false));
+    }
+
+    private void startGameActivity(GameInstance gameInstance, boolean safeStart) {
         // Heals whatever an interrupted restore may have left, cheap when there is nothing to do.
         BackupManager.cleanupInterruptedRestore(gameInstance);
         Intent intent = new Intent(requireContext(), GameActivity.class);

@@ -927,4 +927,26 @@
     <string name="mods_update_link_hint">Ссылка или ID в Workshop</string>
     <string name="mods_update_link_bad">Не нашла здесь ID Workshop.</string>
     <string name="mods_workshop_id">Workshop: %1$s</string>
+    <string name="steam_account_menu">Аккаунт Steam</string>
+    <string name="steam_session_remember">Запомнить вход в Steam</string>
+    <string name="steam_session_account_label">Сохранённый аккаунт Steam:</string>
+    <string name="steam_session_account_info">Вход в Steam для %1$s хранится на этом телефоне в зашифрованном виде — для загрузок и подсчёта времени игры. Пароль не сохраняется.</string>
+    <string name="steam_session_forget">Забыть вход в Steam</string>
+    <string name="steam_session_saved">Вход в Steam сохранён на этом устройстве.</string>
+    <string name="steam_session_save_failed">Вход выполнен, но сохранить его не удалось.</string>
+    <string name="steam_session_forget_failed">Не удалось удалить сохранённый вход в Steam. Попробуйте ещё раз.</string>
+    <string name="steam_session_sign_in_again">Сохранённый вход в Steam больше недоступен. Войдите заново и подтвердите вход в Steam Guard.</string>
+    <string name="steam_account_remember_hint">Чтобы запомнить вход в Steam, отметьте «Запомнить вход в Steam» при скачивании игры или при её запуске. Тогда Zomdroid хранит на этом телефоне зашифрованный токен входа; сам пароль не сохраняется.</string>
+    <string name="steam_account_sign_in">Войти</string>
+    <string name="steam_account_signed_in">Вход выполнен: %1$s</string>
+    <string name="steam_account_signed_out">Вход не выполнен</string>
+    <string name="steam_account_forget_confirm">Удалить сохранённый вход в Steam с этого телефона?</string>
+    <string name="steam_playtime_label">Засчитывать время игры в Steam</string>
+    <string name="steam_playtime_hint">При запуске игры Zomdroid сначала входит в Steam: по запомненному входу или спрашивает логин. Пока игра запущена, Steam показывает Project Zomboid запущенной и считает часы. В окне входа всегда можно выбрать игру без Steam.</string>
+    <string name="steam_playtime_signin_title">Вход в Steam</string>
+    <string name="steam_playtime_play_without">Играть без Steam</string>
+    <string name="steam_playtime_step_connect">Подключение к Steam…</string>
+    <string name="steam_playtime_step_approve">Подтвердите вход в приложении Steam Mobile…</string>
+    <string name="steam_playtime_failed">Не удалось войти в Steam: %1$s</string>
+    <string name="steam_playtime_keepalive">Вход в Steam</string>
 </resources>

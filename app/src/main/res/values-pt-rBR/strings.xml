@@ -927,4 +927,26 @@
     <string name="mods_update_link_hint">Link ou ID do Workshop</string>
     <string name="mods_update_link_bad">Nenhum ID do Workshop aí.</string>
     <string name="mods_workshop_id">Workshop: %1$s</string>
+    <string name="steam_account_menu">Conta Steam</string>
+    <string name="steam_session_remember">Lembrar login da Steam</string>
+    <string name="steam_session_account_label">Conta Steam salva:</string>
+    <string name="steam_session_account_info">O login da Steam de %1$s fica guardado neste aparelho, criptografado, para downloads e tempo de jogo. A senha nunca é salva.</string>
+    <string name="steam_session_forget">Esquecer login da Steam</string>
+    <string name="steam_session_saved">Login da Steam salvo neste aparelho.</string>
+    <string name="steam_session_save_failed">Login feito, mas não foi possível salvá-lo.</string>
+    <string name="steam_session_forget_failed">Não foi possível remover o login salvo da Steam. Tente de novo.</string>
+    <string name="steam_session_sign_in_again">O login salvo da Steam não está mais disponível. Entre de novo e confirme com o Steam Guard.</string>
+    <string name="steam_account_remember_hint">Para lembrar o login da Steam, marque “Lembrar login da Steam” ao baixar o jogo ou ao iniciá-lo. O Zomdroid então guarda neste aparelho um token de login criptografado; a senha em si nunca é salva.</string>
+    <string name="steam_account_sign_in">Entrar</string>
+    <string name="steam_account_signed_in">Conectado como %1$s</string>
+    <string name="steam_account_signed_out">Não conectado</string>
+    <string name="steam_account_forget_confirm">Remover o login salvo da Steam deste aparelho?</string>
+    <string name="steam_playtime_label">Contar tempo de jogo na Steam</string>
+    <string name="steam_playtime_hint">Ao iniciar o jogo, o Zomdroid entra na Steam primeiro: com o login lembrado, ou pedindo seu login. Enquanto o jogo roda, a Steam mostra o Project Zomboid em execução e conta as horas. A janela de login sempre permite jogar sem a Steam.</string>
+    <string name="steam_playtime_signin_title">Login na Steam</string>
+    <string name="steam_playtime_play_without">Jogar sem a Steam</string>
+    <string name="steam_playtime_step_connect">Conectando à Steam…</string>
+    <string name="steam_playtime_step_approve">Aprove o login no app Steam Mobile…</string>
+    <string name="steam_playtime_failed">Falha no login da Steam: %1$s</string>
+    <string name="steam_playtime_keepalive">Entrando na Steam</string>
 </resources>
