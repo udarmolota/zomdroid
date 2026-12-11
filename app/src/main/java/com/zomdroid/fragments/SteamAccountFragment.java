@@ -1,6 +1,5 @@
 package com.zomdroid.fragments;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -27,7 +26,7 @@ import com.zomdroid.steam.SteamPlaytime;
 public class SteamAccountFragment extends Fragment {
     private Context appCtx;
     private TextView tvStatus;
-    private Button btnForget;
+    private Button btnAccount;   // the remembered account's name: opens Forget / Cancel
     private SwitchCompat swPlaytime;
 
     @Override
@@ -40,9 +39,9 @@ public class SteamAccountFragment extends Fragment {
         super.onViewCreated(v, state);
         appCtx = requireContext().getApplicationContext();
         tvStatus = v.findViewById(R.id.tv_steam_account_status);
-        btnForget = v.findViewById(R.id.btn_steam_forget);
+        btnAccount = v.findViewById(R.id.btn_steam_account);
         swPlaytime = v.findViewById(R.id.sw_steam_playtime);
-        btnForget.setOnClickListener(view -> confirmForget());
+        btnAccount.setOnClickListener(view -> confirmForget());
         swPlaytime.setChecked(SteamPlaytime.isEnabled(appCtx));
         swPlaytime.setOnCheckedChangeListener((b, on) -> SteamPlaytime.setEnabled(appCtx, on));
     }
@@ -55,14 +54,18 @@ public class SteamAccountFragment extends Fragment {
 
     private void refresh() {
         SteamLogin saved = SteamLogin.saved(appCtx);
-        tvStatus.setText(saved != null
-                ? getString(R.string.steam_account_signed_in, saved.accountName())
-                : getString(R.string.steam_account_signed_out));
-        btnForget.setVisibility(saved != null ? View.VISIBLE : View.GONE);
+        tvStatus.setText(saved != null ? R.string.steam_account_signed_in_label
+                : R.string.steam_account_signed_out);
+        btnAccount.setText(saved != null ? saved.accountName() : "");
+        btnAccount.setVisibility(saved != null ? View.VISIBLE : View.GONE);
     }
 
     private void confirmForget() {
-        new AlertDialog.Builder(requireActivity())
+        SteamLogin saved = SteamLogin.saved(appCtx);
+        if (saved == null) { refresh(); return; }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity(),
+                R.style.ThemeOverlay_Zomdroid_ButtonDialog)
+                .setTitle(saved.accountName())
                 .setMessage(R.string.steam_account_forget_confirm)
                 .setPositiveButton(R.string.steam_session_forget, (d, w) -> {
                     if (!SteamLogin.forget(appCtx))

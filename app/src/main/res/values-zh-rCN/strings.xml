@@ -932,7 +932,7 @@
     <string name="steam_session_sign_in_again">已保存的 Steam 登录已失效。请重新登录并通过 Steam 令牌确认。</string>
     <string name="steam_account_remember_hint">要记住 Steam 登录，请在下载游戏或启动游戏时勾选“记住 Steam 登录”。之后 Zomdroid 会在本机保存加密的登录令牌；密码本身不会被保存。</string>
     <string name="steam_account_sign_in">登录</string>
-    <string name="steam_account_signed_in">已登录：%1$s</string>
+    <string name="steam_account_signed_in_label">已登录：</string>
     <string name="steam_account_signed_out">未登录</string>
     <string name="steam_account_forget_confirm">从本机删除已保存的 Steam 登录？</string>
     <string name="steam_playtime_label">在 Steam 上统计游戏时间</string>

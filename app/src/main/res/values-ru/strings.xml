@@ -938,7 +938,7 @@
     <string name="steam_session_sign_in_again">Сохранённый вход в Steam больше недоступен. Войдите заново и подтвердите вход в Steam Guard.</string>
     <string name="steam_account_remember_hint">Чтобы запомнить вход в Steam, отметьте «Запомнить вход в Steam» при скачивании игры или при её запуске. Тогда Zomdroid хранит на этом телефоне зашифрованный токен входа; сам пароль не сохраняется.</string>
     <string name="steam_account_sign_in">Войти</string>
-    <string name="steam_account_signed_in">Вход выполнен: %1$s</string>
+    <string name="steam_account_signed_in_label">Вход выполнен:</string>
     <string name="steam_account_signed_out">Вход не выполнен</string>
     <string name="steam_account_forget_confirm">Удалить сохранённый вход в Steam с этого телефона?</string>
     <string name="steam_playtime_label">Засчитывать время игры в Steam</string>

@@ -167,7 +167,7 @@ public final class SteamPlaytime {
                     }
                     if (playing && nextRecordAt != 0 && System.currentTimeMillis() >= nextRecordAt) {
                         logRecord(((System.currentTimeMillis() - playingAt) / 1000) + " s into the game");
-                        nextRecordAt = System.currentTimeMillis() + 5 * 60_000L;
+                        nextRecordAt = 0;   // once is enough: it shows whether the minutes move
                     }
                     if (!inGame && readyAt != 0 && System.currentTimeMillis() - readyAt > GAME_START_WAIT_MS) {
                         Log.i(TAG, "the game did not start, session closed");

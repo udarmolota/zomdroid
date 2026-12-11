@@ -949,7 +949,7 @@
     <string name="mods_update_link_hint">Workshop link or ID</string>
     <string name="mods_update_link_bad">No Workshop ID in that.</string>
     <string name="mods_workshop_id">Workshop: %1$s</string>
-    <string name="steam_account_menu">Steam account</string>
+    <string name="steam_account_menu">Steam Account</string>
     <string name="steam_session_remember">Remember Steam sign-in</string>
     <string name="steam_session_account_label">Saved Steam account:</string>
     <string name="steam_session_account_info">The Steam sign-in for %1$s is kept on this phone, encrypted, for downloads and play time. The password is never saved.</string>
@@ -960,7 +960,7 @@
     <string name="steam_session_sign_in_again">The saved Steam sign-in is no longer available. Sign in again and confirm with Steam Guard.</string>
     <string name="steam_account_remember_hint">To remember your Steam sign-in, tick “Remember Steam sign-in” when you download the game or when the game starts. Zomdroid then keeps an encrypted sign-in token on this phone; the password itself is never saved.</string>
     <string name="steam_account_sign_in">Sign in</string>
-    <string name="steam_account_signed_in">Signed in as %1$s</string>
+    <string name="steam_account_signed_in_label">Signed in:</string>
     <string name="steam_account_signed_out">Not signed in</string>
     <string name="steam_account_forget_confirm">Remove the saved Steam sign-in from this phone?</string>
     <string name="steam_playtime_label">Count play time on Steam</string>

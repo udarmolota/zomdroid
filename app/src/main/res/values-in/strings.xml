@@ -939,7 +939,7 @@
     <string name="steam_session_sign_in_again">Login Steam yang tersimpan tidak lagi berlaku. Masuk lagi dan konfirmasi dengan Steam Guard.</string>
     <string name="steam_account_remember_hint">Untuk mengingat login Steam, centang “Ingat login Steam” saat mengunduh game atau saat game dimulai. Zomdroid lalu menyimpan token login terenkripsi di ponsel ini; kata sandi sendiri tidak pernah disimpan.</string>
     <string name="steam_account_sign_in">Masuk</string>
-    <string name="steam_account_signed_in">Masuk sebagai %1$s</string>
+    <string name="steam_account_signed_in_label">Masuk sebagai:</string>
     <string name="steam_account_signed_out">Belum masuk</string>
     <string name="steam_account_forget_confirm">Hapus login Steam yang tersimpan dari ponsel ini?</string>
     <string name="steam_playtime_label">Hitung waktu bermain di Steam</string>
