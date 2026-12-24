@@ -66,6 +66,8 @@ public enum GraphicsPreset {
     private Map<String, String> options() {
         Map<String, String> options = new LinkedHashMap<>();
         for (int i = 0; i < KEYS.length; i++) options.put(KEYS[i], values[i]);
+        // Zombies out of sight are updated less often; on by default, but some players turn it off.
+        options.put("tieredZombieUpdates", "true");
         // Without this line the game drops frameRate and goes back to 60.
         options.put("uncappedFPS", "false");
         return options;

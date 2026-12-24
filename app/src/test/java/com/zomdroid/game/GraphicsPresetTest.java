@@ -33,7 +33,7 @@ public class GraphicsPresetTest {
         assertEquals(GraphicsPreset.LOW, GraphicsPreset.current(file));
         assertEquals("version=8", lines().get(0));
         assertTrue(lines().containsAll(Arrays.asList("width=1425", "height=648", "fullScreen=true",
-                "uncappedFPS=false", "frameRate=45", "textureCompression=true")));
+                "uncappedFPS=false", "tieredZombieUpdates=true", "frameRate=45", "textureCompression=true")));
     }
 
     @Test
