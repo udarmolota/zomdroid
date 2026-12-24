@@ -22,6 +22,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.zomdroid.R;
 import com.zomdroid.databinding.FragmentSettingsBinding;
+import com.zomdroid.game.GraphicsPreset;
 import com.zomdroid.game.SuggestedPreset;
 import com.zomdroid.input.GamepadManager;
 
@@ -693,8 +694,53 @@ public class SettingsFragment extends Fragment {
             binding.settingsPresetB42Btn.setVisibility(View.GONE);
             binding.settingsPresetB42CompatBtn.setVisibility(View.GONE);
         }
+        if ("42".equals(build)) setUpGraphicsCard(instance);
 
         updatePresetStatus();
+    }
+
+    // -------------------- GAME GRAPHICS (options.ini) --------------------
+
+    private void setUpGraphicsCard(com.zomdroid.game.GameInstance instance) {
+        binding.settingsGraphicsCard.setVisibility(View.VISIBLE);
+        binding.settingsGraphicsLowBtn.setOnClickListener(v -> confirmGraphics(instance, GraphicsPreset.LOW));
+        binding.settingsGraphicsNormalBtn.setOnClickListener(v -> confirmGraphics(instance, GraphicsPreset.NORMAL));
+        binding.settingsGraphicsHighBtn.setOnClickListener(v -> confirmGraphics(instance, GraphicsPreset.HIGH));
+        updateGraphicsStatus(instance);
+    }
+
+    private static File gameOptions(com.zomdroid.game.GameInstance instance, String profile) {
+        return new File(instance.getHomePath(), profile + "/options.ini");
+    }
+
+    private void updateGraphicsStatus(com.zomdroid.game.GameInstance instance) {
+        File options = gameOptions(instance, "Zomboid");
+        GraphicsPreset current = options.isFile() ? GraphicsPreset.current(options)
+                : GraphicsPreset.forMemory(com.zomdroid.game.HeapSizing.totalMemKb()); // set at the first start
+        binding.settingsGraphicsCurrentTv.setText(current == null ? getString(R.string.preset_current_none)
+                : getString(R.string.preset_current, getString(current.getLabelRes())));
+    }
+
+    private void confirmGraphics(com.zomdroid.game.GameInstance instance, GraphicsPreset preset) {
+        String name = getString(preset.getLabelRes());
+        new AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.preset_confirm_title, name))
+                .setMessage(R.string.graphics_confirm_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    try {
+                        preset.apply(gameOptions(instance, "Zomboid"));
+                        // Hosting has a profile of its own once it has been used.
+                        File hosting = gameOptions(instance, "coop-probe");
+                        if (hosting.isFile()) preset.apply(hosting);
+                        Toast.makeText(requireContext(), getString(R.string.preset_applied, name),
+                                Toast.LENGTH_SHORT).show();
+                    } catch (java.io.IOException e) {
+                        Toast.makeText(requireContext(), String.valueOf(e.getMessage()), Toast.LENGTH_LONG).show();
+                    }
+                    if (binding != null) updateGraphicsStatus(instance);
+                })
+                .show();
     }
 
     // ---- NG_GL4ES compressed-texture cache ---------------------------------------------------

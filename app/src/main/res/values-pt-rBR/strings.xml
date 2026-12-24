@@ -675,6 +675,12 @@
     <string name="preset_change_memory_saver_on">Economia de memória: ligada</string>
     <string name="preset_change_memory_saver_off">Economia de memória: desligada</string>
     <string name="preset_applied">Preset aplicado: %1$s</string>
+    <string name="graphics_card_title">Gráficos do jogo</string>
+    <string name="graphics_card_subtitle">As opções gráficas do próprio jogo, definidas de uma vez. Baixo é o mais leve para a memória. Feche o jogo antes de trocar.</string>
+    <string name="graphics_low">Baixo</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_high">Alto</string>
+    <string name="graphics_confirm_message">As opções gráficas do jogo serão alteradas, inclusive as que você definiu. Som, controles e todo o resto continuam como estão.</string>
     <string name="preset_dialog_gpu_ng">%1$s detectada. O renderizador NG_GL4ES foi definido — ele funciona em qualquer GPU e não precisa de driver. As texturas são comprimidas com ETC2 em resolução total, então a memória é economizada sem perda de qualidade.</string>
     <string name="preset_dialog_gpu_ng_unnamed">O renderizador NG_GL4ES foi definido — ele funciona em qualquer GPU e não precisa de driver. As texturas são comprimidas com ETC2 em resolução total, então a memória é economizada sem perda de qualidade.</string>
     <string name="preset_card_title">Presets sugeridos</string>

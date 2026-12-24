@@ -1,0 +1,149 @@
+package com.zomdroid.game;
+
+import com.zomdroid.R;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Sets of the game's own graphics options (Build 42, Zomboid/options.ini) for players who do not
+ * want to pick them one by one. Everything else in that file is left alone.
+ *
+ * <p>Written only when the profile has no options.ini yet or when the player picks a set in the
+ * settings: the game rewrites the whole file on exit, so later edits by the player cannot be told
+ * from ours. The values were read out of 42.22.2; the renderer, the resolution scale and the memory
+ * saver are not here, {@link SuggestedPreset} has them.
+ */
+public enum GraphicsPreset {
+    LOW(R.string.graphics_low,
+            "true", "1", "10", "20", "45", "150;125;75;50", "5", "false", "false", "2", "3", "true", "1",
+            "false", "2", "2", "3", "false", "2", "2", "false"),
+    NORMAL(R.string.graphics_normal,
+            "true", "1", "15", "30", "60", "175;150;125;75;50", "10", "true", "false", "5", "2", "false", "2",
+            "true", "1", "1", "2", "false", "1", "1", "true"),
+    HIGH(R.string.graphics_high,
+            "false", "0", "15", "60", "60", "200;175;150;125;75;50", "20", "true", "true", "10", "1", "false", "2",
+            "true", "0", "0", "0", "true", "0", "1", "true");
+
+    /** The order of the values above. fogQuality is never 2, the legacy fog misbehaves while walking. */
+    private static final String[] KEYS = {
+            "textureCompression", "fogQuality", "lightFPS", "uiRenderFPS", "frameRate", "zoomLevels2x",
+            "maxActiveRagdolls", "usePhysicsHitReaction", "corpseShadows", "bloodDecals", "simpleClothingTextures",
+            "simpleWeaponTextures", "maxVehicleTextureSize",
+            "highResPlacedItems", "water", "puddles", "perfPuddles", "bPerfReflections", "perfSkybox",
+            "renderPrecipitation", "doDoorSpriteEffects"};
+
+    /** Phones sold with 12 GB report 10.8 GB and more. */
+    private static final long NORMAL_MIN_MEM_KB = 10L * 1024 * 1024;
+
+    private final int labelRes;
+    private final String[] values;
+
+    GraphicsPreset(int labelRes, String... values) {
+        this.labelRes = labelRes;
+        this.values = values;
+    }
+
+    public int getLabelRes() {
+        return labelRes;
+    }
+
+    /** What a new profile starts with. High is only ever the player's own choice. */
+    public static GraphicsPreset forMemory(long totalMemKb) {
+        return totalMemKb >= NORMAL_MIN_MEM_KB ? NORMAL : LOW;
+    }
+
+    private Map<String, String> options() {
+        Map<String, String> options = new LinkedHashMap<>();
+        for (int i = 0; i < KEYS.length; i++) options.put(KEYS[i], values[i]);
+        // Without this line the game drops frameRate and goes back to 60.
+        options.put("uncappedFPS", "false");
+        return options;
+    }
+
+    /** The set the file holds, or null when there is no file or the player has settings of their own. */
+    public static GraphicsPreset current(File optionsFile) {
+        Map<String, String> found = new LinkedHashMap<>();
+        try {
+            for (String line : read(optionsFile)) {
+                int equals = line.indexOf('=');
+                if (equals > 0) found.put(line.substring(0, equals).trim(), line.substring(equals + 1).trim());
+            }
+        } catch (IOException e) {
+            return null;
+        }
+        for (GraphicsPreset preset : values()) {
+            boolean same = true;
+            for (Map.Entry<String, String> option : preset.options().entrySet()) {
+                String value = found.get(option.getKey());
+                same &= value != null && parts(value).equals(parts(option.getValue()));
+            }
+            if (same) return preset;
+        }
+        return null;
+    }
+
+    /** The game keeps the zoom levels in either order. */
+    private static HashSet<String> parts(String value) {
+        return new HashSet<>(Arrays.asList(value.split(";")));
+    }
+
+    /** Puts this set into the file, creating it when needed; the other options keep their values. */
+    public void apply(File optionsFile) throws IOException {
+        List<String> lines = optionsFile.isFile() ? read(optionsFile) : new ArrayList<>(Arrays.asList("version=8"));
+        write(optionsFile, merge(lines, options()));
+    }
+
+    /**
+     * Before the game starts: a profile without options.ini gets a set, and a file only we have
+     * written so far gets the screen size, which is known no sooner. The game takes the size from
+     * its display on a first start, but falls back to 1280x720 when it finds a file without one.
+     */
+    public static void prepare(File optionsFile, GraphicsPreset forNewProfile, int width, int height)
+            throws IOException {
+        if (!optionsFile.isFile()) forNewProfile.apply(optionsFile);
+        List<String> lines = read(optionsFile);
+        for (String line : lines) if (line.startsWith("width=")) return;
+        Map<String, String> screen = new LinkedHashMap<>();
+        screen.put("width", String.valueOf(width));
+        screen.put("height", String.valueOf(height));
+        screen.put("fullScreen", "true");
+        write(optionsFile, merge(lines, screen));
+    }
+
+    private static List<String> merge(List<String> lines, Map<String, String> options) {
+        Map<String, String> left = new LinkedHashMap<>(options);
+        List<String> merged = new ArrayList<>();
+        for (String line : lines) {
+            int equals = line.indexOf('=');
+            String key = equals > 0 ? line.substring(0, equals).trim() : "";
+            String value = left.remove(key);
+            merged.add(value == null ? line : key + "=" + value);
+        }
+        for (Map.Entry<String, String> option : left.entrySet()) merged.add(option.getKey() + "=" + option.getValue());
+        return merged;
+    }
+
+    // Byte for byte: a player's file may hold text in any encoding, and none of it is ours to change.
+    private static List<String> read(File file) throws IOException {
+        return Files.readAllLines(file.toPath(), StandardCharsets.ISO_8859_1);
+    }
+
+    private static void write(File file, List<String> lines) throws IOException {
+        Path target = file.toPath();
+        Files.createDirectories(target.getParent());
+        Path fresh = target.resolveSibling(file.getName() + ".zomdroid.tmp");
+        Files.write(fresh, lines, StandardCharsets.ISO_8859_1);
+        Files.move(fresh, target, StandardCopyOption.REPLACE_EXISTING);
+    }
+}

@@ -678,6 +678,12 @@
     <string name="preset_change_memory_saver_on">Экономия памяти: включена</string>
     <string name="preset_change_memory_saver_off">Экономия памяти: выключена</string>
     <string name="preset_applied">Пресет применён: %1$s</string>
+    <string name="graphics_card_title">Графика игры</string>
+    <string name="graphics_card_subtitle">Графические настройки самой игры, все сразу. Низкая меньше всего нагружает память. Переключайте, когда игра закрыта.</string>
+    <string name="graphics_low">Низкая</string>
+    <string name="graphics_normal">Обычная</string>
+    <string name="graphics_high">Высокая</string>
+    <string name="graphics_confirm_message">Графические настройки игры изменятся, в том числе те, что вы выбрали сами. Звук, управление и всё остальное останется как есть.</string>
     <string name="preset_dialog_gpu_ng">Обнаружено: %1$s. Выставлен рендерер NG_GL4ES — он работает на любом GPU и не требует драйвера. Текстуры сжимаются через ETC2 в полном разрешении, поэтому память экономится без потери качества картинки.</string>
     <string name="preset_dialog_gpu_ng_unnamed">Выставлен рендерер NG_GL4ES — он работает на любом GPU и не требует драйвера. Текстуры сжимаются через ETC2 в полном разрешении, поэтому память экономится без потери качества картинки.</string>
     <string name="preset_card_title">Рекомендуемые пресеты</string>

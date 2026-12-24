@@ -323,6 +323,9 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
                     } catch (ErrnoException e) {
                         Log.w(LOG_TAG, "Cannot pass the refresh rate to the game", e);
                     }
+                    // Not width and height: the first call can come before setFixedSize has taken effect.
+                    final int gameWidth = (int) (binding.gameSv.getWidth() * renderScale);
+                    final int gameHeight = (int) (binding.gameSv.getHeight() * renderScale);
                     Thread thread = new Thread(() -> {
                         try {
                             // Needs the app's assets, which GameLauncher has no Context to reach.
@@ -330,6 +333,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
                             com.zomdroid.patch.BetterFpsClassRepair.repair(gameInstance);
                             com.zomdroid.patch.ViewpointSettingsSeed.seed(GameActivity.this, gameInstance);
                             if (safeStartSettings != null) startSafeStart(gameInstance);
+                            else prepareGraphics(gameInstance, gameWidth, gameHeight);
                             GameLauncher.launch(gameInstance, serverProbeClient, coopBridgePath, hostingOffAgent,
                                     safeStartSettings);
                         } catch (ErrnoException e) {
@@ -795,6 +799,20 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
         hudHandler.removeCallbacks(fpsTextTick);
         if (perfHandler != null) perfHandler.removeCallbacks(perfTick);
         super.onPause();
+    }
+
+    /** A Build 42 profile that has never run starts with a graphics set that suits the phone. */
+    private void prepareGraphics(GameInstance gameInstance, int width, int height) {
+        if (!"42".equals(gameInstance.getBuildVersion())) return;
+        // Hosting runs on a profile of its own: it follows the set picked for the ordinary one.
+        com.zomdroid.game.GraphicsPreset picked = com.zomdroid.game.GraphicsPreset.current(
+                new java.io.File(gameInstance.getHomePath(), "Zomboid/options.ini"));
+        try {
+            com.zomdroid.game.GraphicsPreset.prepare(cursorOptionsFile, picked != null ? picked
+                    : com.zomdroid.game.GraphicsPreset.forMemory(com.zomdroid.game.HeapSizing.totalMemKb()), width, height);
+        } catch (java.io.IOException e) {
+            Log.w(LOG_TAG, "Cannot prepare " + cursorOptionsFile, e); // the game writes its own then
+        }
     }
 
     /** The options.ini of the profile this session runs on; null until onCreate picks it. */

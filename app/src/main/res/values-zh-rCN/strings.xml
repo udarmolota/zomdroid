@@ -671,6 +671,12 @@
     <string name="preset_change_memory_saver_on">内存节省：开启</string>
     <string name="preset_change_memory_saver_off">内存节省：关闭</string>
     <string name="preset_applied">已应用预设：%1$s</string>
+    <string name="graphics_card_title">游戏画质</string>
+    <string name="graphics_card_subtitle">一次设好游戏自带的画质选项。低画质最省内存。请在关闭游戏后切换。</string>
+    <string name="graphics_low">低</string>
+    <string name="graphics_normal">标准</string>
+    <string name="graphics_high">高</string>
+    <string name="graphics_confirm_message">游戏的画质选项将被更改，包括你自己设置过的。声音、控制和其他选项保持不变。</string>
     <string name="preset_dialog_gpu_ng">检测到 %1$s。已设置 NG_GL4ES 渲染器——它可在任何 GPU 上运行，无需驱动。纹理以 ETC2 全分辨率压缩，因此在不损失画质的情况下节省内存。</string>
     <string name="preset_dialog_gpu_ng_unnamed">已设置 NG_GL4ES 渲染器——它可在任何 GPU 上运行，无需驱动。纹理以 ETC2 全分辨率压缩，因此在不损失画质的情况下节省内存。</string>
     <string name="preset_card_title">推荐预设</string>

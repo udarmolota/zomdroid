@@ -552,6 +552,12 @@
     <string name="preset_change_memory_saver_on">Memory saver: on</string>
     <string name="preset_change_memory_saver_off">Memory saver: off</string>
     <string name="preset_applied">Preset applied: %1$s</string>
+    <string name="graphics_card_title">Game graphics</string>
+    <string name="graphics_card_subtitle">The game\'s own graphics options, set together. Low is the lightest on memory. Close the game before switching.</string>
+    <string name="graphics_low">Low</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_high">High</string>
+    <string name="graphics_confirm_message">The game\'s graphics options will be changed, including the ones you set yourself. Sound, controls and everything else stay as they are.</string>
 
     <string name="renderer_gl4es_build41_title">GL4ES is for Build 41</string>
     <string name="renderer_gl4es_build41_message">On Build 41 this is the right choice: it runs on any GPU and needs no driver setup.\n\nOn Build 42 it does not work — you will get a black screen. There, use NG_GL4ES (any GPU) or ZINK (Adreno).</string>

@@ -676,6 +676,12 @@
     <string name="preset_change_memory_saver_on">Penghemat memori: aktif</string>
     <string name="preset_change_memory_saver_off">Penghemat memori: nonaktif</string>
     <string name="preset_applied">Preset diterapkan: %1$s</string>
+    <string name="graphics_card_title">Grafis game</string>
+    <string name="graphics_card_subtitle">Opsi grafis milik game, diatur sekaligus. Rendah paling hemat memori. Tutup game sebelum mengganti.</string>
+    <string name="graphics_low">Rendah</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_high">Tinggi</string>
+    <string name="graphics_confirm_message">Opsi grafis game akan diubah, termasuk yang Anda atur sendiri. Suara, kontrol, dan lainnya tetap sama.</string>
     <string name="preset_dialog_gpu_ng">%1$s terdeteksi. Renderer NG_GL4ES telah diatur — berjalan di GPU apa pun dan tidak perlu driver. Tekstur dikompresi dengan ETC2 pada resolusi penuh, sehingga memori tetap hemat tanpa mengurangi kualitas gambar.</string>
     <string name="preset_dialog_gpu_ng_unnamed">Renderer NG_GL4ES telah diatur — berjalan di GPU apa pun dan tidak perlu driver. Tekstur dikompresi dengan ETC2 pada resolusi penuh, sehingga memori tetap hemat tanpa mengurangi kualitas gambar.</string>
     <string name="preset_card_title">Preset yang disarankan</string>
