@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
@@ -369,7 +370,8 @@ public final class PzOptInstaller {
                 || value.startsWith("/")) {
             throw new IOException("Unsafe ZIP path: " + value);
         }
-        Path relative = Path.of(value).normalize();
+        // Not Path.of: Android has it only since 14 (API 34).
+        Path relative = Paths.get(value).normalize();
         String normalized = relative.toString().replace(File.separatorChar, '/');
         if (relative.isAbsolute() || relative.startsWith("..") || !normalized.equals(value)) {
             throw new IOException("Unsafe ZIP path: " + value);

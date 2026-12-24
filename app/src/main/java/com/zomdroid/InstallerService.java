@@ -2169,7 +2169,8 @@ public class InstallerService extends Service implements TaskProgressListener {
                 finish(getString(R.string.optimization_pzopt_installed),
                         getString(R.string.optimization_pzopt_installed_detail,
                                 result.fileCount, result.originalFileCount));
-            } catch (Exception e) {
+            } catch (Throwable e) { // an Error too: the executor would swallow it and the bar would run forever
+                Log.e(LOG_TAG, "PZ Optimization install failed", e);
                 finishWithError(taskTitle, e.getMessage() == null ? e.toString() : e.getMessage());
             } finally {
                 archive.delete();
@@ -2192,7 +2193,8 @@ public class InstallerService extends Service implements TaskProgressListener {
                 com.zomdroid.optimization.PzOptInstaller.restore(Paths.get(gameInstance.getGamePath()),
                         pzOptStateDir(gameInstance).toPath());
                 finish(getString(R.string.optimization_pzopt_restored), null);
-            } catch (Exception e) {
+            } catch (Throwable e) {
+                Log.e(LOG_TAG, "PZ Optimization restore failed", e);
                 finishWithError(taskTitle, e.getMessage() == null ? e.toString() : e.getMessage());
             }
         });
