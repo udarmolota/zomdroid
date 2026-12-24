@@ -57,6 +57,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
     private AutoCloseable coopHostBridge;
     private HostingOffNotice hostingOffNotice;
     private GameLinkOpener gameLinkOpener;
+    private TextFieldKeyboard textFieldKeyboard;
     private boolean serverProbeBound;
     private final android.content.ServiceConnection serverProbeConnection = new android.content.ServiceConnection() {
         @Override public void onServiceConnected(android.content.ComponentName name, android.os.IBinder service) {
@@ -92,6 +93,8 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
     private boolean pinching = false;
 
     private boolean systemKeyboardVisible = false;
+    // The keyboard was opened by a tap on a text field, so it also goes away with that field.
+    private boolean keyboardFromTap = false;
     // Helps to calculate mouse cursor position
     private float renderScale = 1f;
 
@@ -264,6 +267,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
         } else hostingOffAgent = null;
         // Menu links (news, Discord) reach us through the coop agent, loaded in both modes above.
         if (coopBridgePath != null || hostingOffAgent != null) gameLinkOpener = new GameLinkOpener(this);
+        textFieldKeyboard = new TextFieldKeyboard(this::onGameTextField);
 
         // Build 42.20 binds trigger actions to thresholds that assume a real pad's axis range,
         // e.g. "Melee > -0.80" on the left trigger. A released trigger has to read as -1 for that
@@ -562,6 +566,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
       if (perfThread != null) { perfThread.quitSafely(); perfThread = null; perfHandler = null; }
       if (hostingOffNotice != null) hostingOffNotice.close();
       if (gameLinkOpener != null) gameLinkOpener.close();
+      if (textFieldKeyboard != null) textFieldKeyboard.close();
       if (safeStartWatcher != null) safeStartWatcher.close();
       if (coopHostBridge != null) {
           try { coopHostBridge.close(); }
@@ -898,8 +903,23 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
     private void toggleSystemKeyboard() {
         if (isKeyboardConnected) return; // физическая клавиатура — не трогаем
         boolean next = !systemKeyboardVisible;
+        keyboardFromTap = false;
         binding.gameSv.setAcceptingTextInput(next);
         systemKeyboardVisible = next;
+    }
+
+    /** A tap put the cursor into a text field of the game, or the player is done with that field. */
+    private void onGameTextField(boolean active) {
+        if (binding == null || isKeyboardConnected) return;
+        if (active) {
+            if (!systemKeyboardVisible) keyboardFromTap = true;
+            systemKeyboardVisible = true;
+            binding.gameSv.showKeyboard();
+        } else if (keyboardFromTap) { // one opened with the button stays until the button
+            keyboardFromTap = false;
+            systemKeyboardVisible = false;
+            binding.gameSv.setAcceptingTextInput(false);
+        }
     }
 
     private void reapplyImmersiveMode() {

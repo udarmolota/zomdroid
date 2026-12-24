@@ -337,6 +337,7 @@ public class GameLauncher {
 
         jvmArgs.add("-Dorg.lwjgl.opengl.libname=" + settings.getRenderer().libName);
         jvmArgs.add("-Dzomdroid.renderer=" + settings.getRenderer().name());
+        jvmArgs.add("-Dzomdroid.textField.file=" + TextFieldKeyboard.file().getAbsolutePath());
         // Presence of backup.dir is what arms the F10 backup in the agent. Both builds: the flush
         // sequence was written against 42.20 and every class, method and field it touches was then
         // read out of a 41.78.16 install and found identical - the sole difference, GameClient's

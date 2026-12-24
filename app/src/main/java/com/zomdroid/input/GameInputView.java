@@ -62,6 +62,17 @@ public class GameInputView extends SurfaceView {
         }
     }
 
+    /** Also brings back a keyboard the player has put away with the system's own Back or arrow. */
+    public void showKeyboard() {
+        if (!acceptingTextInput) {
+            setAcceptingTextInput(true);
+            return;
+        }
+        requestFocus();
+        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.showSoftInput(this, InputMethodManager.SHOW_FORCED);
+    }
+
     @Override
     public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
         if (!acceptingTextInput) {
