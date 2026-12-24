@@ -959,7 +959,7 @@
     <string name="steam_session_save_failed">Signed in, but the sign-in was not saved.</string>
     <string name="steam_session_forget_failed">Could not remove the saved Steam sign-in. Try again.</string>
     <string name="steam_session_sign_in_again">The saved Steam sign-in is no longer available. Sign in again and confirm with Steam Guard.</string>
-    <string name="steam_account_remember_hint">To remember your Steam sign-in, tick “Remember Steam sign-in” when you download the game or when the game starts. Zomdroid then keeps an encrypted sign-in token on this phone; the password itself is never saved.</string>
+    <string name="steam_account_remember_hint">Sign in here and Zomdroid remembers it, or tick “Remember Steam sign-in” when you download the game or when the game starts. Zomdroid then keeps an encrypted sign-in token on this phone; the password itself is never saved.</string>
     <string name="steam_account_sign_in">Sign in</string>
     <string name="steam_account_signed_in_label">Signed in:</string>
     <string name="steam_account_signed_out">Not signed in</string>

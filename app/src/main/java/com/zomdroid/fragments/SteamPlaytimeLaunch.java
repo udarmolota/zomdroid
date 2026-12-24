@@ -26,17 +26,20 @@ import java.util.concurrent.CompletableFuture;
  * "Join Steam servers" is on: a remembered sign-in goes straight to the waiting window, otherwise the login form.
  * Every window offers "Play without Steam", and a failed sign-in does too: the game always starts
  * if the player wants it to.
+ * The Steam Account screen uses the same windows to sign in and remember it, without a game: {@link #remember}.
  */
 final class SteamPlaytimeLaunch {
     private final Fragment fragment;
     private final Context app;
     private final Runnable launch;
     private final boolean join;
+    private final boolean onlyRemember;   // no game start: sign in, keep the token, log off
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean launched;
 
-    private SteamPlaytimeLaunch(Fragment fragment, boolean join, Runnable launch) {
+    private SteamPlaytimeLaunch(Fragment fragment, boolean join, boolean onlyRemember, Runnable launch) {
         this.fragment = fragment;
+        this.onlyRemember = onlyRemember;
         this.join = join;
         this.app = fragment.requireContext().getApplicationContext();
         this.launch = launch;
@@ -53,10 +56,15 @@ final class SteamPlaytimeLaunch {
             launch.run();
             return;
         }
-        SteamPlaytimeLaunch flow = new SteamPlaytimeLaunch(fragment, join, launch);
+        SteamPlaytimeLaunch flow = new SteamPlaytimeLaunch(fragment, join, false, launch);
         SteamLogin saved = SteamLogin.saved(app);
         if (saved != null) flow.signIn(saved);
         else flow.askLogin();
+    }
+
+    /** Signs in and remembers the account; {@code done} runs once Steam has taken the sign-in. */
+    static void remember(Fragment fragment, Runnable done) {
+        new SteamPlaytimeLaunch(fragment, false, true, done).askLogin();
     }
 
     private void launchOnce() {
@@ -90,21 +98,22 @@ final class SteamPlaytimeLaunch {
         cbRemember.setText(R.string.steam_session_remember);
         form.addView(etUser);
         form.addView(etPass);
-        form.addView(cbRemember);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx, R.style.ThemeOverlay_Zomdroid_ButtonDialog)
+        if (!onlyRemember) form.addView(cbRemember);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(ctx, R.style.ThemeOverlay_Zomdroid_ButtonDialog)
                 .setTitle(R.string.steam_playtime_signin_title)
                 .setView(form)
                 .setPositiveButton(R.string.steam_account_sign_in, null)
-                .setNeutralButton(R.string.steam_playtime_play_without, (d, w) -> playWithoutSteam())
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
+                .setNegativeButton(android.R.string.cancel, null);
+        if (!onlyRemember)
+            builder.setNeutralButton(R.string.steam_playtime_play_without, (d, w) -> playWithoutSteam());
+        AlertDialog dialog = builder.create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x -> {
             String user = etUser.getText().toString().trim();
             String pass = etPass.getText().toString();
             if (user.isEmpty()) { etUser.setError(app.getString(R.string.steam_dl_required)); return; }
             if (pass.isEmpty()) { etPass.setError(app.getString(R.string.steam_dl_required)); return; }
             dialog.dismiss();
-            signIn(SteamLogin.credentials(app, user, pass, cbRemember.isChecked()));
+            signIn(SteamLogin.credentials(app, user, pass, onlyRemember || cbRemember.isChecked()));
         }));
         dialog.show();
     }
@@ -112,19 +121,20 @@ final class SteamPlaytimeLaunch {
     /** Signs in behind a waiting window, then starts the game; the session carries on into it. */
     private void signIn(SteamLogin login) {
         Context ctx = fragment.requireContext();
-        AlertDialog waiting = new MaterialAlertDialogBuilder(ctx, R.style.ThemeOverlay_Zomdroid_ButtonDialog)
+        MaterialAlertDialogBuilder window = new MaterialAlertDialogBuilder(ctx, R.style.ThemeOverlay_Zomdroid_ButtonDialog)
                 .setTitle(R.string.steam_playtime_signin_title)
                 .setMessage(R.string.steam_playtime_step_connect)
                 .setCancelable(false)
-                .setNeutralButton(R.string.steam_playtime_play_without, (d, w) -> {
-                    keepAlive(false);
-                    playWithoutSteam();
-                })
                 .setNegativeButton(android.R.string.cancel, (d, w) -> {
                     keepAlive(false);
                     SteamPlaytime.stop();
-                })
-                .create();
+                });
+        if (!onlyRemember)
+            window.setNeutralButton(R.string.steam_playtime_play_without, (d, w) -> {
+                keepAlive(false);
+                playWithoutSteam();
+            });
+        AlertDialog waiting = window.create();
         waiting.show();
         // The player may leave for Steam Mobile to approve: keep our process alive meanwhile.
         keepAlive(true);
@@ -163,6 +173,7 @@ final class SteamPlaytimeLaunch {
                     keepAlive(false);
                     if (!waiting.isShowing()) return;   // the player already chose in the window
                     waiting.dismiss();
+                    if (onlyRemember) SteamPlaytime.stop();   // the token is saved by now
                     launchOnce();
                 });
             }
@@ -174,11 +185,13 @@ final class SteamPlaytimeLaunch {
                     if (!waiting.isShowing()) return;
                     waiting.dismiss();
                     if (!fragment.isAdded()) return;
-                    new MaterialAlertDialogBuilder(fragment.requireContext(), R.style.ThemeOverlay_Zomdroid_ButtonDialog)
-                            .setMessage(app.getString(R.string.steam_playtime_failed, message))
-                            .setPositiveButton(R.string.steam_playtime_play_without, (d, w) -> playWithoutSteam())
-                            .setNegativeButton(android.R.string.cancel, null)
-                            .show();
+                    MaterialAlertDialogBuilder failed = new MaterialAlertDialogBuilder(fragment.requireContext(),
+                            R.style.ThemeOverlay_Zomdroid_ButtonDialog)
+                            .setMessage(app.getString(R.string.steam_playtime_failed, message));
+                    if (onlyRemember) failed.setPositiveButton(android.R.string.ok, null);
+                    else failed.setPositiveButton(R.string.steam_playtime_play_without, (d, w) -> playWithoutSteam())
+                            .setNegativeButton(android.R.string.cancel, null);
+                    failed.show();
                 });
             }
         });

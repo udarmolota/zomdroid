@@ -937,7 +937,7 @@
     <string name="steam_session_save_failed">Login feito, mas não foi possível salvá-lo.</string>
     <string name="steam_session_forget_failed">Não foi possível remover o login salvo da Steam. Tente de novo.</string>
     <string name="steam_session_sign_in_again">O login salvo da Steam não está mais disponível. Entre de novo e confirme com o Steam Guard.</string>
-    <string name="steam_account_remember_hint">Para lembrar o login da Steam, marque “Lembrar login da Steam” ao baixar o jogo ou ao iniciá-lo. O Zomdroid então guarda neste aparelho um token de login criptografado; a senha em si nunca é salva.</string>
+    <string name="steam_account_remember_hint">Entre aqui e o Zomdroid lembrará o login, ou marque “Lembrar login da Steam” ao baixar o jogo ou ao iniciá-lo. O Zomdroid então guarda neste aparelho um token de login criptografado; a senha em si nunca é salva.</string>
     <string name="steam_account_sign_in">Entrar</string>
     <string name="steam_account_signed_in_label">Conectado como:</string>
     <string name="steam_account_signed_out">Não conectado</string>

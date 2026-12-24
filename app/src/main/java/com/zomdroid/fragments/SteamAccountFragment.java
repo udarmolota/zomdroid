@@ -20,13 +20,13 @@ import com.zomdroid.steam.SteamPlaytime;
 
 /**
  * Steam account: which sign-in is remembered (an encrypted token, never the password), Forget,
- * play time counted on Steam, and joining Steam servers. A sign-in is remembered where one happens anyway - the game download
- * and the game start, each with its "Remember" box - so this screen has no sign-in of its own.
+ * play time counted on Steam, and joining Steam servers. Signing in here always remembers it; the
+ * game download and the game start ask for it too, each with its "Remember" box.
  */
 public class SteamAccountFragment extends Fragment {
     private Context appCtx;
     private TextView tvStatus;
-    private Button btnAccount;   // the remembered account's name: opens Forget / Cancel
+    private Button btnAccount;   // "Sign in", or the remembered account's name: opens Forget / Cancel
     private SwitchCompat swPlaytime;
 
     @Override
@@ -41,7 +41,10 @@ public class SteamAccountFragment extends Fragment {
         tvStatus = v.findViewById(R.id.tv_steam_account_status);
         btnAccount = v.findViewById(R.id.btn_steam_account);
         swPlaytime = v.findViewById(R.id.sw_steam_playtime);
-        btnAccount.setOnClickListener(view -> confirmForget());
+        btnAccount.setOnClickListener(view -> {
+            if (SteamLogin.saved(appCtx) == null) signIn();
+            else confirmForget();
+        });
         swPlaytime.setChecked(SteamPlaytime.isEnabled(appCtx));
         swPlaytime.setOnCheckedChangeListener((b, on) -> SteamPlaytime.setEnabled(appCtx, on));
         SwitchCompat swJoin = v.findViewById(R.id.sw_steam_join);
@@ -59,8 +62,15 @@ public class SteamAccountFragment extends Fragment {
         SteamLogin saved = SteamLogin.saved(appCtx);
         tvStatus.setText(saved != null ? R.string.steam_account_signed_in_label
                 : R.string.steam_account_signed_out);
-        btnAccount.setText(saved != null ? saved.accountName() : "");
-        btnAccount.setVisibility(saved != null ? View.VISIBLE : View.GONE);
+        btnAccount.setText(saved != null ? saved.accountName() : getString(R.string.steam_account_sign_in));
+    }
+
+    private void signIn() {
+        SteamPlaytimeLaunch.remember(this, () -> {
+            refresh();
+            if (SteamLogin.saved(appCtx) == null)
+                Toast.makeText(appCtx, R.string.steam_session_save_failed, Toast.LENGTH_LONG).show();
+        });
     }
 
     private void confirmForget() {

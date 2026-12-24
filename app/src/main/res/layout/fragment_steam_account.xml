@@ -10,8 +10,7 @@
         android:orientation="vertical"
         android:paddingBottom="16dp">
 
-        <!-- The remembered sign-in. It is made where a sign-in happens anyway (the game download,
-             the game start), so here it is only shown and forgotten. -->
+        <!-- The remembered sign-in: made here, at the game download or at the game start. -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -26,7 +25,7 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- The account is a button: it opens Forget / Cancel. -->
+                <!-- The button signs in, or carries the account name and opens Forget / Cancel. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -49,8 +48,7 @@
                         android:layout_marginStart="8dp"
                         android:textAllCaps="false"
                         android:maxLines="1"
-                        android:ellipsize="end"
-                        android:visibility="gone"/>
+                        android:ellipsize="end"/>
                 </LinearLayout>
 
                 <TextView
