@@ -950,6 +950,13 @@
     <string name="steam_playtime_step_approve">Aprove o login no app Steam Mobile…</string>
     <string name="steam_playtime_failed">Falha no login da Steam: %1$s</string>
     <string name="steam_playtime_keepalive">Entrando na Steam</string>
+    <string name="steam_join_label">Entrar em servidores Steam (experimental)</string>
+    <string name="steam_join_hint">Somente Build 42. O Zomdroid entra na Steam antes de o jogo iniciar, com uma conta que possui o Project Zomboid, e o jogo pode então entrar em servidores Steam pelo endereço IP. A Steam mostra o jogo em execução e conta as horas. Os mods exigidos pelo servidor precisam já estar instalados. Servidores com VAC são recusados.</string>
+    <string name="steam_join_vac">Este servidor usa VAC. O Zomdroid não entra nesses servidores, para manter sua conta Steam segura.</string>
+    <string name="steam_join_version">O servidor usa outra versão do jogo: %1$s</string>
+    <string name="steam_join_no_answer">O servidor não respondeu pela Steam.</string>
+    <string name="steam_join_refused">O servidor não aceitou sua conta Steam.</string>
+    <string name="steam_join_no_session">A Steam não está pronta. Verifique a conexão com a internet e tente novamente.</string>
     <string name="instance_shortcut">Adicionar à tela inicial</string>
     <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
     <string name="instance_shortcut_unsupported">Esta tela inicial não permite que apps adicionem atalhos.</string>

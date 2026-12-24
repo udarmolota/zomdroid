@@ -19,8 +19,8 @@ import com.zomdroid.steam.SteamLogin;
 import com.zomdroid.steam.SteamPlaytime;
 
 /**
- * Steam account: which sign-in is remembered (an encrypted token, never the password), Forget, and
- * play time counted on Steam. A sign-in is remembered where one happens anyway - the game download
+ * Steam account: which sign-in is remembered (an encrypted token, never the password), Forget,
+ * play time counted on Steam, and joining Steam servers. A sign-in is remembered where one happens anyway - the game download
  * and the game start, each with its "Remember" box - so this screen has no sign-in of its own.
  */
 public class SteamAccountFragment extends Fragment {
@@ -44,6 +44,9 @@ public class SteamAccountFragment extends Fragment {
         btnAccount.setOnClickListener(view -> confirmForget());
         swPlaytime.setChecked(SteamPlaytime.isEnabled(appCtx));
         swPlaytime.setOnCheckedChangeListener((b, on) -> SteamPlaytime.setEnabled(appCtx, on));
+        SwitchCompat swJoin = v.findViewById(R.id.sw_steam_join);
+        swJoin.setChecked(SteamPlaytime.isJoinEnabled(appCtx));
+        swJoin.setOnCheckedChangeListener((b, on) -> SteamPlaytime.setJoinEnabled(appCtx, on));
     }
 
     @Override

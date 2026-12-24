@@ -950,6 +950,13 @@
     <string name="steam_playtime_step_approve">Подтвердите вход в приложении Steam Mobile…</string>
     <string name="steam_playtime_failed">Не удалось войти в Steam: %1$s</string>
     <string name="steam_playtime_keepalive">Вход в Steam</string>
+    <string name="steam_join_label">Вход на Steam-серверы (экспериментально)</string>
+    <string name="steam_join_hint">Только для Build 42. Перед запуском игры Zomdroid входит в Steam под аккаунтом, на котором куплена Project Zomboid, и игра может подключаться к Steam-серверам по IP-адресу. Steam показывает игру запущенной и считает часы. Моды, которых требует сервер, нужно установить заранее. Серверы с VAC не поддерживаются.</string>
+    <string name="steam_join_vac">На этом сервере включён VAC. Zomdroid не подключается к таким серверам, чтобы не подвергать риску ваш аккаунт Steam.</string>
+    <string name="steam_join_version">На сервере другая версия игры: %1$s</string>
+    <string name="steam_join_no_answer">Сервер не ответил через Steam.</string>
+    <string name="steam_join_refused">Сервер не принял ваш аккаунт Steam.</string>
+    <string name="steam_join_no_session">Steam не готов. Проверьте интернет и попробуйте ещё раз.</string>
     <string name="instance_shortcut">Добавить на рабочий стол</string>
     <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
     <string name="instance_shortcut_unsupported">Этот рабочий стол не разрешает приложениям добавлять ярлыки.</string>

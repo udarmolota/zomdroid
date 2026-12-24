@@ -410,6 +410,10 @@ public class GameLauncher {
             jvmArgs.add("-javaagent:" + hostingOffAgent + "=hosting-off");
             jvmArgs.add("-Dzomdroid.openUrlFile=" + GameLinkOpener.file().getAbsolutePath());
         }
+        // Joining Steam servers: only with the switch on and the Steam sign-in done before the start.
+        String steamJoin = serverProbeClient || coopHostTest || safeStart ? null
+                : com.zomdroid.steam.SteamPlaytime.openJoin();
+        if (steamJoin != null) jvmArgs.add("-Dzomdroid.steam.join=" + steamJoin);
         if (BuildConfig.DEBUG) {
             //args.add("-debug");
             //args.add("-debuglog=Shader");
@@ -419,7 +423,8 @@ public class GameLauncher {
 
         // PZ servers reject game debug clients by default. Keep launcher diagnostics,
         // but use the ordinary game mode for the local server connection experiment.
-        if (!serverProbeClient && !coopHostTest && (BuildConfig.DEBUG || settings.isDebug())) {
+        if (!serverProbeClient && !coopHostTest
+                && (BuildConfig.DEBUG && steamJoin == null || settings.isDebug())) {
             args.add("-debug");
         }
 

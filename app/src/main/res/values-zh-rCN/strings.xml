@@ -944,6 +944,13 @@
     <string name="steam_playtime_step_approve">请在 Steam 手机应用中确认登录…</string>
     <string name="steam_playtime_failed">Steam 登录失败：%1$s</string>
     <string name="steam_playtime_keepalive">正在登录 Steam</string>
+    <string name="steam_join_label">加入 Steam 服务器（实验性）</string>
+    <string name="steam_join_hint">仅限 Build 42。Zomdroid 会在游戏启动前使用拥有 Project Zomboid 的账号登录 Steam，之后游戏即可通过 IP 地址加入 Steam 服务器。Steam 会显示游戏正在运行并统计时长。服务器要求的模组需要事先安装。启用 VAC 的服务器会被拒绝。</string>
+    <string name="steam_join_vac">该服务器启用了 VAC。为保护您的 Steam 账号，Zomdroid 不会加入此类服务器。</string>
+    <string name="steam_join_version">服务器的游戏版本不同：%1$s</string>
+    <string name="steam_join_no_answer">服务器没有通过 Steam 响应。</string>
+    <string name="steam_join_refused">服务器未接受您的 Steam 账号。</string>
+    <string name="steam_join_no_session">Steam 尚未就绪。请检查网络连接后重试。</string>
     <string name="instance_shortcut">添加到主屏幕</string>
     <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
     <string name="instance_shortcut_unsupported">此桌面不允许应用添加快捷方式。</string>

@@ -15,14 +15,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.zomdroid.DownloadKeepAliveService;
 import com.zomdroid.R;
 import com.zomdroid.steam.SteamDownloadState;
+import com.zomdroid.steam.SteamJoin;
 import com.zomdroid.steam.SteamLogin;
 import com.zomdroid.steam.SteamPlaytime;
 
 import java.util.concurrent.CompletableFuture;
 
 /**
- * The Steam sign-in in front of a game start, when "Count play time on Steam" is on (as in
- * ValDroid): a remembered sign-in goes straight to the waiting window, otherwise the login form.
+ * The Steam sign-in in front of a game start, when "Count play time on Steam" (as in ValDroid) or
+ * "Join Steam servers" is on: a remembered sign-in goes straight to the waiting window, otherwise the login form.
  * Every window offers "Play without Steam", and a failed sign-in does too: the game always starts
  * if the player wants it to.
  */
@@ -30,23 +31,29 @@ final class SteamPlaytimeLaunch {
     private final Fragment fragment;
     private final Context app;
     private final Runnable launch;
+    private final boolean join;
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean launched;
 
-    private SteamPlaytimeLaunch(Fragment fragment, Runnable launch) {
+    private SteamPlaytimeLaunch(Fragment fragment, boolean join, Runnable launch) {
         this.fragment = fragment;
+        this.join = join;
         this.app = fragment.requireContext().getApplicationContext();
         this.launch = launch;
     }
 
-    /** Runs {@code launch} right away when play time is off, otherwise after the sign-in windows. */
-    static void start(Fragment fragment, Runnable launch) {
+    /**
+     * Runs {@code launch} right away when nothing needs Steam, otherwise after the sign-in windows.
+     * {@code canJoin}: this game build can join Steam servers.
+     */
+    static void start(Fragment fragment, boolean canJoin, Runnable launch) {
         Context app = fragment.requireContext().getApplicationContext();
-        if (!SteamPlaytime.isEnabled(app)) {
+        boolean join = canJoin && SteamPlaytime.isJoinEnabled(app);
+        if (!join && !SteamPlaytime.isEnabled(app)) {
             launch.run();
             return;
         }
-        SteamPlaytimeLaunch flow = new SteamPlaytimeLaunch(fragment, launch);
+        SteamPlaytimeLaunch flow = new SteamPlaytimeLaunch(fragment, join, launch);
         SteamLogin saved = SteamLogin.saved(app);
         if (saved != null) flow.signIn(saved);
         else flow.askLogin();
@@ -121,7 +128,7 @@ final class SteamPlaytimeLaunch {
         waiting.show();
         // The player may leave for Steam Mobile to approve: keep our process alive meanwhile.
         keepAlive(true);
-        SteamPlaytime.signIn(login, new SteamPlaytime.Listener() {
+        SteamPlaytime.signIn(login, join ? app.getCacheDir() : null, this::joinText, new SteamPlaytime.Listener() {
             @Override
             public CompletableFuture<String> requestSteamGuardCode(boolean previousWrong, String email) {
                 CompletableFuture<String> result = new CompletableFuture<>();
@@ -175,6 +182,17 @@ final class SteamPlaytimeLaunch {
                 });
             }
         });
+    }
+
+    /** What the game shows on its "connecting" screen when a join fails. */
+    private String joinText(SteamJoin.Problem problem, String detail) {
+        switch (problem) {
+            case VAC: return app.getString(R.string.steam_join_vac);
+            case VERSION: return app.getString(R.string.steam_join_version, detail);
+            case NO_ANSWER: return app.getString(R.string.steam_join_no_answer);
+            case REFUSED: return app.getString(R.string.steam_join_refused);
+            default: return app.getString(R.string.steam_join_no_session);
+        }
     }
 
     /** Not while a download owns the same keep-alive service. */

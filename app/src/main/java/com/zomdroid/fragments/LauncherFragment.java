@@ -621,9 +621,9 @@ public class LauncherFragment extends Fragment {
             startGameActivity(gameInstance, true);
             return;
         }
-        // With "Count play time on Steam" on, the Steam sign-in comes first; its windows always
-        // offer to play without Steam.
-        SteamPlaytimeLaunch.start(this, () -> startGameActivity(gameInstance, false));
+        // With "Count play time on Steam" or "Join Steam servers" on, the Steam sign-in comes
+        // first; its windows always offer to play without Steam.
+        SteamPlaytimeLaunch.start(this, "42".equals(gameInstance.getBuildVersion()), () -> startGameActivity(gameInstance, false));
     }
 
     private void startGameActivity(GameInstance gameInstance, boolean safeStart) {

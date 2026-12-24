@@ -31,6 +31,7 @@ public final class SteamPlaytime {
     private static final String TAG = "Zomdroid/SteamPlaytime";
     private static final String PREFS = "steam_account";
     private static final String KEY_ENABLED = "playtime";
+    private static final String KEY_JOIN = "steam_servers";
     private static final int PROJECT_ZOMBOID = 108600;
     /** A dropped connection is retried this often, for as long as the game runs. */
     private static final long RECONNECT_MS = 30_000L;
@@ -62,14 +63,27 @@ public final class SteamPlaytime {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply();
     }
 
+    /** Joining Steam servers (experimental): needs the same signed-in session, see {@link SteamJoin}. */
+    public static boolean isJoinEnabled(Context context) {
+        return prefs(context).getBoolean(KEY_JOIN, false);
+    }
+
+    public static void setJoinEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(KEY_JOIN, enabled).apply();
+    }
+
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Before a launch: sign in, then {@link Listener#onReady}. Replaces any session left over. */
-    public static synchronized void signIn(SteamLogin login, Listener listener) {
+    /**
+     * Before a launch: sign in, then {@link Listener#onReady}. Replaces any session left over.
+     * With {@code joinDir} (a private folder) the session also serves {@link #openJoin}.
+     */
+    public static synchronized void signIn(SteamLogin login, java.io.File joinDir,
+                                           SteamJoin.Texts joinTexts, Listener listener) {
         stop();
-        current = new Session(login, listener);
+        current = new Session(login, joinDir, joinTexts, listener);
         Thread thread = new Thread(current, "zd-steam-playtime");
         thread.setDaemon(true);
         thread.start();
@@ -78,6 +92,22 @@ public final class SteamPlaytime {
     /** The game is up: from here Steam counts. Nothing happens without a signed-in session. */
     public static synchronized void gameStarted() {
         if (current != null) current.gameStarted();
+    }
+
+    /**
+     * What the game's agent needs to join Steam servers through this session (its
+     * zomdroid.steam.join property), or null: switched off, or the player chose to play without Steam.
+     */
+    public static synchronized String openJoin() {
+        Session session = current;
+        SteamJoin join = session != null ? session.join : null;
+        if (join == null) return null;
+        try {
+            return join.open(session.joinDir, session.joinTexts);
+        } catch (java.io.IOException e) {
+            Log.w(TAG, "Steam servers are not available: " + e);
+            return null;
+        }
     }
 
     /** Game end, or "play without Steam" while signing in. */
@@ -89,6 +119,9 @@ public final class SteamPlaytime {
 
     private static final class Session implements Runnable {
         private final SteamLogin login;
+        private final java.io.File joinDir;   // null: no joining
+        private final SteamJoin.Texts joinTexts;
+        private volatile SteamJoin join;
         private volatile Listener listener;   // null once it has been answered
         private SteamClient client;
         private SteamUser user;
@@ -102,8 +135,10 @@ public final class SteamPlaytime {
         private volatile long readyAt;
         private final long startedAt = System.currentTimeMillis();
 
-        Session(SteamLogin login, Listener listener) {
+        Session(SteamLogin login, java.io.File joinDir, SteamJoin.Texts joinTexts, Listener listener) {
             this.login = login;
+            this.joinDir = joinDir;
+            this.joinTexts = joinTexts;
             this.listener = listener;
         }
 
@@ -120,6 +155,7 @@ public final class SteamPlaytime {
             // Off the caller's (main) thread: the "not playing" message and the log-off are network I/O.
             Thread end = new Thread(() -> {
                 try {
+                    if (join != null) join.close();
                     if (playing && client != null) sendPlaying(false);
                     if (loggedOn && user != null) user.logOff();
                 } catch (Throwable ignored) {}
@@ -135,6 +171,7 @@ public final class SteamPlaytime {
             try {
                 SteamLog.install();
                 client = new SteamClient();
+                if (joinDir != null) join = new SteamJoin(client, () -> playing, m -> Log.i("Zomdroid/SteamJoin", m));
                 CallbackManager manager = new CallbackManager(client);
                 user = client.getHandler(SteamUser.class);
                 manager.subscribe(ConnectedCallback.class, cb -> onConnected());

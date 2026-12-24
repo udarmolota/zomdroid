@@ -972,6 +972,13 @@
     <string name="steam_playtime_step_approve">Approve the sign-in in your Steam Mobile app…</string>
     <string name="steam_playtime_failed">Steam sign-in failed: %1$s</string>
     <string name="steam_playtime_keepalive">Signing in to Steam</string>
+    <string name="steam_join_label">Join Steam servers (experimental)</string>
+    <string name="steam_join_hint">Build 42 only. Zomdroid signs in to Steam before the game starts, with an account that owns Project Zomboid, and the game can then join Steam servers by IP address. Steam shows the game as running and counts the hours. Mods the server requires have to be installed already. Servers with VAC are refused.</string>
+    <string name="steam_join_vac">This server uses VAC. Zomdroid does not join such servers, to keep your Steam account safe.</string>
+    <string name="steam_join_version">The server runs a different game version: %1$s</string>
+    <string name="steam_join_no_answer">The server did not answer through Steam.</string>
+    <string name="steam_join_refused">The server did not accept your Steam account.</string>
+    <string name="steam_join_no_session">Steam is not ready. Check the internet connection and try again.</string>
     <string name="instance_shortcut">Add to home screen</string>
     <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
     <string name="instance_shortcut_unsupported">This home screen does not allow apps to add shortcuts.</string>

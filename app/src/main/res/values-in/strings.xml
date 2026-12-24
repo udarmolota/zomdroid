@@ -951,6 +951,13 @@
     <string name="steam_playtime_step_approve">Setujui login di aplikasi Steam Mobile…</string>
     <string name="steam_playtime_failed">Login Steam gagal: %1$s</string>
     <string name="steam_playtime_keepalive">Masuk ke Steam</string>
+    <string name="steam_join_label">Masuk ke server Steam (eksperimental)</string>
+    <string name="steam_join_hint">Hanya Build 42. Zomdroid masuk ke Steam sebelum game dimulai, dengan akun yang memiliki Project Zomboid, lalu game dapat bergabung ke server Steam lewat alamat IP. Steam menampilkan game sedang berjalan dan menghitung jamnya. Mod yang diwajibkan server harus sudah terpasang. Server dengan VAC ditolak.</string>
+    <string name="steam_join_vac">Server ini memakai VAC. Zomdroid tidak bergabung ke server seperti itu demi keamanan akun Steam Anda.</string>
+    <string name="steam_join_version">Server menjalankan versi game yang berbeda: %1$s</string>
+    <string name="steam_join_no_answer">Server tidak menjawab lewat Steam.</string>
+    <string name="steam_join_refused">Server tidak menerima akun Steam Anda.</string>
+    <string name="steam_join_no_session">Steam belum siap. Periksa koneksi internet dan coba lagi.</string>
     <string name="instance_shortcut">Tambahkan ke layar utama</string>
     <string name="instance_shortcut_long">Project Zomboid — %1$s</string>
     <string name="instance_shortcut_unsupported">Layar utama ini tidak mengizinkan aplikasi menambahkan pintasan.</string>
