@@ -283,6 +283,17 @@ public class NewGameInstanceFragment extends Fragment {
     private void startInstall(String name, InstallationPreset selectedPreset) {
         boolean isBuild42 = "42".equals(selectedPreset.buildVersion);
         GpuVendor gpu = isBuild42 ? detectGpuVendor() : GpuVendor.UNKNOWN;
+        if (isBuild42 && com.zomdroid.game.Build42Requirements.isBelow(
+                com.zomdroid.game.HeapSizing.totalMemKb(), com.zomdroid.GpuInfo.query().renderer)) {
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity(),
+                    R.style.ThemeOverlay_Zomdroid_ButtonDialog)
+                    .setTitle(R.string.b42_weak_title)
+                    .setMessage(R.string.b42_weak_message)
+                    .setPositiveButton(R.string.b42_weak_install, (d, w) -> finishInstall(name, selectedPreset, gpu))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return;
+        }
         finishInstall(name, selectedPreset, gpu);
     }
 

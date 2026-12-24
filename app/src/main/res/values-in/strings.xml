@@ -374,8 +374,11 @@
     <string name="preset_dialog_title_b4212">Build 42.12+</string>
 
     <string name="preset_dialog_message_b41">Build 41.78 — versi paling stabil saat ini. Berjalan di sebagian besar perangkat dengan RAM 4GB atau lebih.</string>
-    <string name="preset_dialog_message_b42">Build 42 (versi 42.0–42.11). Membutuhkan RAM 6GB+. Terutama berjalan di Snapdragon, dan juga di perangkat Dimensity yang powerful.</string>
-    <string name="preset_dialog_message_b4212">Build 42.12 ke atas. Membutuhkan pengaturan sedikit berbeda dan minimal 8GB RAM. Terutama berjalan di Snapdragon dan Dimensity baru yang powerful.</string>
+    <string name="preset_dialog_message_b42">Build 42 (versi 42.0–42.11). Disarankan: RAM 12 GB dan Snapdragon 8 Gen 1, Dimensity 9000 atau lebih baru. Dengan RAM 8 GB mungkin berjalan dengan keterbatasan.</string>
+    <string name="preset_dialog_message_b4212">Build 42.12 ke atas. Disarankan: RAM 12 GB dan Snapdragon 8 Gen 1, Dimensity 9000 atau lebih baru. Dengan RAM 8 GB mungkin berjalan dengan keterbatasan.</string>
+    <string name="b42_weak_title">Build 42 terlalu berat untuk ponsel ini</string>
+    <string name="b42_weak_message">Ponsel ini lebih lemah dari yang dibutuhkan Build 42. Crash karena kekurangan memori wajar terjadi, dan kami tidak memberikan dukungan untuk itu. Build 41 lebih cocok untuk ponsel ini.</string>
+    <string name="b42_weak_install">Tetap instal</string>
 
     <!-- Settings groups -->
     <string name="settings_group_rendering">Rendering</string>

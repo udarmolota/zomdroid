@@ -473,8 +473,11 @@
     <string name="preset_dialog_title_b4212">Build 42.12+</string>
 
     <string name="preset_dialog_message_b41">Build 41.78. Needs 4 GB of RAM or more.</string>
-    <string name="preset_dialog_message_b42">Build 42.0–42.11. Needs at least 6 GB of RAM.</string>
-    <string name="preset_dialog_message_b4212">Build 42.12 and above. Needs at least 8 GB of RAM to play comfortably.</string>
+    <string name="preset_dialog_message_b42">Build 42.0–42.11. Recommended: 12 GB of RAM and a Snapdragon 8 Gen 1, Dimensity 9000 or newer. With 8 GB of RAM it may run with limits.</string>
+    <string name="preset_dialog_message_b4212">Build 42.12 and above. Recommended: 12 GB of RAM and a Snapdragon 8 Gen 1, Dimensity 9000 or newer. With 8 GB of RAM it may run with limits.</string>
+    <string name="b42_weak_title">Build 42 is too heavy for this phone</string>
+    <string name="b42_weak_message">This phone is weaker than Build 42 needs. Crashes from lack of memory are expected, and we do not provide support for them. Build 41 suits this phone better.</string>
+    <string name="b42_weak_install">Install anyway</string>
 
     <!-- Settings groups -->
     <string name="settings_group_rendering">Rendering</string>

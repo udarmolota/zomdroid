@@ -41,8 +41,17 @@ the one from GitHub, your copy is not the original.
 ## System requirements 
 
 - Android 11
-- 6GB of free RAM (usually achievable on devices with at least 6-8GB of total RAM for b41, 8GB+ for b42)
 - 10-15 GB of free internal storage for downloading and installing the game
+- Build 41: 6-8 GB of RAM
+- Build 42:
+
+| | RAM | Chip |
+|---|---|---|
+| **Recommended** | 12 GB | Snapdragon 8 Gen 1, Dimensity 9000 or newer |
+| **May run with limits** | 8 GB | Snapdragon 7 / Dimensity 8000 class |
+| **Not supported** | less than 8 GB | or a Mali-G57 or weaker Mali GPU (Helio G99 and similar) with any amount of RAM |
+
+On unsupported phones Build 42 can still be installed, but crashes from lack of memory are expected and we do not provide support for them.
 
 ## Roadmap
 

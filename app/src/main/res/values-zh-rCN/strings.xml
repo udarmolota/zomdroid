@@ -355,8 +355,11 @@
     <string name="preset_dialog_title_b4212">Build 42.12+</string>
 
     <string name="preset_dialog_message_b41">Build 41.78——目前最稳定的版本。可在大多数4GB及以上内存的设备上运行。</string>
-    <string name="preset_dialog_message_b42">Build 42（版本42.0–42.11）。需要6GB以上内存。主要在骁龙设备上运行，部分强力天玑设备也支持。</string>
-    <string name="preset_dialog_message_b4212">Build 42.12及以上版本。需要略有不同的设置，至少8GB内存。主要在骁龙和新款强力天玑设备上运行。</string>
+    <string name="preset_dialog_message_b42">Build 42（版本42.0–42.11）。推荐：12GB内存，骁龙8 Gen 1、天玑9000或更新的芯片。8GB内存可能可以运行，但会受限。</string>
+    <string name="preset_dialog_message_b4212">Build 42.12及以上版本。推荐：12GB内存，骁龙8 Gen 1、天玑9000或更新的芯片。8GB内存可能可以运行，但会受限。</string>
+    <string name="b42_weak_title">Build 42 对这部手机来说负担过重</string>
+    <string name="b42_weak_message">这部手机达不到 Build 42 的要求。因内存不足而闪退属于预期情况，我们不为此提供支持。Build 41 更适合这部手机。</string>
+    <string name="b42_weak_install">仍然安装</string>
 
     <!-- Settings groups -->
     <string name="settings_group_rendering">渲染</string>
