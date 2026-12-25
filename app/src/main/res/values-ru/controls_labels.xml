@@ -11,6 +11,8 @@
     <string name="ctl_type_radial_menu">Радиальное меню</string>
     <string name="ctl_input_mnk">Клавиатура и мышь</string>
     <string name="ctl_input_gamepad">Геймпад</string>
+    <string name="ctl_icon_eye">Глаз</string>
+    <string name="ctl_icon_keyboard">Клавиатура</string>
     <string name="ctl_icon_none">Без иконки</string>
     <string name="ctl_style_outline">Контур</string>
     <string name="ctl_style_filled">Заливка</string>

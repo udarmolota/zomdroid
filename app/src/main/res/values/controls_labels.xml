@@ -14,6 +14,8 @@
     <string name="ctl_type_radial_menu">Radial menu</string>
     <string name="ctl_input_mnk">Keyboard &amp; mouse</string>
     <string name="ctl_input_gamepad">Gamepad</string>
+    <string name="ctl_icon_eye">Eye</string>
+    <string name="ctl_icon_keyboard">Keyboard</string>
     <string name="ctl_icon_none">No icon</string>
     <string name="ctl_style_outline">Outline</string>
     <string name="ctl_style_filled">Filled</string>

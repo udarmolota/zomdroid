@@ -10,7 +10,9 @@ public class ControlElementDescription {
     public enum Icon {
         NO_ICON(R.drawable.ic_void),
         GAMEPAD_BACK_ICON(R.drawable.mt_icon_stack),
-        GAMEPAD_START_ICON(R.drawable.mt_icon_menu);
+        GAMEPAD_START_ICON(R.drawable.mt_icon_menu),
+        EYE_ICON(R.drawable.mt_icon_eye),
+        KEYBOARD_ICON(R.drawable.mt_icon_keyboard);
         public final int resId;
 
         Icon(int resId) {

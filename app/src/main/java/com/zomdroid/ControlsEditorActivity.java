@@ -355,7 +355,9 @@ public class ControlsEditorActivity extends AppCompatActivity {
 
                         // The built-in Back/Start icon picker only makes sense for buttons bound
                         // to those gamepad buttons; hide it otherwise (use Custom icon instead).
-                        boolean showBuiltinIcon = hasStartSelectBinding(element);
+                        // A button that has one already shows it too, so that it can be taken off.
+                        boolean showBuiltinIcon = hasStartSelectBinding(element)
+                                || (element.getIcon() != null && element.getIcon() != ControlElementDescription.Icon.NO_ICON);
                         binding.elementIconTv.setVisibility(showBuiltinIcon ? View.VISIBLE : View.GONE);
                         binding.elementIconS.setVisibility(showBuiltinIcon ? View.VISIBLE : View.GONE);
 

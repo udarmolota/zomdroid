@@ -78,6 +78,8 @@ public final class ControlLabels {
         switch (icon) {
             case GAMEPAD_BACK_ICON: return "Back";
             case GAMEPAD_START_ICON: return "Start";
+            case EYE_ICON: return c.getString(R.string.ctl_icon_eye);
+            case KEYBOARD_ICON: return c.getString(R.string.ctl_icon_keyboard);
             default: return c.getString(R.string.ctl_icon_none);
         }
     }

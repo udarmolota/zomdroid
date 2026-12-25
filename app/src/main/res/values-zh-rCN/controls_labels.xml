@@ -11,6 +11,8 @@
     <string name="ctl_type_radial_menu">轮盘菜单</string>
     <string name="ctl_input_mnk">键盘和鼠标</string>
     <string name="ctl_input_gamepad">手柄</string>
+    <string name="ctl_icon_eye">眼睛</string>
+    <string name="ctl_icon_keyboard">键盘</string>
     <string name="ctl_icon_none">无图标</string>
     <string name="ctl_style_outline">描边</string>
     <string name="ctl_style_filled">填充</string>

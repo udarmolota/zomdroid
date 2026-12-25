@@ -11,6 +11,8 @@
     <string name="ctl_type_radial_menu">Menu radial</string>
     <string name="ctl_input_mnk">Keyboard &amp; mouse</string>
     <string name="ctl_input_gamepad">Gamepad</string>
+    <string name="ctl_icon_eye">Mata</string>
+    <string name="ctl_icon_keyboard">Keyboard</string>
     <string name="ctl_icon_none">Tanpa ikon</string>
     <string name="ctl_style_outline">Garis tepi</string>
     <string name="ctl_style_filled">Penuh</string>
