@@ -572,6 +572,7 @@ public class SettingsFragment extends Fragment {
         // Gyroscope aim (prototype). The bar runs in tenths over the allowed range.
         final float gyroMin = com.zomdroid.input.GyroAim.SENSITIVITY_MIN;
         final float gyroMax = com.zomdroid.input.GyroAim.SENSITIVITY_MAX;
+        setupCollapsible(binding.settingsGyroHeader, binding.settingsGyroContent, binding.settingsGyroExpandIv);
         binding.gyroAimSwitch.setChecked(settings.isGyroAim());
         binding.gyroAimSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
                 settings.setGyroAim(isChecked));
