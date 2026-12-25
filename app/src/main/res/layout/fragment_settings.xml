@@ -111,6 +111,18 @@
                     android:textColor="?attr/colorPrimary"
                     android:textSize="13sp"/>
 
+                <!-- Phones below the Build 42 requirements only: the same words as before the install. -->
+                <TextView
+                    android:id="@+id/settings_graphics_weak_tv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/b42_weak_message"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorError"
+                    android:textStyle="bold"
+                    android:visibility="gone"/>
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -119,34 +131,17 @@
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant"/>
 
-                <LinearLayout
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/graphics_fps_note"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"/>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/settings_graphics_low_btn"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:maxLines="1"
-                        android:text="@string/graphics_low"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/settings_graphics_normal_btn"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginHorizontal="6dp"
-                        android:maxLines="1"
-                        android:text="@string/graphics_normal"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/settings_graphics_high_btn"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:maxLines="1"
-                        android:text="@string/graphics_high"/>
-                </LinearLayout>
+                <include android:id="@+id/settings_graphics_low" layout="@layout/item_graphics_preset"/>
+                <include android:id="@+id/settings_graphics_normal" layout="@layout/item_graphics_preset"/>
+                <include android:id="@+id/settings_graphics_high" layout="@layout/item_graphics_preset"/>
 
                 <TextView
                     android:id="@+id/settings_graphics_current_tv"
@@ -782,6 +777,127 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Group 3: Controls -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="12dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/settings_group_controls"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="13sp"/>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/vibrate_on_touch_switch"
+                    android:textStyle="bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/vibrate_on_touch_switch_label"/>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/press_flash_switch"
+                    android:textStyle="bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/press_flash_switch_label"/>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/reverse_landscape_switch"
+                    android:textStyle="bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/reverse_landscape_label"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/reverse_landscape_hint"
+                    android:textSize="12sp"
+                    android:textColor="?android:attr/textColorSecondary"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Group: Gyroscope -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="12dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/settings_group_gyro"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="13sp"/>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/gyro_aim_switch"
+                    android:textStyle="bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/gyro_aim_label"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gyro_aim_hint"
+                    android:textSize="12sp"
+                    android:textColor="?android:attr/textColorSecondary"/>
+
+                <TextView
+                    android:id="@+id/gyro_aim_sensitivity_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"/>
+
+                <SeekBar
+                    android:id="@+id/gyro_aim_sensitivity_seek"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/gyro_aim_invert_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/gyro_aim_invert_label"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Group 3: Advanced (collapsible) -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -1044,122 +1160,24 @@
                         android:textSize="11sp"
                         android:textColor="?android:attr/textColorSecondary"/>
 
+                    <!-- Down here on purpose: a workaround for phones on which the game wrongly sees a
+                         gamepad and hides the on-screen buttons. Switching it on explains that. -->
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/touch_controls_switch"
+                        android:textStyle="bold"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:text="@string/touch_controls_switch_label"/>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/touch_controls_description"
+                        android:textSize="12sp"
+                        android:textColor="?android:attr/textColorSecondary"/>
                 </LinearLayout>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Group 3: Controls -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="12dp"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="@string/settings_group_controls"
-                    android:textAppearance="?attr/textAppearanceLabelSmall"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="13sp"/>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/vibrate_on_touch_switch"
-                    android:textStyle="bold"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:text="@string/vibrate_on_touch_switch_label"/>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/press_flash_switch"
-                    android:textStyle="bold"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:text="@string/press_flash_switch_label"/>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/reverse_landscape_switch"
-                    android:textStyle="bold"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:text="@string/reverse_landscape_label"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/reverse_landscape_hint"
-                    android:textSize="12sp"
-                    android:textColor="?android:attr/textColorSecondary"/>
-
-                <!-- Gyroscope aim (prototype) -->
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/gyro_aim_switch"
-                    android:textStyle="bold"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:text="@string/gyro_aim_label"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/gyro_aim_hint"
-                    android:textSize="12sp"
-                    android:textColor="?android:attr/textColorSecondary"/>
-
-                <TextView
-                    android:id="@+id/gyro_aim_sensitivity_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"/>
-
-                <SeekBar
-                    android:id="@+id/gyro_aim_sensitivity_seek"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/gyro_aim_invert_switch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:text="@string/gyro_aim_invert_label"/>
-
-                <!-- Last on purpose: a workaround for phones on which the game wrongly sees a
-                     gamepad and hides the on-screen buttons. Switching it on explains that. -->
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/touch_controls_switch"
-                    android:textStyle="bold"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:text="@string/touch_controls_switch_label"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/touch_controls_description"
-                    android:textSize="12sp"
-                    android:textColor="?android:attr/textColorSecondary"/>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The "Game graphics" card. The option names follow the order of GraphicsPreset.describe(). -->
+    <string name="graphics_target">Target: %1$s FPS</string>
+    <string name="graphics_fps_note">Batas FPS mencegah ponsel menggambar frame berlebih: baterai lebih hemat, ponsel tidak cepat panas, dan kecepatannya bertahan lebih lama. Memori dihemat oleh pengaturan lain dalam set ini.</string>
+    <string name="graphics_value_on">aktif</string>
+    <string name="graphics_value_off">mati</string>
+    <string name="graphics_value_low">rendah</string>
+    <string name="graphics_value_medium">sedang</string>
+    <string name="graphics_value_high">tinggi</string>
+    <string name="graphics_value_none">tidak ada</string>
+    <string name="graphics_value_everywhere">di mana saja</string>
+    <string name="graphics_value_ground">hanya di tanah</string>
+    <string name="graphics_value_outdoors">hanya di luar ruangan</string>
+    <string name="graphics_value_always">selalu</string>
+    <string name="graphics_value_zombies">hanya zombi</string>
+    <string name="graphics_value_everyone">pemain dan zombi</string>
+    <string-array name="graphics_option_names">
+        <item>Kompresi tekstur</item>
+        <item>Kualitas kabut</item>
+        <item>Pembaruan cahaya per detik</item>
+        <item>FPS antarmuka</item>
+        <item>Batas FPS</item>
+        <item>Zoom terjauh</item>
+        <item>Tubuh jatuh dengan fisika, maks</item>
+        <item>Fisika saat terkena pukulan</item>
+        <item>Bayangan mayat</item>
+        <item>Noda darah (0–10)</item>
+        <item>Tekstur pakaian sederhana</item>
+        <item>Tekstur senjata sederhana</item>
+        <item>Ukuran tekstur kendaraan</item>
+        <item>Benda yang diletakkan resolusi tinggi</item>
+        <item>Air</item>
+        <item>Genangan</item>
+        <item>Tempat genangan muncul</item>
+        <item>Pantulan</item>
+        <item>Langit dalam pantulan</item>
+        <item>Hujan dan salju</item>
+        <item>Pintu bergetar saat dipukul</item>
+        <item>Zombi tak terlihat lebih jarang diperbarui</item>
+    </string-array>
+</resources>

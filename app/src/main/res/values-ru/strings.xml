@@ -653,8 +653,9 @@
     <string name="control_element_icon_scale">Размер картинки</string>
     <string name="vibrate_on_touch_switch_label">Вибрация при нажатии</string>
     <string name="press_flash_switch_label">Вспышка при нажатии</string>
-    <string name="reverse_landscape_label">Зеркальная ориентация (180°)</string>
+    <string name="reverse_landscape_label">Перевернуть экран (180°)</string>
     <string name="reverse_landscape_hint">Игра держит одну альбомную ориентацию и не поворачивается вместе с телефоном. Включи, если геймпад или держатель фиксирует телефон «вверх ногами».</string>
+    <string name="settings_group_gyro">Гироскоп</string>
     <string name="gyro_aim_label">Прицел гироскопом (режим геймпада, тест)</string>
     <string name="gyro_aim_hint">Пока правый стик держит боевую стойку, поворот телефона влево или вправо поворачивает прицел. Стиком задайте направление грубо, телефоном доведите; отпустили стик — поворот сбрасывается. Работает с экранным геймпадом и с геймпадами, которые держат телефон.</string>
     <string name="gyro_aim_sensitivity">Чувствительность гироскопа: %1$.1f</string>

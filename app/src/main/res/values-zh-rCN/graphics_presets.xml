@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The "Game graphics" card. The option names follow the order of GraphicsPreset.describe(). -->
+    <string name="graphics_target">目标：%1$s FPS</string>
+    <string name="graphics_fps_note">FPS 上限让手机不必绘制多余的帧：更省电、发热更少、速度保持更久。节省内存的是这一档的其他选项。</string>
+    <string name="graphics_value_on">开</string>
+    <string name="graphics_value_off">关</string>
+    <string name="graphics_value_low">低</string>
+    <string name="graphics_value_medium">中</string>
+    <string name="graphics_value_high">高</string>
+    <string name="graphics_value_none">无</string>
+    <string name="graphics_value_everywhere">所有地方</string>
+    <string name="graphics_value_ground">仅地面</string>
+    <string name="graphics_value_outdoors">仅室外</string>
+    <string name="graphics_value_always">始终</string>
+    <string name="graphics_value_zombies">仅僵尸</string>
+    <string name="graphics_value_everyone">玩家和僵尸</string>
+    <string-array name="graphics_option_names">
+        <item>纹理压缩</item>
+        <item>雾效质量</item>
+        <item>每秒光照更新次数</item>
+        <item>界面 FPS</item>
+        <item>FPS 上限</item>
+        <item>最远视距</item>
+        <item>带物理效果的倒地尸体上限</item>
+        <item>受击物理效果</item>
+        <item>尸体阴影</item>
+        <item>血迹（0–10）</item>
+        <item>简化服装纹理</item>
+        <item>简化武器纹理</item>
+        <item>车辆纹理尺寸</item>
+        <item>摆放物品高分辨率</item>
+        <item>水面</item>
+        <item>水坑</item>
+        <item>水坑出现位置</item>
+        <item>倒影</item>
+        <item>倒影中的天空</item>
+        <item>雨雪</item>
+        <item>门受击时抖动</item>
+        <item>降低视野外僵尸更新频率</item>
+    </string-array>
+</resources>

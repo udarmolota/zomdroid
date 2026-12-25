@@ -637,6 +637,7 @@
     <string name="press_flash_switch_label">按下按钮时闪光</string>
     <string name="reverse_landscape_label">画面翻转（180°）</string>
     <string name="reverse_landscape_hint">游戏固定为一个横屏方向，不会随手机旋转。如果你的手柄或支架把手机反着夹，就打开它。</string>
+    <string name="settings_group_gyro">陀螺仪</string>
     <string name="gyro_aim_label">陀螺仪瞄准（手柄模式，测试）</string>
     <string name="gyro_aim_hint">右摇杆保持战斗姿态时，向左或向右转动手机即可转动瞄准方向。先用摇杆大致指向，再用手机微调；松开摇杆后转动量会清零。</string>
     <string name="gyro_aim_sensitivity">陀螺仪灵敏度：%1$.1f</string>

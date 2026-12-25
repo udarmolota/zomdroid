@@ -808,8 +808,9 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
         com.zomdroid.game.GraphicsPreset picked = com.zomdroid.game.GraphicsPreset.current(
                 new java.io.File(gameInstance.getHomePath(), "Zomboid/options.ini"));
         try {
-            com.zomdroid.game.GraphicsPreset.prepare(cursorOptionsFile, picked != null ? picked
-                    : com.zomdroid.game.GraphicsPreset.forMemory(com.zomdroid.game.HeapSizing.totalMemKb()), width, height);
+            // A file that exists is never given a set, so the phone is only looked at without one.
+            if (picked == null && !cursorOptionsFile.isFile()) picked = com.zomdroid.game.GraphicsPreset.forThisPhone();
+            com.zomdroid.game.GraphicsPreset.prepare(cursorOptionsFile, picked, width, height);
         } catch (java.io.IOException e) {
             Log.w(LOG_TAG, "Cannot prepare " + cursorOptionsFile, e); // the game writes its own then
         }

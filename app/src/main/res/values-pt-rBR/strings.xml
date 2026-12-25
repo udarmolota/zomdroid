@@ -653,8 +653,9 @@
     <string name="control_element_icon_scale">Tamanho da imagem</string>
     <string name="vibrate_on_touch_switch_label">Vibrar ao pressionar botão</string>
     <string name="press_flash_switch_label">Brilho ao pressionar botão</string>
-    <string name="reverse_landscape_label">Girar a imagem (180°)</string>
+    <string name="reverse_landscape_label">Inverter orientação (180°)</string>
     <string name="reverse_landscape_hint">O jogo fica fixo em uma orientação paisagem e não gira com o celular. Ative se o seu controle ou suporte segura o celular de cabeça para baixo.</string>
+    <string name="settings_group_gyro">Giroscópio</string>
     <string name="gyro_aim_label">Mira por giroscópio (modo controle, teste)</string>
     <string name="gyro_aim_hint">Enquanto o analógico direito mantém a postura de combate, girar o celular para a esquerda ou direita gira a mira. Aponte o analógico de forma aproximada e ajuste com o celular; soltar o analógico descarta o giro.</string>
     <string name="gyro_aim_sensitivity">Sensibilidade do giroscópio: %1$.1f</string>

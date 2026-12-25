@@ -726,10 +726,26 @@ public class SettingsFragment extends Fragment {
 
     private void setUpGraphicsCard(com.zomdroid.game.GameInstance instance) {
         binding.settingsGraphicsCard.setVisibility(View.VISIBLE);
-        binding.settingsGraphicsLowBtn.setOnClickListener(v -> confirmGraphics(instance, GraphicsPreset.LOW));
-        binding.settingsGraphicsNormalBtn.setOnClickListener(v -> confirmGraphics(instance, GraphicsPreset.NORMAL));
-        binding.settingsGraphicsHighBtn.setOnClickListener(v -> confirmGraphics(instance, GraphicsPreset.HIGH));
+        binding.settingsGraphicsWeakTv.setVisibility(com.zomdroid.game.Build42Requirements.isBelow(
+                com.zomdroid.game.HeapSizing.totalMemKb(), com.zomdroid.GpuInfo.query().renderer)
+                ? View.VISIBLE : View.GONE);
+        for (GraphicsPreset preset : GraphicsPreset.values()) {
+            com.zomdroid.databinding.ItemGraphicsPresetBinding row = graphicsRow(preset);
+            row.graphicsPresetBtn.setText(preset.getLabelRes());
+            row.graphicsPresetBtn.setOnClickListener(v -> confirmGraphics(instance, preset));
+            row.graphicsPresetTargetTv.setText(getString(R.string.graphics_target, preset.targetFps()));
+            row.graphicsPresetOptionsTv.setText(preset.describe(requireContext()));
+            setupCollapsible(row.graphicsPresetHeader, row.graphicsPresetOptionsTv, row.graphicsPresetExpandIv);
+        }
         updateGraphicsStatus(instance);
+    }
+
+    private com.zomdroid.databinding.ItemGraphicsPresetBinding graphicsRow(GraphicsPreset preset) {
+        switch (preset) {
+            case LOW: return binding.settingsGraphicsLow;
+            case NORMAL: return binding.settingsGraphicsNormal;
+            default: return binding.settingsGraphicsHigh;
+        }
     }
 
     private static File gameOptions(com.zomdroid.game.GameInstance instance, String profile) {
@@ -739,12 +755,11 @@ public class SettingsFragment extends Fragment {
     private void updateGraphicsStatus(com.zomdroid.game.GameInstance instance) {
         File options = gameOptions(instance, "Zomboid");
         GraphicsPreset current = options.isFile() ? GraphicsPreset.current(options)
-                : GraphicsPreset.forMemory(com.zomdroid.game.HeapSizing.totalMemKb()); // set at the first start
+                : GraphicsPreset.forThisPhone(); // set at the first start
         binding.settingsGraphicsCurrentTv.setText(current == null ? getString(R.string.preset_current_none)
                 : getString(R.string.preset_current, getString(current.getLabelRes())));
-        markChosen(binding.settingsGraphicsLowBtn, current == GraphicsPreset.LOW);
-        markChosen(binding.settingsGraphicsNormalBtn, current == GraphicsPreset.NORMAL);
-        markChosen(binding.settingsGraphicsHighBtn, current == GraphicsPreset.HIGH);
+        for (GraphicsPreset preset : GraphicsPreset.values())
+            markChosen(graphicsRow(preset).graphicsPresetBtn, preset == current);
     }
 
     /** The preset in use looks pressed: a darker orange than the buttons one can still press. */

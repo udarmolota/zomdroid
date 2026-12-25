@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The "Game graphics" card. The option names follow the order of GraphicsPreset.describe(). -->
+    <string name="graphics_target">Цель: %1$s FPS</string>
+    <string name="graphics_fps_note">Лимит FPS не даёт телефону рисовать лишние кадры: батарея садится медленнее, телефон меньше греется и дольше держит скорость. Память экономят остальные настройки набора.</string>
+    <string name="graphics_value_on">вкл</string>
+    <string name="graphics_value_off">выкл</string>
+    <string name="graphics_value_low">низко</string>
+    <string name="graphics_value_medium">средне</string>
+    <string name="graphics_value_high">высоко</string>
+    <string name="graphics_value_none">нет</string>
+    <string name="graphics_value_everywhere">везде</string>
+    <string name="graphics_value_ground">только на земле</string>
+    <string name="graphics_value_outdoors">только на улице</string>
+    <string name="graphics_value_always">всегда</string>
+    <string name="graphics_value_zombies">только у зомби</string>
+    <string name="graphics_value_everyone">у игроков и зомби</string>
+    <string-array name="graphics_option_names">
+        <item>Сжатие текстур</item>
+        <item>Качество тумана</item>
+        <item>Обновлений света в секунду</item>
+        <item>FPS интерфейса</item>
+        <item>Лимит FPS</item>
+        <item>Максимальное отдаление</item>
+        <item>Падающих тел с физикой, максимум</item>
+        <item>Физика при попаданиях</item>
+        <item>Тени трупов</item>
+        <item>Следы крови (0–10)</item>
+        <item>Простые текстуры одежды</item>
+        <item>Простые текстуры оружия</item>
+        <item>Размер текстур машин</item>
+        <item>Разложенные предметы в высоком разрешении</item>
+        <item>Вода</item>
+        <item>Лужи</item>
+        <item>Где есть лужи</item>
+        <item>Отражения</item>
+        <item>Небо в отражениях</item>
+        <item>Дождь и снег</item>
+        <item>Двери трясутся от ударов</item>
+        <item>Реже обновлять невидимых зомби</item>
+    </string-array>
+</resources>

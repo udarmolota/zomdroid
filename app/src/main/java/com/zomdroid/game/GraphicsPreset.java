@@ -1,5 +1,7 @@
 package com.zomdroid.game;
 
+import android.content.Context;
+
 import com.zomdroid.R;
 
 import java.io.File;
@@ -58,9 +60,67 @@ public enum GraphicsPreset {
         return labelRes;
     }
 
+    public String targetFps() {
+        return options().get("frameRate");
+    }
+
+    /** Every option of the set, one per line, for the player to read. */
+    public String describe(Context context) {
+        String[] names = context.getResources().getStringArray(R.array.graphics_option_names);
+        StringBuilder text = new StringBuilder();
+        int i = 0;
+        for (Map.Entry<String, String> option : options().entrySet()) {
+            if (option.getKey().equals("uncappedFPS")) continue; // part of the FPS limit
+            if (i > 0) text.append('\n');
+            text.append("• ").append(names[i++]).append(": ").append(describe(context, option.getKey(), option.getValue()));
+        }
+        return text.toString();
+    }
+
+    private static String describe(Context context, String key, String value) {
+        switch (key) {
+            case "zoomLevels2x": return value.substring(0, value.indexOf(';')) + "%";
+            case "maxVehicleTextureSize": return value.equals("1") ? "256" : "512";
+            default: break;
+        }
+        int res = wordFor(key, value);
+        return res == 0 ? value : context.getString(res);
+    }
+
+    /** The word for a value, or 0 when the number speaks for itself. */
+    private static int wordFor(String key, String value) {
+        if (value.equals("true")) return R.string.graphics_value_on;
+        if (value.equals("false")) return R.string.graphics_value_off;
+        int n = value.charAt(0) - '0';
+        switch (key) {
+            case "fogQuality":
+            case "water":
+            case "puddles":
+                return new int[]{R.string.graphics_value_high, R.string.graphics_value_medium, R.string.graphics_value_low}[n];
+            case "perfSkybox":
+                return new int[]{R.string.graphics_value_high, R.string.graphics_value_medium, R.string.graphics_value_none}[n];
+            case "perfPuddles": // 1 is not used by any set
+                return n == 0 ? R.string.graphics_value_everywhere
+                        : n == 2 ? R.string.graphics_value_ground : R.string.graphics_value_none;
+            case "simpleClothingTextures":
+                return n == 1 ? R.string.graphics_value_off
+                        : n == 2 ? R.string.graphics_value_zombies : R.string.graphics_value_everyone;
+            case "renderPrecipitation":
+                return n == 1 ? R.string.graphics_value_always : R.string.graphics_value_outdoors;
+            default:
+                return 0;
+        }
+    }
+
     /** What a new profile starts with. High is only ever the player's own choice. */
-    public static GraphicsPreset forMemory(long totalMemKb) {
-        return totalMemKb >= NORMAL_MIN_MEM_KB ? NORMAL : LOW;
+    public static GraphicsPreset forPhone(long totalMemKb, String glRenderer) {
+        // A weak GPU gets Low whatever the memory: Helio G99 phones are sold with 12 GB too.
+        return totalMemKb >= NORMAL_MIN_MEM_KB && !Build42Requirements.isBelow(totalMemKb, glRenderer) ? NORMAL : LOW;
+    }
+
+    /** The same for the phone we run on. Probes the GPU, see {@link com.zomdroid.GpuInfo#query}. */
+    public static GraphicsPreset forThisPhone() {
+        return forPhone(HeapSizing.totalMemKb(), com.zomdroid.GpuInfo.query().renderer);
     }
 
     private Map<String, String> options() {

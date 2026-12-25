@@ -206,8 +206,9 @@
     <string name="touch_controls_force_message">This forces the on-screen buttons on. It is meant for the phones on which the game does not show them because it wrongly sees a connected gamepad, which happens on some models. While it is on, a real gamepad is ignored.</string>
     <string name="vibrate_on_touch_switch_label">Vibrate on button press</string>
     <string name="press_flash_switch_label">Flash on button press</string>
-    <string name="reverse_landscape_label">Mirror the picture (180°)</string>
+    <string name="reverse_landscape_label">Flip orientation (180°)</string>
     <string name="reverse_landscape_hint">The game stays in one landscape and does not turn with the phone. Turn on if your gamepad or cradle holds the phone the other way up.</string>
+    <string name="settings_group_gyro">Gyroscope</string>
     <string name="gyro_aim_label">Gyroscope aim (gamepad mode, test)</string>
     <string name="gyro_aim_hint">While the right stick holds the combat stance, turning the phone left or right turns the aim. Point the stick roughly, then finish with the phone; letting the stick go drops the turn. Works with the on-screen gamepad and with gamepads that hold the phone.</string>
     <string name="gyro_aim_sensitivity">Gyroscope sensitivity: %1$.1f</string>

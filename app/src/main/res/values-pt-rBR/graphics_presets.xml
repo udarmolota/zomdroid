@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The "Game graphics" card. The option names follow the order of GraphicsPreset.describe(). -->
+    <string name="graphics_target">Meta: %1$s FPS</string>
+    <string name="graphics_fps_note">O limite de FPS evita que o celular desenhe quadros a mais: gasta menos bateria, esquenta menos e mantém a velocidade por mais tempo. Quem economiza memória são as outras opções do conjunto.</string>
+    <string name="graphics_value_on">ligado</string>
+    <string name="graphics_value_off">desligado</string>
+    <string name="graphics_value_low">baixa</string>
+    <string name="graphics_value_medium">média</string>
+    <string name="graphics_value_high">alta</string>
+    <string name="graphics_value_none">nenhum</string>
+    <string name="graphics_value_everywhere">em todo lugar</string>
+    <string name="graphics_value_ground">só no chão</string>
+    <string name="graphics_value_outdoors">só ao ar livre</string>
+    <string name="graphics_value_always">sempre</string>
+    <string name="graphics_value_zombies">só zumbis</string>
+    <string name="graphics_value_everyone">jogadores e zumbis</string>
+    <string-array name="graphics_option_names">
+        <item>Compressão de texturas</item>
+        <item>Qualidade da neblina</item>
+        <item>Atualizações de luz por segundo</item>
+        <item>FPS da interface</item>
+        <item>Limite de FPS</item>
+        <item>Zoom mais distante</item>
+        <item>Corpos caindo com física, máx.</item>
+        <item>Física ao acertar</item>
+        <item>Sombras de cadáveres</item>
+        <item>Marcas de sangue (0–10)</item>
+        <item>Texturas simples de roupas</item>
+        <item>Texturas simples de armas</item>
+        <item>Tamanho das texturas de veículos</item>
+        <item>Itens colocados em alta resolução</item>
+        <item>Água</item>
+        <item>Poças</item>
+        <item>Onde há poças</item>
+        <item>Reflexos</item>
+        <item>Céu nos reflexos</item>
+        <item>Chuva e neve</item>
+        <item>Portas tremem ao apanhar</item>
+        <item>Zumbis fora de vista atualizam menos</item>
+    </string-array>
+</resources>

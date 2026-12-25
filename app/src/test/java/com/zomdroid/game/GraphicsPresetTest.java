@@ -69,9 +69,11 @@ public class GraphicsPresetTest {
     }
 
     @Test
-    public void memoryDecidesTheStartingSet() {
-        assertEquals(GraphicsPreset.LOW, GraphicsPreset.forMemory(7_500_000));
-        assertEquals(GraphicsPreset.NORMAL, GraphicsPreset.forMemory(11_344_808)); // OPPO CPH2841, 12 GB
-        assertEquals(GraphicsPreset.LOW, GraphicsPreset.forMemory(-1));
+    public void phoneDecidesTheStartingSet() {
+        assertEquals(GraphicsPreset.LOW, GraphicsPreset.forPhone(7_500_000, "Adreno (TM) 740"));
+        assertEquals(GraphicsPreset.NORMAL, GraphicsPreset.forPhone(11_344_808, "Adreno (TM) 840")); // OPPO CPH2841, 12 GB
+        assertEquals(GraphicsPreset.NORMAL, GraphicsPreset.forPhone(11_344_808, null));
+        assertEquals(GraphicsPreset.LOW, GraphicsPreset.forPhone(11_344_808, "Mali-G57 MC2")); // Helio G99, 12 GB
+        assertEquals(GraphicsPreset.LOW, GraphicsPreset.forPhone(-1, null));
     }
 }

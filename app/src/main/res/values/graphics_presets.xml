@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The "Game graphics" card. The option names follow the order of GraphicsPreset.describe(). -->
+    <string name="graphics_target">Target: %1$s FPS</string>
+    <string name="graphics_fps_note">The FPS limit keeps the phone from drawing extra frames: it saves battery, heats up less and holds its speed longer. Memory is saved by the other settings in the set.</string>
+    <string name="graphics_value_on">on</string>
+    <string name="graphics_value_off">off</string>
+    <string name="graphics_value_low">low</string>
+    <string name="graphics_value_medium">medium</string>
+    <string name="graphics_value_high">high</string>
+    <string name="graphics_value_none">none</string>
+    <string name="graphics_value_everywhere">everywhere</string>
+    <string name="graphics_value_ground">on the ground only</string>
+    <string name="graphics_value_outdoors">outdoors only</string>
+    <string name="graphics_value_always">always</string>
+    <string name="graphics_value_zombies">zombies only</string>
+    <string name="graphics_value_everyone">players and zombies</string>
+    <string-array name="graphics_option_names">
+        <item>Texture compression</item>
+        <item>Fog quality</item>
+        <item>Light updates per second</item>
+        <item>Interface FPS</item>
+        <item>FPS limit</item>
+        <item>Farthest zoom</item>
+        <item>Falling bodies with physics, max</item>
+        <item>Physics on hits</item>
+        <item>Corpse shadows</item>
+        <item>Blood decals (0–10)</item>
+        <item>Simple clothing textures</item>
+        <item>Simple weapon textures</item>
+        <item>Vehicle texture size</item>
+        <item>High-res placed items</item>
+        <item>Water</item>
+        <item>Puddles</item>
+        <item>Where puddles appear</item>
+        <item>Reflections</item>
+        <item>Sky in reflections</item>
+        <item>Rain and snow</item>
+        <item>Doors shake when hit</item>
+        <item>Tiered zombie updates</item>
+    </string-array>
+</resources>
