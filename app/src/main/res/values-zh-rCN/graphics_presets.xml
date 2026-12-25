@@ -15,6 +15,12 @@
     <string name="graphics_value_always">始终</string>
     <string name="graphics_value_zombies">仅僵尸</string>
     <string name="graphics_value_everyone">玩家和僵尸</string>
+    <string name="graphics_advice_lower">建议降低</string>
+    <string name="graphics_advice_could_lower">可以运行，但建议降低</string>
+    <string name="graphics_advice_ok">适合这台手机</string>
+    <string name="graphics_advice_how">要一次全部调整，请点“%1$s”。</string>
+    <string name="graphics_value_no_limit">无上限</string>
+    <string name="graphics_value_ruts">地面和车辙</string>
     <string-array name="graphics_option_names">
         <item>纹理压缩</item>
         <item>雾效质量</item>

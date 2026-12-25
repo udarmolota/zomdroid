@@ -760,6 +760,34 @@ public class SettingsFragment extends Fragment {
                 : getString(R.string.preset_current, getString(current.getLabelRes())));
         for (GraphicsPreset preset : GraphicsPreset.values())
             markChosen(graphicsRow(preset).graphicsPresetBtn, preset == current);
+        updateGraphicsAdvice(options, current);
+    }
+
+    /** One light for the settings in use, against the set this phone would start with. */
+    private void updateGraphicsAdvice(File options, GraphicsPreset current) {
+        GraphicsPreset recommended = GraphicsPreset.forThisPhone();
+        boolean weak = com.zomdroid.game.Build42Requirements.isBelow(
+                com.zomdroid.game.HeapSizing.totalMemKb(), com.zomdroid.GpuInfo.query().renderer);
+        // High picked as a whole is the player's own choice, and a phone that starts with Normal runs it.
+        boolean fine = current == GraphicsPreset.HIGH && recommended == GraphicsPreset.NORMAL;
+        java.util.List<GraphicsPreset.Excess> above = fine ? java.util.Collections.emptyList() : recommended.above(options);
+        boolean heavy = false;
+        for (GraphicsPreset.Excess excess : above) heavy |= excess.heavy;
+
+        // Never green on a phone below the requirements: nothing makes Build 42 optimal there.
+        binding.settingsGraphicsAdviceHeader.setVisibility(above.isEmpty() && weak ? View.GONE : View.VISIBLE);
+        binding.settingsGraphicsAdviceDot.setImageTintList(androidx.core.content.ContextCompat.getColorStateList(requireContext(),
+                above.isEmpty() ? R.color.advice_green : heavy ? R.color.advice_red : R.color.advice_yellow));
+        binding.settingsGraphicsAdviceTv.setText(above.isEmpty() ? R.string.graphics_advice_ok
+                : heavy ? R.string.graphics_advice_lower : R.string.graphics_advice_could_lower);
+        binding.settingsGraphicsAdviceExpandIv.setImageResource(R.drawable.mt_icon_expand_more);
+        binding.settingsGraphicsAdviceExpandIv.setVisibility(above.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.settingsGraphicsAdviceListTv.setVisibility(View.GONE);
+        binding.settingsGraphicsAdviceListTv.setText(above.isEmpty() ? "" : recommended.describe(requireContext(), above)
+                + "\n" + getString(R.string.graphics_advice_how, getString(recommended.getLabelRes())));
+        setupCollapsible(binding.settingsGraphicsAdviceHeader, binding.settingsGraphicsAdviceListTv,
+                binding.settingsGraphicsAdviceExpandIv);
+        binding.settingsGraphicsAdviceHeader.setClickable(!above.isEmpty());
     }
 
     /** The preset in use looks pressed: a darker orange than the buttons one can still press. */

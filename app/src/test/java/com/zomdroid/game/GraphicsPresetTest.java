@@ -76,4 +76,29 @@ public class GraphicsPresetTest {
         assertEquals(GraphicsPreset.LOW, GraphicsPreset.forPhone(11_344_808, "Mali-G57 MC2")); // Helio G99, 12 GB
         assertEquals(GraphicsPreset.LOW, GraphicsPreset.forPhone(-1, null));
     }
+
+    private String above(GraphicsPreset recommended) {
+        StringBuilder text = new StringBuilder();
+        for (GraphicsPreset.Excess e : recommended.above(file)) text.append(e.key).append(e.heavy ? "! " : " ");
+        return text.toString().trim();
+    }
+
+    @Test
+    public void onlyWhatIsHeavierThanRecommendedIsReported() throws Exception {
+        assertEquals("", above(GraphicsPreset.LOW)); // no file
+        GraphicsPreset.LOW.apply(file);
+        assertEquals("", above(GraphicsPreset.LOW));
+        assertEquals("", above(GraphicsPreset.NORMAL)); // lower than recommended is fine
+        GraphicsPreset.HIGH.apply(file);
+        assertEquals("fogQuality uiRenderFPS zoomLevels2x! maxActiveRagdolls corpseShadows bloodDecals "
+                + "simpleClothingTextures water puddles perfPuddles bPerfReflections! perfSkybox", above(GraphicsPreset.NORMAL));
+
+        Files.write(file.toPath(), Arrays.asList("uncappedFPS=true", "frameRate=30", "zoomLevels2x=",
+                "textureCompression=false", "tieredZombieUpdates=false", "maxVehicleTextureSize=4", "water=2",
+                "puddles=what", "bPerfReflections=false"));
+        assertEquals("textureCompression! frameRate! zoomLevels2x! maxVehicleTextureSize! tieredZombieUpdates",
+                above(GraphicsPreset.LOW));
+        Files.write(file.toPath(), Arrays.asList("frameRate=60", "zoomLevels2x=50"));
+        assertEquals("frameRate", above(GraphicsPreset.LOW));
+    }
 }

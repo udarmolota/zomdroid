@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The light on the "Game graphics" card; readable on the light and the dark card alike. -->
+<resources>
+    <color name="advice_green">#43A047</color>
+    <color name="advice_yellow">#F9A825</color>
+    <color name="advice_red">#E53935</color>
+</resources>

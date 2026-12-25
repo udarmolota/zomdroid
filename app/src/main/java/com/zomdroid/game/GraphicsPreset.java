@@ -79,10 +79,11 @@ public enum GraphicsPreset {
 
     private static String describe(Context context, String key, String value) {
         switch (key) {
-            case "zoomLevels2x": return value.substring(0, value.indexOf(';')) + "%";
-            case "maxVehicleTextureSize": return value.equals("1") ? "256" : "512";
+            case "zoomLevels2x": return farthestZoom(value) + "%";
+            case "maxVehicleTextureSize": return String.valueOf(128 << Integer.parseInt(value));
             default: break;
         }
+        if (value.equals(NO_LIMIT)) return context.getString(R.string.graphics_value_no_limit);
         int res = wordFor(key, value);
         return res == 0 ? value : context.getString(res);
     }
@@ -99,8 +100,8 @@ public enum GraphicsPreset {
                 return new int[]{R.string.graphics_value_high, R.string.graphics_value_medium, R.string.graphics_value_low}[n];
             case "perfSkybox":
                 return new int[]{R.string.graphics_value_high, R.string.graphics_value_medium, R.string.graphics_value_none}[n];
-            case "perfPuddles": // 1 is not used by any set
-                return n == 0 ? R.string.graphics_value_everywhere
+            case "perfPuddles":
+                return n == 0 ? R.string.graphics_value_everywhere : n == 1 ? R.string.graphics_value_ruts
                         : n == 2 ? R.string.graphics_value_ground : R.string.graphics_value_none;
             case "simpleClothingTextures":
                 return n == 1 ? R.string.graphics_value_off
@@ -135,15 +136,8 @@ public enum GraphicsPreset {
 
     /** The set the file holds, or null when there is no file or the player has settings of their own. */
     public static GraphicsPreset current(File optionsFile) {
-        Map<String, String> found = new LinkedHashMap<>();
-        try {
-            for (String line : read(optionsFile)) {
-                int equals = line.indexOf('=');
-                if (equals > 0) found.put(line.substring(0, equals).trim(), line.substring(equals + 1).trim());
-            }
-        } catch (IOException e) {
-            return null;
-        }
+        Map<String, String> found = parse(optionsFile);
+        if (found == null) return null;
         for (GraphicsPreset preset : values()) {
             boolean same = true;
             for (Map.Entry<String, String> option : preset.options().entrySet()) {
@@ -153,6 +147,108 @@ public enum GraphicsPreset {
             if (same) return preset;
         }
         return null;
+    }
+
+    private static Map<String, String> parse(File optionsFile) {
+        Map<String, String> found = new LinkedHashMap<>();
+        try {
+            for (String line : read(optionsFile)) {
+                int equals = line.indexOf('=');
+                if (equals > 0) found.put(line.substring(0, equals).trim(), line.substring(equals + 1).trim());
+            }
+        } catch (IOException e) {
+            return null;
+        }
+        return found;
+    }
+
+    /** An option set to more than this phone is recommended. */
+    public static final class Excess {
+        public final String key;
+        /** Costs a lot of memory or GPU time by how it works; none of them was measured alone. */
+        public final boolean heavy;
+        private final String value, recommended;
+
+        private Excess(String key, String value, String recommended, boolean heavy) {
+            this.key = key;
+            this.value = value;
+            this.recommended = recommended;
+            this.heavy = heavy;
+        }
+    }
+
+    /**
+     * What the file holds above this set; empty when nothing is. Options below it are fine: the
+     * player gave up looks for speed. An option missing from the file or unreadable is passed over.
+     */
+    public List<Excess> above(File optionsFile) {
+        List<Excess> result = new ArrayList<>();
+        Map<String, String> found = parse(optionsFile);
+        if (found == null) return result;
+        boolean uncapped = "true".equals(found.get("uncappedFPS"));
+        for (Map.Entry<String, String> option : options().entrySet()) {
+            String key = option.getKey();
+            String value = found.get(key);
+            if (key.equals("uncappedFPS") || value == null) continue;
+            boolean noLimit = uncapped && key.equals("frameRate");
+            if (noLimit) value = NO_LIMIT;
+            try {
+                if (cost(key, value) <= cost(key, option.getValue())) continue;
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            boolean heavy = noLimit || key.equals("textureCompression") || key.equals("zoomLevels2x")
+                    || key.equals("bPerfReflections") || key.equals("maxVehicleTextureSize");
+            result.add(new Excess(key, value, option.getValue(), heavy));
+        }
+        return result;
+    }
+
+    private static final String NO_LIMIT = "-";
+
+    /** Orders the values of one option by what they cost; the numbers mean nothing across options. */
+    private static int cost(String key, String value) {
+        if (value.equals(NO_LIMIT)) return Integer.MAX_VALUE;
+        if (key.equals("zoomLevels2x")) return farthestZoom(value);
+        boolean cheapWhenOn = key.equals("textureCompression") || key.equals("simpleWeaponTextures")
+                || key.equals("tieredZombieUpdates");
+        if (value.equals("true")) return cheapWhenOn ? 0 : 1;
+        if (value.equals("false")) return cheapWhenOn ? 1 : 0;
+        int n = Integer.parseInt(value);
+        switch (key) { // lists that start with the best looking entry
+            case "fogQuality":
+            case "water":
+            case "puddles":
+            case "perfPuddles":
+            case "perfSkybox":
+            case "simpleClothingTextures":
+            case "renderPrecipitation":
+                return -n;
+            default:
+                return n;
+        }
+    }
+
+    /** An empty list means every level the game has. */
+    private static int farthestZoom(String value) {
+        if (value.isEmpty()) return 250;
+        int max = 100; // always there, whatever is ticked
+        for (String level : value.split(";")) max = Math.max(max, Integer.parseInt(level.trim()));
+        return max;
+    }
+
+    /** "Farthest zoom: 250% → 150%", one line per option. */
+    public String describe(Context context, List<Excess> excess) {
+        String[] names = context.getResources().getStringArray(R.array.graphics_option_names);
+        List<String> keys = new ArrayList<>(options().keySet());
+        StringBuilder text = new StringBuilder();
+        for (Excess e : excess) {
+            if (text.length() > 0) text.append('\n');
+            text.append("• ").append(names[keys.indexOf(e.key)]).append(": ")
+                    .append(describe(context, e.key, e.value)).append(" → ")
+                    .append(describe(context, e.key, e.recommended));
+        }
+        return text.toString();
     }
 
     /** The game keeps the zoom levels in either order. */
