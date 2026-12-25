@@ -32,6 +32,10 @@ import java.util.Arrays;
  * method that just returns {@code false} makes the game draw its static background, which is what
  * players had been seeing all along - see the history note below.
  *
+ * <p>42.23 has no such fallback: there {@code renderVideo()} is void and
+ * {@code renderOriginalBackground(F)} has no caller, so we put the call in ourselves, see
+ * {@link #drawOldBackground}.
+ *
  * <p>An empty stub named {@code libbink64.so} would <b>not</b> be enough:
  * {@code VideoTexture.LoadVideoFile()} calls the native {@code openVideo()} with no try/catch, so
  * an ELF without JNI symbols only moves the UnsatisfiedLinkError one frame later. A working stub
@@ -81,12 +85,9 @@ public final class MainScreenStatePatchApplier {
             byte[] original = Files.readAllBytes(target.toPath());
             byte[] noSpecs = neuter(original, "printSpecs", "()V", Result.VOID);
             byte[] patched = neuter(noSpecs, "renderVideo", "()Z", Result.FALSE);
-            // 42.23 made it void: the video is the only background there, and
-            // renderOriginalBackground(F) is left without a caller. With the method emptied the
-            // menu draws over a black background instead of dying in VideoTexture's
-            // System.loadLibrary("bink64") (x86_64 only). Until 2026-12-11 this method was looked
-            // for as ()Z alone, missed on 42.23, and the log still claimed it was neutered.
-            patched = neuter(patched, "renderVideo", "()V", Result.VOID);
+            // 42.23 made it void: the video is the only background there, and the old picture's
+            // method is left without a caller. Call it in place of the video.
+            patched = drawOldBackground(patched);
             if (Arrays.equals(patched, original)) return; // already done, or neither method here
             boolean specs = !Arrays.equals(noSpecs, original), video = !Arrays.equals(patched, noSpecs);
 
@@ -98,8 +99,8 @@ public final class MainScreenStatePatchApplier {
             Files.write(tmp.toPath(), patched);
             Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-            Log.i(LOG_TAG, "Neutered MainScreenState" + (specs ? " printSpecs()" : "")
-                    + (video ? " renderVideo()" : "") + " ("
+            Log.i(LOG_TAG, "Patched MainScreenState:" + (specs ? " printSpecs() emptied" : "")
+                    + (video ? " renderVideo() without Bink" : "") + " ("
                     + original.length + " -> " + patched.length + " bytes)");
         } catch (Exception e) {
             // A half-written class is worse than the original crash staying diagnosable.
@@ -118,6 +119,73 @@ public final class MainScreenStatePatchApplier {
      */
     static byte[] neuter(byte[] classFile, String methodName, String descriptor, Result result)
             throws IOException {
+        Method method = find(classFile, methodName, descriptor);
+        if (method == null) return classFile;
+        return splice(classFile, method.codeOff, method.codeLength,
+                minimalBody(result, localsFor(descriptor, method.accessFlags)));
+    }
+
+    /**
+     * Turns 42.23's {@code void renderVideo()} into {@code renderOriginalBackground(1f)}: the old
+     * title picture, whose textures and drawing code the game still ships but no longer uses. A
+     * class without that method gets an empty body, a black menu instead of a crash. Also works on
+     * a class an earlier launcher emptied, and leaves one that already has the call alone.
+     */
+    static byte[] drawOldBackground(byte[] classFile) throws IOException {
+        Method video = find(classFile, "renderVideo", "()V");
+        if (video == null) return classFile;
+        Method picture = find(classFile, "renderOriginalBackground", "(F)V");
+        if (picture == null || ((video.accessFlags | picture.accessFlags) & 0x0008) != 0) { // ACC_STATIC
+            return neuter(classFile, "renderVideo", "()V", Result.VOID);
+        }
+        // max_stack 2, max_locals 1, six bytes of code: aload_0, fconst_1, invokevirtual, return
+        int code = video.codeOff + 8;
+        if (video.codeLength == 18 && (classFile[code] & 0xFF) == 0x2A && (classFile[code + 1] & 0xFF) == 0x0C
+                && (classFile[code + 2] & 0xFF) == 0xB6) {
+            return classFile;
+        }
+
+        // Nothing in the class refers to the method any more, so the reference has to be added:
+        // two entries at the end of the pool, which renumbers nothing.
+        int cpCount = readU2(classFile, 8);
+        if (cpCount + 2 > 0xFFFF) throw new IOException("constant pool is full");
+        ByteArrayOutputStream pool = new ByteArrayOutputStream();
+        pool.write(12); // NameAndType
+        writeU2(pool, picture.nameIndex);
+        writeU2(pool, picture.descriptorIndex);
+        pool.write(10); // Methodref
+        writeU2(pool, readU2(classFile, video.poolEnd + 2)); // this_class
+        writeU2(pool, cpCount);
+
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        writeU2(body, 2);
+        writeU2(body, 1);
+        writeU4(body, 6);
+        body.write(0x2A);
+        body.write(0x0C);
+        body.write(0xB6);
+        writeU2(body, cpCount + 1);
+        body.write(0xB1);
+        writeU2(body, 0);
+        writeU2(body, 0);
+
+        byte[] called = splice(classFile, video.codeOff, video.codeLength, body.toByteArray());
+        ByteArrayOutputStream out = new ByteArrayOutputStream(called.length + pool.size());
+        out.write(called, 0, 8);
+        writeU2(out, cpCount + 2);
+        out.write(called, 10, video.poolEnd - 10);
+        out.write(pool.toByteArray(), 0, pool.size());
+        out.write(called, video.poolEnd, called.length - video.poolEnd);
+        return out.toByteArray();
+    }
+
+    /** Where a method and the content of its {@code Code} attribute are in the class file. */
+    private static final class Method {
+        int poolEnd, nameIndex, descriptorIndex, accessFlags, codeOff, codeLength;
+    }
+
+    /** Null when the class does not declare the method. */
+    private static Method find(byte[] classFile, String methodName, String descriptor) throws IOException {
         if (classFile.length < 10 || readU4(classFile, 0) != 0xCAFEBABEL) {
             throw new IOException("not a class file");
         }
@@ -147,7 +215,7 @@ public final class MainScreenStatePatchApplier {
             i++;
         }
         // A name the class never mentions cannot be one of its methods.
-        if (nameIndex < 0 || descriptorIndex < 0 || codeIndex < 0) return classFile;
+        if (nameIndex < 0 || descriptorIndex < 0 || codeIndex < 0) return null;
 
         // access_flags, this_class, super_class, interfaces_count, interfaces[]
         int p = off + 6;
@@ -167,15 +235,21 @@ public final class MainScreenStatePatchApplier {
                 int attributeNameIndex = readU2(classFile, a);
                 int attributeLength = (int) readU4(classFile, a + 2);
                 if (isTarget && attributeNameIndex == codeIndex) {
-                    byte[] body = minimalBody(result, localsFor(descriptor, accessFlags));
-                    return splice(classFile, a + 6, attributeLength, body);
+                    Method method = new Method();
+                    method.poolEnd = off;
+                    method.nameIndex = nameIndex;
+                    method.descriptorIndex = descriptorIndex;
+                    method.accessFlags = accessFlags;
+                    method.codeOff = a + 6;
+                    method.codeLength = attributeLength;
+                    return method;
                 }
                 a += 6 + attributeLength;
             }
             if (isTarget) throw new IOException("no Code attribute for " + methodName + descriptor);
             p = a;
         }
-        return classFile; // declared nowhere in this class
+        return null; // declared nowhere in this class
     }
 
     /** The whole content of a {@code Code} attribute holding nothing but the return. */
