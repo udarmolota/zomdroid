@@ -15,9 +15,9 @@
     <string name="graphics_value_always">selalu</string>
     <string name="graphics_value_zombies">hanya zombi</string>
     <string name="graphics_value_everyone">pemain dan zombi</string>
-    <string name="graphics_advice_lower">Sebaiknya diturunkan</string>
-    <string name="graphics_advice_could_lower">Berjalan, tetapi sebaiknya diturunkan</string>
-    <string name="graphics_advice_ok">Optimal untuk ponsel ini</string>
+    <string name="graphics_advice_lower">Tidak stabil</string>
+    <string name="graphics_advice_could_lower">Lebih baik diturunkan</string>
+    <string name="graphics_advice_ok">OK</string>
     <string name="graphics_advice_how">Untuk mengatur semuanya sekaligus, tekan \"%1$s\".</string>
     <string name="graphics_value_no_limit">tanpa batas</string>
     <string name="graphics_value_ruts">di tanah dan bekas roda</string>

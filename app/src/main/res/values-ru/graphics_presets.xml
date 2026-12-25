@@ -15,9 +15,9 @@
     <string name="graphics_value_always">всегда</string>
     <string name="graphics_value_zombies">только у зомби</string>
     <string name="graphics_value_everyone">у игроков и зомби</string>
-    <string name="graphics_advice_lower">Лучше снизить</string>
-    <string name="graphics_advice_could_lower">Работает, но лучше снизить</string>
-    <string name="graphics_advice_ok">Оптимально для этого телефона</string>
+    <string name="graphics_advice_lower">Нестабильно</string>
+    <string name="graphics_advice_could_lower">Лучше снизить</string>
+    <string name="graphics_advice_ok">ОК</string>
     <string name="graphics_advice_how">Чтобы исправить всё сразу, нажмите «%1$s».</string>
     <string name="graphics_value_no_limit">без лимита</string>
     <string name="graphics_value_ruts">на земле и в колеях</string>

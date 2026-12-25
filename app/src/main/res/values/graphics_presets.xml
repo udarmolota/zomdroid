@@ -15,9 +15,9 @@
     <string name="graphics_value_always">always</string>
     <string name="graphics_value_zombies">zombies only</string>
     <string name="graphics_value_everyone">players and zombies</string>
-    <string name="graphics_advice_lower">Better to lower</string>
-    <string name="graphics_advice_could_lower">Works, but better to lower</string>
-    <string name="graphics_advice_ok">Optimal for this phone</string>
+    <string name="graphics_advice_lower">Unstable</string>
+    <string name="graphics_advice_could_lower">Lower for better</string>
+    <string name="graphics_advice_ok">OK</string>
     <string name="graphics_advice_how">To set all of this at once, press \"%1$s\".</string>
     <string name="graphics_value_no_limit">no limit</string>
     <string name="graphics_value_ruts">on the ground and in ruts</string>

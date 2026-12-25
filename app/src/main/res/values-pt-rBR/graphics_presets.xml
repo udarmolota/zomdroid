@@ -15,9 +15,9 @@
     <string name="graphics_value_always">sempre</string>
     <string name="graphics_value_zombies">só zumbis</string>
     <string name="graphics_value_everyone">jogadores e zumbis</string>
-    <string name="graphics_advice_lower">Melhor reduzir</string>
-    <string name="graphics_advice_could_lower">Funciona, mas é melhor reduzir</string>
-    <string name="graphics_advice_ok">Ideal para este celular</string>
+    <string name="graphics_advice_lower">Instável</string>
+    <string name="graphics_advice_could_lower">Melhor reduzir</string>
+    <string name="graphics_advice_ok">OK</string>
     <string name="graphics_advice_how">Para ajustar tudo de uma vez, toque em \"%1$s\".</string>
     <string name="graphics_value_no_limit">sem limite</string>
     <string name="graphics_value_ruts">no chão e nos sulcos</string>
