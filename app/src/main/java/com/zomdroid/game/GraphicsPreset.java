@@ -32,7 +32,7 @@ public enum GraphicsPreset {
             "true", "1", "15", "30", "60", "175;150;125;75;50", "10", "true", "false", "5", "2", "false", "2",
             "true", "1", "1", "2", "false", "1", "1", "true"),
     HIGH(R.string.graphics_high,
-            "false", "0", "15", "60", "60", "200;175;150;125;75;50", "20", "true", "true", "10", "1", "false", "2",
+            "true", "0", "15", "60", "60", "200;175;150;125;75;50", "20", "true", "true", "10", "1", "false", "2",
             "true", "0", "0", "0", "true", "0", "1", "true");
 
     /** The order of the values above. fogQuality is never 2, the legacy fog misbehaves while walking. */
