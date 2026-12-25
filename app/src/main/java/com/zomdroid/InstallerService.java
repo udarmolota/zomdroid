@@ -875,25 +875,7 @@ public class InstallerService extends Service implements TaskProgressListener {
 
         executorService.submit(() -> {
             try {
-                String destPath = AppStorage.requireSingleton().getHomePath()
-                        + "/" + C.deps.CUSTOM_DRIVER;
-                File destFile = new File(destPath);
-
-                File parent = destFile.getParentFile();
-                if (parent != null && !parent.exists()) {
-                    parent.mkdirs();
-                }
-
-                try (InputStream is = getContentResolver().openInputStream(driverUri);
-                     OutputStream os = new java.io.FileOutputStream(destFile, false)) {
-                    if (is == null) throw new IllegalStateException("openInputStream returned null");
-                    byte[] buf = new byte[64 * 1024];
-                    int r;
-                    while ((r = is.read(buf)) != -1) {
-                        os.write(buf, 0, r);
-                    }
-                }
-
+                CustomDriver.install(getContentResolver(), driverUri);
                 finish(getString(R.string.dialog_title_driver_imported), null);
             } catch (Exception e) {
                 finishWithError(getString(R.string.dialog_title_failed_to_import_driver), e.toString());

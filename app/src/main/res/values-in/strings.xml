@@ -291,11 +291,11 @@
 
     <!-- Custom Driver import/export -->
     <string name="install_driver_menu">Impor/Ekspor Driver Kustom</string>
-    <string name="install_driver_so_label">Driver Vulkan Kustom (file .so)</string>
+    <string name="install_driver_so_label">Driver Vulkan Kustom (.so atau .zip)</string>
     <string name="install_driver_warning">Mengganti driver kustom yang sebelumnya dimuat. Gunakan dengan risiko sendiri.</string>
     <string name="install_driver_import">Impor</string>
     <string name="install_driver_export">Ekspor</string>
-    <string name="install_driver_wrong_extension">Pilih file .so</string>
+    <string name="install_driver_wrong_extension">Pilih file .so atau .zip</string>
 
     <!-- InstallerService task titles -->
     <string name="dialog_title_importing_driver">Mengimpor driver kustom…</string>
@@ -843,6 +843,9 @@
     <string name="release_notes_title">Yang baru di %1$s</string>
     <string name="crash_streak_open_settings">Pengaturan</string>
     <string name="crash_streak_start_anyway">Mulai saja</string>
+    <string name="custom_driver_loaded_title">Driver kustom</string>
+    <string name="custom_driver_loaded_message">Game akan memakai driver yang dimuat sebelumnya. Driver ini dipakai bersama oleh semua instance.</string>
+    <string name="custom_driver_load_other">Muat yang lain</string>
     <string name="custom_driver_missing_title">Driver Vulkan kustom tidak ditemukan</string>
     <string name="custom_driver_missing_message">Instance ini memakai driver Vulkan kustom, tetapi file drivernya tidak ada; mungkin terhapus saat instal ulang.</string>
     <string name="custom_driver_missing_load">Muat driver</string>
@@ -904,7 +907,7 @@
     <string name="transfer_mods_open">Layar mod</string>
     <string name="transfer_game_settings_title">Pengaturan game</string>
     <string name="transfer_controls_hint">Tata letak kontrol layar, sebagai ZIP berisi controls.json.</string>
-    <string name="transfer_driver_hint">Satu driver untuk semua instance (.so). Impor menggantikan yang dimuat; risiko ditanggung sendiri.</string>
+    <string name="transfer_driver_hint">Satu driver untuk semua instance (.so atau .zip). Impor menggantikan yang dimuat; risiko ditanggung sendiri.</string>
     <string name="transfer_import_confirm">Impor “%1$s” ke “%2$s”?</string>
     <string name="transfer_import_confirm_app">Impor “%1$s”?</string>
     <string name="projects_title">Proyek lain</string>

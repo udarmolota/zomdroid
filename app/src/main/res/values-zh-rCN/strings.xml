@@ -273,11 +273,11 @@
 
     <!-- Custom Driver import/export -->
     <string name="install_driver_menu">导入/导出自定义驱动</string>
-    <string name="install_driver_so_label">自定义 Vulkan 驱动（.so 文件）</string>
+    <string name="install_driver_so_label">自定义 Vulkan 驱动（.so 或 .zip）</string>
     <string name="install_driver_warning">将替换之前加载的自定义驱动，风险自负。</string>
     <string name="install_driver_import">导入</string>
     <string name="install_driver_export">导出</string>
-    <string name="install_driver_wrong_extension">请选择 .so 文件</string>
+    <string name="install_driver_wrong_extension">请选择 .so 或 .zip 文件</string>
 
     <!-- InstallerService task titles -->
     <string name="dialog_title_importing_driver">正在导入自定义驱动…</string>
@@ -836,6 +836,9 @@
     <string name="release_notes_title">%1$s 新内容</string>
     <string name="crash_streak_open_settings">设置</string>
     <string name="crash_streak_start_anyway">仍然启动</string>
+    <string name="custom_driver_loaded_title">自定义驱动</string>
+    <string name="custom_driver_loaded_message">游戏将使用之前加载的驱动，所有实例共用。</string>
+    <string name="custom_driver_load_other">加载其他驱动</string>
     <string name="custom_driver_missing_title">未找到自定义 Vulkan 驱动</string>
     <string name="custom_driver_missing_message">此实例使用自定义 Vulkan 驱动，但驱动文件不存在，可能在重新安装时被删除了。</string>
     <string name="custom_driver_missing_load">加载驱动</string>
@@ -897,7 +900,7 @@
     <string name="transfer_mods_open">模组页面</string>
     <string name="transfer_game_settings_title">游戏设置</string>
     <string name="transfer_controls_hint">屏幕按键布局：包含 controls.json 的 ZIP。</string>
-    <string name="transfer_driver_hint">所有实例共用一个驱动（.so）。导入会替换已加载的驱动，风险自负。</string>
+    <string name="transfer_driver_hint">所有实例共用一个驱动（.so 或 .zip）。导入会替换已加载的驱动，风险自负。</string>
     <string name="transfer_import_confirm">将“%1$s”导入到“%2$s”？</string>
     <string name="transfer_import_confirm_app">导入“%1$s”？</string>
     <string name="projects_title">其他项目</string>

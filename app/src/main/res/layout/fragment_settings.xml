@@ -126,7 +126,6 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/settings_graphics_low_btn"
-                        style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -134,7 +133,6 @@
                         android:text="@string/graphics_low"/>
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/settings_graphics_normal_btn"
-                        style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -143,7 +141,6 @@
                         android:text="@string/graphics_normal"/>
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/settings_graphics_high_btn"
-                        style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"

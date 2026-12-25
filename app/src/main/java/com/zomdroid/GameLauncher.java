@@ -272,6 +272,9 @@ public class GameLauncher {
                     new Thread(() -> FileUtils.deleteDirectory(oldMgCache), "mg-etc2-cache-cleanup").start();
                 }
                 if (settings.isMemorySaver()) Os.setenv("MOBILEGLUES_PZ_TEXTURE_MEMORY", "1", false);
+                // Per-frame counters (render target switches, buffer stalls) in MobileGlues' log.
+                // Our own builds only: counting every GL call costs time.
+                if (BuildConfig.DEBUG) Os.setenv("MOBILEGLUES_PZ_CENSUS", "1", false);
                 break;
             }
             default: {

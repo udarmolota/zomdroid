@@ -330,6 +330,9 @@
     <string name="release_notes_title">What\'s new in %1$s</string>
     <string name="crash_streak_open_settings">Settings</string>
     <string name="crash_streak_start_anyway">Start anyway</string>
+    <string name="custom_driver_loaded_title">Custom driver</string>
+    <string name="custom_driver_loaded_message">The game will use the driver you loaded earlier. It is shared by all instances.</string>
+    <string name="custom_driver_load_other">Load another</string>
     <string name="custom_driver_missing_title">Custom Vulkan driver not found</string>
     <string name="custom_driver_missing_message">This instance uses a custom Vulkan driver, but the driver file is missing; it may have been removed when the launcher was reinstalled.</string>
     <string name="custom_driver_missing_load">Load driver</string>
@@ -380,11 +383,11 @@
 
     <!-- Custom Driver import/export -->
     <string name="install_driver_menu">Import/Export Custom Driver</string>
-    <string name="install_driver_so_label">Custom Vulkan Driver (.so file)</string>
+    <string name="install_driver_so_label">Custom Vulkan Driver (.so or .zip)</string>
     <string name="install_driver_warning">Replaces the previously loaded custom driver. Use at your own risk.</string>
     <string name="install_driver_import">Import</string>
     <string name="install_driver_export">Export</string>
-    <string name="install_driver_wrong_extension">Please select a .so file</string>
+    <string name="install_driver_wrong_extension">Please select a .so or .zip file</string>
  
     <!-- InstallerService task titles -->
     <string name="dialog_title_importing_driver">Importing custom driver…</string>
@@ -924,7 +927,7 @@
     <string name="transfer_mods_open">Mods screen</string>
     <string name="transfer_game_settings_title">Game settings</string>
     <string name="transfer_controls_hint">Your on-screen controls layout, as a ZIP with controls.json.</string>
-    <string name="transfer_driver_hint">One driver for all instances (.so). Importing replaces the loaded one; use at your own risk.</string>
+    <string name="transfer_driver_hint">One driver for all instances (.so or .zip). Importing replaces the loaded one; use at your own risk.</string>
     <string name="transfer_import_confirm">Import “%1$s” into “%2$s”?</string>
     <string name="transfer_import_confirm_app">Import “%1$s”?</string>
     <string name="projects_title">Other projects</string>

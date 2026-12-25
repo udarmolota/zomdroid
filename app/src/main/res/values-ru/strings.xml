@@ -291,11 +291,11 @@
 
     <!-- Custom Driver import/export -->
     <string name="install_driver_menu">Импорт/экспорт драйвера</string>
-    <string name="install_driver_so_label">Пользовательский драйвер Vulkan (файл .so)</string>
+    <string name="install_driver_so_label">Пользовательский драйвер Vulkan (.so или .zip)</string>
     <string name="install_driver_warning">Заменяет ранее загруженный драйвер. Используйте на свой страх и риск.</string>
     <string name="install_driver_import">Импорт</string>
     <string name="install_driver_export">Экспорт</string>
-    <string name="install_driver_wrong_extension">Пожалуйста, выберите файл .so</string>
+    <string name="install_driver_wrong_extension">Пожалуйста, выберите файл .so или .zip</string>
 
     <!-- InstallerService task titles -->
     <string name="dialog_title_importing_driver">Импорт драйвера…</string>
@@ -843,6 +843,9 @@
     <string name="release_notes_title">Что нового в %1$s</string>
     <string name="crash_streak_open_settings">Настройки</string>
     <string name="crash_streak_start_anyway">Запустить так</string>
+    <string name="custom_driver_loaded_title">Кастомный драйвер</string>
+    <string name="custom_driver_loaded_message">Игра будет использовать драйвер, загруженный раньше. Он общий для всех инстансов.</string>
+    <string name="custom_driver_load_other">Загрузить другой</string>
     <string name="custom_driver_missing_title">Кастомный Vulkan-драйвер не найден</string>
     <string name="custom_driver_missing_message">Этот инстанс использует кастомный Vulkan-драйвер, но файла драйвера нет, возможно, он был удалён при переустановке.</string>
     <string name="custom_driver_missing_load">Загрузить драйвер</string>
@@ -903,7 +906,7 @@
     <string name="transfer_mods_open">Экран модов</string>
     <string name="transfer_game_settings_title">Настройки игры</string>
     <string name="transfer_controls_hint">Раскладка экранных кнопок: ZIP с controls.json.</string>
-    <string name="transfer_driver_hint">Один драйвер для всех инстансов (.so). Импорт заменяет загруженный; на свой страх и риск.</string>
+    <string name="transfer_driver_hint">Один драйвер для всех инстансов (.so или .zip). Импорт заменяет загруженный; на свой страх и риск.</string>
     <string name="transfer_import_confirm">Импортировать «%1$s» в «%2$s»?</string>
     <string name="transfer_import_confirm_app">Импортировать «%1$s»?</string>
     <string name="projects_title">Другие проекты</string>

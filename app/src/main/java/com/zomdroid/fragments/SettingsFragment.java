@@ -12,6 +12,8 @@ import android.widget.ArrayAdapter;
 import android.widget.SeekBar;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
@@ -43,6 +45,39 @@ public class SettingsFragment extends Fragment {
     // Set once the renderer spinner has delivered its initial restore callback, so the NG_GL4ES
     // warning fires only for a deliberate change by the user.
     private boolean rendererSelectionRestored = false;
+
+    private static final String[] DRIVER_MIME = {"*/*"}; // phones report .so files as anything
+    private final ActivityResultLauncher<String[]> pickDriver =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::importDriver);
+
+    /** A driver picked right in the driver list: load it and switch this instance to it. */
+    private void importDriver(android.net.Uri uri) {
+        if (uri == null) return;
+        android.content.Context app = requireContext().getApplicationContext();
+        com.zomdroid.game.InstanceSettings target = settings;
+        new Thread(() -> {
+            String error = null;
+            try {
+                com.zomdroid.CustomDriver.install(app.getContentResolver(), uri);
+            } catch (Exception e) {
+                error = e.getMessage() == null ? e.toString() : e.getMessage();
+            }
+            String failure = error;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                Toast.makeText(app, failure == null ? app.getString(R.string.dialog_title_driver_imported)
+                        : app.getString(R.string.dialog_title_failed_to_import_driver) + ": " + failure,
+                        Toast.LENGTH_LONG).show();
+                if (failure != null) return;
+                target.setVulkanDriver(LauncherPreferences.VulkanDriver.CUSTOM_DRIVER);
+                if (binding != null) selectVulkanDriver(LauncherPreferences.VulkanDriver.CUSTOM_DRIVER);
+            });
+        }, "driver-import").start();
+    }
+
+    private void selectVulkanDriver(LauncherPreferences.VulkanDriver driver) {
+        binding.settingsVulkanDriverS.setSelection(
+                java.util.Arrays.asList(LauncherPreferences.VulkanDriver.values()).indexOf(driver));
+    }
 
     private void setUpMacosLibraries() {
         com.zomdroid.game.GameInstance instance = instanceName == null ? null
@@ -263,40 +298,8 @@ public class SettingsFragment extends Fragment {
         //    Navigation.findNavController(v).navigate(R.id.wiki_fragment);
         //});
 
-        // Custom adapter — switches off CUSTOM_DRIVER if no driver uploaded
-        ArrayAdapter<LauncherPreferences.VulkanDriver> vulkanDriverAdapter =
-                new ArrayAdapter<LauncherPreferences.VulkanDriver>(requireContext(),
-                        R.layout.spinner_item,
-                        LauncherPreferences.VulkanDriver.values()) {
- 
-                    private boolean isCustomDriverAvailable() {
-                        String homePath = com.zomdroid.AppStorage.requireSingleton().getHomePath();
-                        if (homePath == null || homePath.isEmpty()) return false;
-                        return new java.io.File(homePath, com.zomdroid.C.deps.CUSTOM_DRIVER).exists();
-                    }
- 
-                    @Override
-                    public boolean isEnabled(int position) {
-                        LauncherPreferences.VulkanDriver item = getItem(position);
-                        if (item == LauncherPreferences.VulkanDriver.CUSTOM_DRIVER) {
-                            return isCustomDriverAvailable();
-                        }
-                        return true;
-                    }
- 
-                    @Override
-                    public View getDropDownView(int position, View convertView, ViewGroup parent) {
-                        View v = super.getDropDownView(position, convertView, parent);
-                        LauncherPreferences.VulkanDriver item = getItem(position);
-                        if (item == LauncherPreferences.VulkanDriver.CUSTOM_DRIVER) {
-                            v.setAlpha(isCustomDriverAvailable() ? 1f : 0.4f);
-                        } else {
-                            v.setAlpha(1f);
-                        }
-                        return v;
-                    }
-                };
-
+        ArrayAdapter<LauncherPreferences.VulkanDriver> vulkanDriverAdapter = new ArrayAdapter<>(
+                requireContext(), R.layout.spinner_item, LauncherPreferences.VulkanDriver.values());
         vulkanDriverAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         binding.settingsVulkanDriverS.setAdapter(vulkanDriverAdapter);
         binding.settingsVulkanDriverS.setSelection(
@@ -311,10 +314,30 @@ public class SettingsFragment extends Fragment {
                 LauncherPreferences.VulkanDriver vulkanDriver =
                         (LauncherPreferences.VulkanDriver) parent.getSelectedItem();
 
-                settings.setVulkanDriver(vulkanDriver);
-
                 if (isInitialSelection[0]) {
                     isInitialSelection[0] = false;
+                    return;
+                }
+                // Set from code: put back after a cancelled import, or chosen after a finished one.
+                if (vulkanDriver == settings.getVulkanDriver()) return;
+
+                if (vulkanDriver == LauncherPreferences.VulkanDriver.CUSTOM_DRIVER
+                        && !com.zomdroid.CustomDriver.isInstalled()) {
+                    // Nothing loaded yet: ask for the file here. The old driver stays until it is in.
+                    selectVulkanDriver(settings.getVulkanDriver());
+                    pickDriver.launch(DRIVER_MIME);
+                    return;
+                }
+
+                settings.setVulkanDriver(vulkanDriver);
+
+                if (vulkanDriver == LauncherPreferences.VulkanDriver.CUSTOM_DRIVER) {
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.custom_driver_loaded_title)
+                            .setMessage(R.string.custom_driver_loaded_message)
+                            .setPositiveButton(R.string.dialog_button_ok, null)
+                            .setNeutralButton(R.string.custom_driver_load_other, (d, w) -> pickDriver.launch(DRIVER_MIME))
+                            .show();
                     return;
                 }
 
@@ -719,6 +742,16 @@ public class SettingsFragment extends Fragment {
                 : GraphicsPreset.forMemory(com.zomdroid.game.HeapSizing.totalMemKb()); // set at the first start
         binding.settingsGraphicsCurrentTv.setText(current == null ? getString(R.string.preset_current_none)
                 : getString(R.string.preset_current, getString(current.getLabelRes())));
+        markChosen(binding.settingsGraphicsLowBtn, current == GraphicsPreset.LOW);
+        markChosen(binding.settingsGraphicsNormalBtn, current == GraphicsPreset.NORMAL);
+        markChosen(binding.settingsGraphicsHighBtn, current == GraphicsPreset.HIGH);
+    }
+
+    /** The preset in use looks pressed: a darker orange than the buttons one can still press. */
+    private void markChosen(com.google.android.material.button.MaterialButton button, boolean chosen) {
+        button.setSelected(chosen);
+        button.setBackgroundTintList(androidx.core.content.ContextCompat.getColorStateList(
+                requireContext(), chosen ? R.color.pz_orange_dark : R.color.pz_orange));
     }
 
     private void confirmGraphics(com.zomdroid.game.GameInstance instance, GraphicsPreset preset) {
@@ -851,14 +884,19 @@ public class SettingsFragment extends Fragment {
     /** Name the preset the current settings match, so a drifted setup is visible without digging. */
     private void updatePresetStatus() {
         if (binding == null) return;
+        SuggestedPreset current = null;
         for (SuggestedPreset preset : SuggestedPreset.values()) {
             if (preset.describeChanges(requireContext(), settings).isEmpty()) {
-                binding.settingsPresetCurrentTv.setText(
-                        getString(R.string.preset_current, getString(preset.getLabelRes())));
-                return;
+                current = preset;
+                break;
             }
         }
-        binding.settingsPresetCurrentTv.setText(R.string.preset_current_none);
+        binding.settingsPresetCurrentTv.setText(current == null ? getString(R.string.preset_current_none)
+                : getString(R.string.preset_current, getString(current.getLabelRes())));
+        SuggestedPreset build42 = SuggestedPreset.forBuild42(SuggestedPreset.detectGpuVendor());
+        markChosen(binding.settingsPresetB42Btn, current == build42);
+        markChosen(binding.settingsPresetB42CompatBtn, current == SuggestedPreset.BUILD_42_COMPATIBILITY);
+        markChosen(binding.settingsPresetB41Btn, current == SuggestedPreset.BUILD_41);
     }
 
     /** Never a black box: list what will change, then apply only if the user agrees. */

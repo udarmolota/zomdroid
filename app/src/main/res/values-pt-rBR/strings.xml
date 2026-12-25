@@ -291,11 +291,11 @@
 
     <!-- Custom Driver import/export -->
     <string name="install_driver_menu">Importar/Exportar Driver Personalizado</string>
-    <string name="install_driver_so_label">Driver Vulkan personalizado (arquivo .so)</string>
+    <string name="install_driver_so_label">Driver Vulkan personalizado (.so ou .zip)</string>
     <string name="install_driver_warning">Substitui o driver personalizado carregado anteriormente. Use por sua conta e risco.</string>
     <string name="install_driver_import">Importar</string>
     <string name="install_driver_export">Exportar</string>
-    <string name="install_driver_wrong_extension">Por favor, selecione um arquivo .so</string>
+    <string name="install_driver_wrong_extension">Por favor, selecione um arquivo .so ou .zip</string>
 
     <!-- InstallerService task titles -->
     <string name="dialog_title_importing_driver">Importando driver personalizado…</string>
@@ -842,6 +842,9 @@
     <string name="release_notes_title">Novidades em %1$s</string>
     <string name="crash_streak_open_settings">Configurações</string>
     <string name="crash_streak_start_anyway">Iniciar assim</string>
+    <string name="custom_driver_loaded_title">Driver personalizado</string>
+    <string name="custom_driver_loaded_message">O jogo usará o driver carregado antes. Ele é compartilhado por todas as instâncias.</string>
+    <string name="custom_driver_load_other">Carregar outro</string>
     <string name="custom_driver_missing_title">Driver Vulkan personalizado não encontrado</string>
     <string name="custom_driver_missing_message">Esta instância usa um driver Vulkan personalizado, mas o arquivo do driver não existe; talvez tenha sido removido ao reinstalar.</string>
     <string name="custom_driver_missing_load">Carregar driver</string>
@@ -903,7 +906,7 @@
     <string name="transfer_mods_open">Tela de mods</string>
     <string name="transfer_game_settings_title">Configurações do jogo</string>
     <string name="transfer_controls_hint">O layout dos controles na tela, como um ZIP com controls.json.</string>
-    <string name="transfer_driver_hint">Um driver para todas as instâncias (.so). Importar substitui o carregado; use por sua conta e risco.</string>
+    <string name="transfer_driver_hint">Um driver para todas as instâncias (.so ou .zip). Importar substitui o carregado; use por sua conta e risco.</string>
     <string name="transfer_import_confirm">Importar “%1$s” para “%2$s”?</string>
     <string name="transfer_import_confirm_app">Importar “%1$s”?</string>
     <string name="projects_title">Outros projetos</string>

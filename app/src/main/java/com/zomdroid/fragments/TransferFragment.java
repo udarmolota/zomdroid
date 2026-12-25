@@ -286,7 +286,7 @@ public class TransferFragment extends Fragment {
         String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
 
         if (kind == DRIVER) {
-            if (!lower.endsWith(".so")) {
+            if (!lower.endsWith(".so") && !lower.endsWith(".zip")) {
                 Toast.makeText(requireContext(), R.string.install_driver_wrong_extension, Toast.LENGTH_SHORT).show();
                 return;
             }
