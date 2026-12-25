@@ -100,10 +100,16 @@ public class NewGameInstanceFragment extends Fragment {
                     nativeLibsZipUri = uri;
                     String fileName = extractFileName(uri);
                     binding.newGameInstanceNativeLibsPathEt.setText(fileName);
+                    showOptional(true);
                 } else {
                     Toast.makeText(requireContext(), getString(R.string.game_instance_unsupported_extension), Toast.LENGTH_SHORT).show();
                 }
             });
+
+    private void showOptional(boolean show) {
+        binding.newGameInstanceOptionalContent.setVisibility(show ? View.VISIBLE : View.GONE);
+        binding.newGameInstanceOptionalExpandIv.setRotation(show ? 180 : 0);
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -186,6 +192,11 @@ public class NewGameInstanceFragment extends Fragment {
 
         // Browse button for game ZIP
         binding.newGameInstanceFilesBrowseIb.setOnClickListener(v -> browseGameFiles());
+
+        // Optional block (native libs): collapsed until the header is tapped.
+        showOptional(nativeLibsZipUri != null);
+        binding.newGameInstanceOptionalHeader.setOnClickListener(v ->
+                showOptional(binding.newGameInstanceOptionalContent.getVisibility() != View.VISIBLE));
 
         // Browse button for native libs ZIP
         binding.newGameInstanceNativeLibsBrowseIb.setOnClickListener(v ->

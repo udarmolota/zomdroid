@@ -187,6 +187,7 @@
     <string name="gamepad_mapper_button_dpad_right">D-Pad Right</string>
 
     <!-- Native Libraries -->
+    <string name="new_game_instance_group_optional">Optional</string>
     <string name="game_instance_native_libs_label">Native Libraries for B41 (.zip)</string>
     <string name="game_instance_no_native_libs_selected">Please select native libraries ZIP (opt., for MP on B41 only)</string>
     <string name="game_instance_browse_native_libs">Browse native libraries ZIP (B41)</string>

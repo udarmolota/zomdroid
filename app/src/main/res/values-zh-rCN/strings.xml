@@ -132,6 +132,7 @@
     <string name="gamepad_mapper_button_dpad_right">方向键右</string>
 
     <!-- Native Libraries -->
+    <string name="new_game_instance_group_optional">可选</string>
     <string name="game_instance_native_libs_label">B41 原生库 (.zip)</string>
     <string name="game_instance_no_native_libs_selected">请选择原生库 ZIP（可选，仅用于 B41 多人游戏）</string>
     <string name="game_instance_browse_native_libs">浏览原生库 ZIP（B41）</string>
