@@ -21,6 +21,7 @@
 #include "macho_loader.h"
 #include "macho_jnienv.h"
 #include "macho_pathfind.h"
+#include "lazy_zero.h"
 
 
 #define LOG_TAG "zomdroid-linker"
@@ -1003,6 +1004,11 @@ void *dlopen(const char* filename, int flags) {
                     jni_libs[i].is_emulated = false;
                     snprintf(jni_native_path[i], BUF_SIZE, "%s", android_filename);
                     LOG_REPORTED("[linker] %s loaded natively", android_filename);
+                    if (strcmp(jni_libs[i].name, "Lighting64") == 0) {
+                        void* inside = loader_dlsym(native_handle, "Java_zombie_iso_LightingJNI_configure",
+                                                    __builtin_return_address(0));
+                        LOG_REPORTED("[light-zero] %s", lazy_zero_hook(inside) ? "armed" : "not applied");
+                    }
                     return native_handle;
                 }
                 // A file that is present but will not load must never be fatal. The game's ARM64

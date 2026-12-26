@@ -32,7 +32,7 @@ add_subdirectory(liblinkernsbypass)
 add_library(zomdroid SHARED zomdroid.c zomdroid_jni.c zomdroid_perf.c)
 target_link_libraries(zomdroid log android linkernsbypass)
 
-add_library(zomdroidlinker SHARED linker.c emulation.c wrapped_jni.c macho_loader.c macho_bridge.c macho_string.cpp macho_unwind.c macho_jnienv.c macho_pathfind.c)
+add_library(zomdroidlinker SHARED linker.c emulation.c wrapped_jni.c macho_loader.c macho_bridge.c macho_string.cpp macho_unwind.c macho_jnienv.c macho_pathfind.c lazy_zero.c)
 
 # The C++ exception runtime the macOS dylibs are bound to: our own libc++abi + libunwind, whole,
 # with the dynamic-FDE registration the loader needs (see macho_eh.c). Kept out of zomdroidlinker

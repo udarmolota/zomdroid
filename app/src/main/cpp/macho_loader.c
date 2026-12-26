@@ -23,6 +23,7 @@
 
 #include "logger.h"
 #include "macho_loader.h"
+#include "lazy_zero.h"
 #include "macho_jnienv.h"
 #include "macho_string.h"
 #include "macho_unwind.h"
@@ -397,6 +398,16 @@ static void* macho_resolve_import(macho_lib_t* lib, const char* macho_name) {
     const char* own_name = name;
     void* string_shim = macho_string_import(name);
     if (string_shim) return string_shim;
+
+    /* Lighting only: its large zero fills are all heap memory (see lazy_zero.c). */
+    if (strstr(lib->name, "Lighting") && lazy_zero_enabled()) {
+        void* zero = strcmp(name, "memset") == 0 ? (void*)lazy_zero_memset
+                   : strcmp(name, "bzero") == 0 ? (void*)lazy_zero_bzero : NULL;
+        if (zero) {
+            LOG_REPORTED("[light-zero] %s: %s armed", lib->name, name);
+            return zero;
+        }
+    }
 
     for (size_t i = 0; i < sizeof(macho_fixed_imports) / sizeof(macho_fixed_imports[0]); i++)
         if (strcmp(name, macho_fixed_imports[i].name) == 0) return macho_fixed_imports[i].addr;
