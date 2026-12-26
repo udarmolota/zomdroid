@@ -8,6 +8,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.regex.Pattern;
 
 /**
  * Gives controller players back the A button on tile cursors (harvest, dig furrow, build, dig a
@@ -21,16 +22,23 @@ import java.nio.file.StandardCopyOption;
  * The fix is our own Lua file dropped into media/lua/client (the game loads every file there),
  * the same code as the standalone ZomdroidControllerFix mod: it wraps the global DoTileBuilding
  * and sets the flag the way 42.21 did. The game's files are not edited. The file is written only
- * while the installed ISBuildingObject.lua carries the broken 42.22 branch and removed otherwise,
- * so a TIS fix retires it on its own. Runs at every launch, so existing instances are covered.
+ * while the installed ISBuildingObject.lua carries the broken 42.22 branch and removed otherwise:
+ * 42.23 reads the button again. That matters beyond tidiness, because a server that compares Lua
+ * files refuses a client with a file of its own ("File doesn't exist on the server"). Runs at every
+ * launch, so existing instances are covered.
  */
 public final class ControllerTileCursorFix {
     private static final String LOG_TAG = ControllerTileCursorFix.class.getSimpleName();
 
     private static final String BUILDING_OBJECT_REL = "media/lua/server/BuildingObjects/ISBuildingObject.lua";
     private static final String FIX_REL = "media/lua/client/ZomdroidControllerFix.lua";
-    /** The 42.22 branch that skips the build button for controller players. */
-    private static final String BROKEN_MARKER = "if JoypadState.players[draggingItem.player + 1] then";
+    /**
+     * The 42.22 branch that skips the build button for controller players: the button is read only in
+     * its "else". 42.23 has the same "if" line, but inside the check of the button.
+     */
+    private static final Pattern BROKEN = Pattern.compile(
+            "if JoypadState\\.players\\[draggingItem\\.player \\+ 1\\] then\\s+"
+            + "draggingItem\\.isLeftDown = false\\s+else\\s+if playerObj:isBuildButtonDown\\(\\) then");
 
     static final String FIX_LUA =
             "-- Written by the Zomdroid launcher while the game's DoTileBuilding() ignores the\n"
@@ -61,6 +69,10 @@ public final class ControllerTileCursorFix {
 
     private ControllerTileCursorFix() {}
 
+    static boolean isBroken(String buildingObjectLua) {
+        return BROKEN.matcher(buildingObjectLua).find();
+    }
+
     public static void applyIfNeeded(GameInstance gameInstance) {
         if (!"42".equals(gameInstance.getBuildVersion())) return;
         File game = new File(gameInstance.getGamePath());
@@ -68,8 +80,7 @@ public final class ControllerTileCursorFix {
         File fix = new File(game, FIX_REL);
         try {
             boolean broken = buildingObject.isFile()
-                    && new String(Files.readAllBytes(buildingObject.toPath()), StandardCharsets.UTF_8)
-                    .contains(BROKEN_MARKER);
+                    && isBroken(new String(Files.readAllBytes(buildingObject.toPath()), StandardCharsets.UTF_8));
             if (!broken) {
                 if (fix.isFile() && fix.delete()) Log.i(LOG_TAG, "Game no longer needs the controller fix, removed it");
                 return;
