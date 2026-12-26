@@ -254,7 +254,7 @@
     <!-- Vulkan Driver dialogs -->
     <string name="vulkan_driver_freedreno_8xx_title">Freedreno 8xx</string>
     <string name="vulkan_driver_freedreno_8xx_message">适用于Adreno 8xx GPU的自定义驱动 (by whitebelyash)。\n\nSnapdragon 8 Gen 3/4/5/Elite + 7 Gen 3。</string>
-    <string name="vulkan_driver_freedreno_840_title">Freedreno 830/840</string>
+    <string name="vulkan_driver_freedreno_840_title">Freedreno 830/840 v26.1</string>
     <string name="vulkan_driver_freedreno_840_message">针对Adreno 830/840 GPU优化的自定义驱动。\n\nSnapdragon 8 Gen 5/Elite。</string>
     <string name="vulkan_driver_turnip_8gen2_title">TURNIP 740 (bbdd688)</string>
     <string name="vulkan_driver_turnip_8gen2_message">适用于Adreno 740 GPU的自定义驱动。\n\nSnapdragon 8 Gen 2。修复HyperOS 3 / OneUI更新后的屏幕闪烁问题 (by Weab-chan)。</string>
@@ -262,8 +262,6 @@
     <string name="vulkan_driver_turnip_bbdd688_message">适用于Adreno 7xx GPU的自定义驱动 (by Weab-chan)。\n\nSnapdragon 7系列。</string>
     <string name="vulkan_driver_turnip_gmem_title">TURNIP 710</string>
     <string name="vulkan_driver_turnip_gmem_message">适用于Adreno 710 GPU的自定义驱动（原名TURNIP 25.1.3 GMEM by duduproad）。\n\nSnapdragon 7 Gen 1。</string>
-    <string name="vulkan_driver_turnip_a6xx_title">TURNIP Adreno 6xx</string>
-    <string name="vulkan_driver_turnip_a6xx_message">由K11MCH1制作的适用于旧款Adreno 6xx GPU的自定义驱动。\n\nSnapdragon 600系列。如果默认Freedreno驱动不可用，请使用此驱动。</string>
     <string name="vulkan_driver_freedreno">Freedreno</string>
     <string name="vulkan_driver_freedreno_message">适用于Adreno 7xx GPU的默认驱动。\n\nSnapdragon 7系列。部分6xx设备也可使用。</string>
 
@@ -865,8 +863,8 @@
     <string name="safe_start_failed_title">安全启动失败：%1$s</string>
     <string name="safe_start_failed_replaced_message">游戏无法启动：部分游戏文件已被模组替换。请创建一个不带模组的全新完整实例，并谨慎添加模组，其中某些模组正是导致崩溃的原因。\n\n被替换的文件：\n%1$s</string>
     <string name="safe_start_failed_clean_message">即使使用推荐设置且不加载模组，游戏也无法启动，因此原因不在你的模组或设置。如果游戏文件是你自己复制的，请先重新安装。如果仍然无效，请发送错误报告。</string>
-    <string name="vulkan_driver_turnip_7xx_new_title">TURNIP 7xx new (v26.2)</string>
-    <string name="vulkan_driver_turnip_7xx_new_message">较新的 Turnip 版本（Mesa 25），适用于 Adreno 630-690 和 Adreno 7xx。如果其他 Adreno 驱动黑屏，可以试试它。\n\n需要 Android 15 或更高版本。在较旧的入门级 Adreno（610、619）上可能黑屏。</string>
+    <string name="vulkan_driver_freedreno_v26_3_title">Freedreno v26.3</string>
+    <string name="vulkan_driver_freedreno_v26_3_message">较新的 Turnip 版本（Mesa 26.3），适用于 Adreno 630-690、7xx 和 8xx。如果其他 Adreno 驱动黑屏或画面卡住，可以试试它。\n\n面向 Android 14 或更高版本。不适用于 Adreno 710 和 720。在较旧的入门级 Adreno（610、619）上可能黑屏。</string>
     <string name="workshop_menu">Steam 创意工坊</string>
     <string name="workshop_open_a_mod">点击模组上的 ↓ 将其加入队列。</string>
     <string name="workshop_add_to_queue">加入队列</string>

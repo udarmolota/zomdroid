@@ -272,7 +272,7 @@
     <!-- Vulkan Driver dialogs -->
     <string name="vulkan_driver_freedreno_8xx_title">Freedreno 8xx</string>
     <string name="vulkan_driver_freedreno_8xx_message">Driver kustom untuk GPU Adreno 8xx (by whitebelyash).\n\nSnapdragon 8 Gen 3/4/5/Elite + 7 Gen 3.</string>
-    <string name="vulkan_driver_freedreno_840_title">Freedreno 830/840</string>
+    <string name="vulkan_driver_freedreno_840_title">Freedreno 830/840 v26.1</string>
     <string name="vulkan_driver_freedreno_840_message">Driver kustom yang dioptimalkan untuk GPU Adreno 830/840.\n\nSnapdragon 8 Gen 5/Elite.</string>
     <string name="vulkan_driver_turnip_8gen2_title">TURNIP 740 (bbdd688)</string>
     <string name="vulkan_driver_turnip_8gen2_message">Driver kustom untuk GPU Adreno 740.\n\nSnapdragon 8 Gen 2. Memperbaiki flickering setelah pembaruan HyperOS 3 / OneUI (by Weab-chan).</string>
@@ -280,8 +280,6 @@
     <string name="vulkan_driver_turnip_bbdd688_message">Driver kustom untuk GPU Adreno 7xx (by Weab-chan).\n\nSnapdragon seri 7.</string>
     <string name="vulkan_driver_turnip_gmem_title">TURNIP 710</string>
     <string name="vulkan_driver_turnip_gmem_message">Driver kustom untuk GPU Adreno 710 (sebelumnya dikenal sebagai TURNIP 25.1.3 GMEM by duduproad).\n\nSnapdragon 7 Gen 1.</string>
-    <string name="vulkan_driver_turnip_a6xx_title">TURNIP Adreno 6xx</string>
-    <string name="vulkan_driver_turnip_a6xx_message">Driver kustom untuk GPU Adreno 6xx lama oleh K11MCH1.\n\nSnapdragon seri 600. Gunakan jika driver Freedreno default tidak berfungsi.</string>
     <string name="vulkan_driver_freedreno">Freedreno</string>
     <string name="vulkan_driver_freedreno_message">Driver default untuk GPU Adreno 7xx.\n\nSnapdragon seri 7. Mungkin juga berfungsi pada beberapa perangkat 6xx.</string>
 
@@ -872,8 +870,8 @@
     <string name="safe_start_failed_title">Mulai aman gagal: %1$s</string>
     <string name="safe_start_failed_replaced_message">Game tidak bisa dimulai: sebagian file game telah diganti oleh mod. Buat instance baru yang lengkap tanpa mod dan tambahkan mod dengan hati-hati, beberapa di antaranya adalah penyebab crash Anda.\n\nFile yang diganti:\n%1$s</string>
     <string name="safe_start_failed_clean_message">Game tidak bisa dimulai bahkan dengan pengaturan yang disarankan dan tanpa mod, jadi penyebabnya bukan mod atau pengaturan Anda. Jika Anda menyalin file game sendiri, pasang ulang terlebih dahulu. Jika tidak membantu, kirim laporan bug.</string>
-    <string name="vulkan_driver_turnip_7xx_new_title">TURNIP 7xx new (v26.2)</string>
-    <string name="vulkan_driver_turnip_7xx_new_message">Build Turnip yang lebih baru (Mesa 25) untuk Adreno 630-690 dan Adreno 7xx. Coba jika driver Adreno lain menampilkan layar hitam.\n\nPerlu Android 15 atau lebih baru. Pada Adreno lama kelas bawah (610, 619) bisa muncul layar hitam.</string>
+    <string name="vulkan_driver_freedreno_v26_3_title">Freedreno v26.3</string>
+    <string name="vulkan_driver_freedreno_v26_3_message">Build Turnip terbaru (Mesa 26.3) untuk Adreno 630-690, 7xx, dan 8xx. Coba jika driver Adreno lain menampilkan layar hitam atau gambar yang membeku.\n\nDibuat untuk Android 14 atau lebih baru. Bukan untuk Adreno 710 dan 720. Pada Adreno lama kelas bawah (610, 619) bisa muncul layar hitam.</string>
     <string name="workshop_menu">Steam Workshop</string>
     <string name="workshop_open_a_mod">Ketuk ↓ pada mod untuk menambahkannya ke antrean.</string>
     <string name="workshop_add_to_queue">Tambah ke antrean</string>

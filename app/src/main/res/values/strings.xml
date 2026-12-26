@@ -360,7 +360,7 @@
     <string name="vulkan_driver_freedreno_8xx_title">Freedreno 8xx</string>
     <string name="vulkan_driver_freedreno_8xx_message">Custom driver for Adreno 8xx GPUs (by whitebelyash).\n\nSnapdragon 8 Gen 3/4/5/Elite + 7 Gen 3.</string>
 
-    <string name="vulkan_driver_freedreno_840_title">Freedreno 830/840</string>
+    <string name="vulkan_driver_freedreno_840_title">Freedreno 830/840 v26.1</string>
     <string name="vulkan_driver_freedreno_840_message">Custom driver optimized for Adreno 830/840 GPUs.\n\nSnapdragon 8 Gen 5/Elite.</string>
 
     <string name="vulkan_driver_turnip_8gen2_title">TURNIP 740 (bbdd688)</string>
@@ -372,8 +372,6 @@
     <string name="vulkan_driver_turnip_gmem_title">TURNIP 710</string>
     <string name="vulkan_driver_turnip_gmem_message">Custom driver for Adreno 710 GPU (previously known as TURNIP 25.1.3 GMEM by duduproad).\n\nSnapdragon 7 Gen 1.</string>
 
-    <string name="vulkan_driver_turnip_a6xx_title">TURNIP Adreno 6xx</string>
-    <string name="vulkan_driver_turnip_a6xx_message">Custom driver for older Adreno 6xx GPUs by K11MCH1.\n\nSnapdragon 600-series. Use if the default Freedreno driver doesn\'t work.</string>
 
     <string name="vulkan_driver_freedreno">Freedreno</string>
     <string name="vulkan_driver_freedreno_message">Default driver for Adreno 7xx GPUs.\n\nSnapdragon 7-series. May also work on some 6xx devices.</string>
@@ -892,8 +890,8 @@
     <string name="safe_start_failed_title">Safe start failed: %1$s</string>
     <string name="safe_start_failed_replaced_message">The game could not start: some of its files have been replaced by mods. Create a new full instance without mods and add mods carefully, some of them are the cause of your crashes.\n\nReplaced files:\n%1$s</string>
     <string name="safe_start_failed_clean_message">The game could not start even with the recommended settings and no mods, so the cause is not in your mods or settings. If you copied the game files yourself, install them again first. If that does not help, please send a bug report.</string>
-    <string name="vulkan_driver_turnip_7xx_new_title">TURNIP 7xx new (v26.2)</string>
-    <string name="vulkan_driver_turnip_7xx_new_message">Newer Turnip build (Mesa 25) for Adreno 630-690 and Adreno 7xx. Try it if the other Adreno drivers give a black screen.\n\nNeeds Android 15 or newer. On old budget Adreno (610, 619) it can show a black screen.</string>
+    <string name="vulkan_driver_freedreno_v26_3_title">Freedreno v26.3</string>
+    <string name="vulkan_driver_freedreno_v26_3_message">Recent Turnip build (Mesa 26.3) for Adreno 630-690, 7xx and 8xx. Try it if the other Adreno drivers give a black or frozen picture.\n\nMade for Android 14 or newer. Not for Adreno 710 and 720. On old budget Adreno (610, 619) it can show a black screen.</string>
     <string name="workshop_menu">Steam Workshop</string>
     <string name="workshop_open_a_mod">Tap ↓ on a mod to add it to the queue.</string>
     <string name="workshop_add_to_queue">Add to queue</string>

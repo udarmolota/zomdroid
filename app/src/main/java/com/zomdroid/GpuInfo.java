@@ -141,28 +141,21 @@ public final class GpuInfo {
     public LauncherPreferences.VulkanDriver recommendedDriver() {
         switch (adrenoSeries) {
             case 8:
-                // 840 has its own build; the rest of 8xx share one.
+                // FREEDRENO_840 freezes ZINK_ZFA on the 840 itself; the rest of 8xx share a build.
                 return adrenoModel == 840
-                        ? LauncherPreferences.VulkanDriver.FREEDRENO_840
+                        ? LauncherPreferences.VulkanDriver.FREEDRENO_V26_3
                         : LauncherPreferences.VulkanDriver.FREEDRENO_8XX;
             case 7:
                 if (adrenoModel == 740) return LauncherPreferences.VulkanDriver.TURNIP_740;
                 if (adrenoModel == 710) return LauncherPreferences.VulkanDriver.TURNIP_710;
                 return LauncherPreferences.VulkanDriver.TURNIP_7XX;
             case 6:
-                // a6xx is split, and the legacy ad06XX build is the wrong answer on both halves of
-                // it. RimDroid's field notes: on newer high a6xx (>=630) it hangs Zink at context
-                // creation (Adreno 644 / Snapdragon 7 Gen 1), and on the old budget parts (a610,
-                // a619) it present-blacks - the game loads, swaps exactly one buffer and freezes.
-                // The 7xx build ran on both, with artifacts on the old ones. So that is the pick,
-                // and ad06XX stays available as a manual choice for anyone it does suit.
-                //
-                // The newer high a6xx (630-690) get the fresh Turnip v26.2 instead, as in RimDroid,
-                // where it is the field-confirmed fix for Adreno black/present problems - but it is
-                // built against API 35 and would not load on older Android. Old budget parts keep
-                // the 7xx build: v26.2 black-screens them.
+                // a6xx is split. RimDroid's field notes: a fresh Turnip is the fix for black/present
+                // problems on the newer high a6xx (630-690), but black-screens the old budget parts
+                // (a610, a619), which start on the 7xx build, with artifacts. Our fresh one has not
+                // been tried on a6xx yet. Android 15 is the bound the previous build (v26.2) needed.
                 if (adrenoModel >= 630 && android.os.Build.VERSION.SDK_INT >= 35) {
-                    return LauncherPreferences.VulkanDriver.TURNIP_7XX_NEW;
+                    return LauncherPreferences.VulkanDriver.FREEDRENO_V26_3;
                 }
                 return LauncherPreferences.VulkanDriver.TURNIP_7XX;
             default:

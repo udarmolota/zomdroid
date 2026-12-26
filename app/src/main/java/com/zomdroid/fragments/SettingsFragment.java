@@ -365,22 +365,16 @@ public class SettingsFragment extends Fragment {
                             .setMessage(getString(R.string.vulkan_driver_turnip_bbdd688_message))
                             .setPositiveButton(getString(R.string.dialog_button_ok), null)
                             .show();
-                } else if (vulkanDriver == LauncherPreferences.VulkanDriver.TURNIP_7XX_NEW) {
+                } else if (vulkanDriver == LauncherPreferences.VulkanDriver.FREEDRENO_V26_3) {
                     new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                            .setTitle(getString(R.string.vulkan_driver_turnip_7xx_new_title))
-                            .setMessage(getString(R.string.vulkan_driver_turnip_7xx_new_message))
+                            .setTitle(getString(R.string.vulkan_driver_freedreno_v26_3_title))
+                            .setMessage(getString(R.string.vulkan_driver_freedreno_v26_3_message))
                             .setPositiveButton(getString(R.string.dialog_button_ok), null)
                             .show();
                 } else if (vulkanDriver == LauncherPreferences.VulkanDriver.TURNIP_710) {
                     new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                             .setTitle(getString(R.string.vulkan_driver_turnip_gmem_title))
                             .setMessage(getString(R.string.vulkan_driver_turnip_gmem_message))
-                            .setPositiveButton(getString(R.string.dialog_button_ok), null)
-                            .show();
-                } else if (vulkanDriver == LauncherPreferences.VulkanDriver.Turnip_6XX) {
-                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                            .setTitle(getString(R.string.vulkan_driver_turnip_a6xx_title))
-                            .setMessage(getString(R.string.vulkan_driver_turnip_a6xx_message))
                             .setPositiveButton(getString(R.string.dialog_button_ok), null)
                             .show();
                 } else if (vulkanDriver == LauncherPreferences.VulkanDriver.FREEDRENO) {

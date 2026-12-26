@@ -1015,6 +1015,10 @@ public class InstallerService extends Service implements TaskProgressListener {
             String driverStr = driver.libName != null
                     ? driver.name() + " (" + driver.libName + ")"
                     : "system default";
+            if (driver == LauncherPreferences.VulkanDriver.CUSTOM_DRIVER) {
+                String version = CustomDriver.version();
+                driverStr += CustomDriver.isInstalled() ? " " + (version != null ? version : "no Mesa version inside") : " file missing";
+            }
 
             zos.putNextEntry(new ZipEntry("report.txt"));
             writeLogUtf8(zos, "=== Zomdroid Bug Report ===\n");
@@ -1028,6 +1032,10 @@ public class InstallerService extends Service implements TaskProgressListener {
                     newestExit(context), diagnosisLogs)));
             writeLogUtf8(zos, "Device   : " + Build.MANUFACTURER + " " + Build.MODEL + "\n");
             writeLogUtf8(zos, "Android  : " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n");
+            // SOC_* exist from Android 12 only; touching them earlier is a NoSuchFieldError.
+            writeLogUtf8(zos, "SoC      : " + (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    ? Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL
+                    : Build.HARDWARE + " " + Build.BOARD) + "\n");
             // The git id is what actually identifies the build: versionName/versionCode repeat
             // across test builds (1.4.7 and 1.4.7v4 both reported as "1.4.7 (147)"), so without it
             // a report cannot say which binary produced it. "+" means the tree had uncommitted work.

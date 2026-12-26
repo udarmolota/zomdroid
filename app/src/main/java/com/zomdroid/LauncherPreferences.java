@@ -199,6 +199,8 @@ public class LauncherPreferences {
     }
 
     public VulkanDriver getVulkanDriver() {
+        // Gson reads a driver we no longer ship (TURNIP_7XX_NEW, Turnip_6XX) as null.
+        if (vulkanDriver == null) vulkanDriver = GpuInfo.query().recommendedDriver();
         return vulkanDriver;
     }
 
@@ -327,23 +329,30 @@ public class LauncherPreferences {
     }
 
     public enum VulkanDriver {
-        SYSTEM_DEFAULT(null),
-        FREEDRENO("libvulkan_freedreno.so"),
-        FREEDRENO_8XX("libvulkan_freedreno_8xx.so"),
-        FREEDRENO_840("libvulkan_freedreno_840.so"),
-        TURNIP_7XX("libvulkan.ad07XX_regular.so"),
-        // Turnip v26.2 (Mesa 25, stevenmx build) from RimDroid, where it is the pick for Adreno
-        // 630-690 and fixes Adreno black/present issues; black-screens the old budget a6xx
-        // (610/619). Built against API 35. Manual choice only until there is field data.
-        TURNIP_7XX_NEW("libvulkan_freedreno_7xx_new.so"),
-        TURNIP_740("libvulkan.ad07XX.so"),
-        TURNIP_710("vulkan.turnip.710.so"),
-        Turnip_6XX("vulkan.ad06XX.so"),
-        CUSTOM_DRIVER(C.deps.CUSTOM_DRIVER_FILENAME);
+        // The label is what the player sees; the name is what is saved and written in reports.
+        SYSTEM_DEFAULT(null, "SYSTEM_DEFAULT"),
+        FREEDRENO("libvulkan_freedreno.so", "Freedreno v25.0"),
+        FREEDRENO_8XX("libvulkan_freedreno_8xx.so", "Freedreno 8xx v26.1"),
+        FREEDRENO_840("libvulkan_freedreno_840.so", "Freedreno 830/840 v26.1"),
+        // A recent Turnip (Mesa 26.3.0-devel). The one driver that ran ZINK_ZFA on an
+        // Adreno 840 (OPPO CPH2841), where FREEDRENO_840 freezes the picture. No Adreno 710 or 720.
+        FREEDRENO_V26_3("libvulkan_freedreno_v26_3.so", "Freedreno v26.3"),
+        TURNIP_7XX("libvulkan.ad07XX_regular.so", "TURNIP 7xx v25.3"),
+        TURNIP_740("libvulkan.ad07XX.so", "TURNIP 740 v25.3"),
+        TURNIP_710("vulkan.turnip.710.so", "TURNIP 710 v25.1"),
+        CUSTOM_DRIVER(C.deps.CUSTOM_DRIVER_FILENAME, "CUSTOM_DRIVER");
 
         final String libName;
-        VulkanDriver(String libName) {
+        private final String label;
+        VulkanDriver(String libName, String label) {
             this.libName = libName;
+            this.label = label;
+        }
+
+        @NonNull
+        @Override
+        public String toString() {
+            return label;
         }
     }
 

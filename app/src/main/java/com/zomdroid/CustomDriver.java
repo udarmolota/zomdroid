@@ -3,15 +3,21 @@ package com.zomdroid;
 import android.content.ContentResolver;
 import android.net.Uri;
 
+import androidx.annotation.Nullable;
+
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -22,6 +28,8 @@ import java.util.zip.ZipInputStream;
  */
 public final class CustomDriver {
     private static final int HEADER = 20; // up to and including e_machine
+    private static final Pattern MESA =
+            Pattern.compile("Mesa \\d+\\.\\d+[\\w.-]{0,24}( \\(git-\\w{1,40}\\))?");
 
     private CustomDriver() {
     }
@@ -32,6 +40,34 @@ public final class CustomDriver {
 
     public static boolean isInstalled() {
         return file().isFile();
+    }
+
+    /** "Mesa 26.3.0-devel (git-...)" from inside the file, or null: which driver the player loaded. */
+    @Nullable
+    public static String version() {
+        try {
+            return version(file());
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    @Nullable
+    static String version(File driver) throws IOException {
+        // One byte is one char in Latin-1, and the text may lie across two blocks.
+        final int overlap = 128;
+        try (InputStream in = new BufferedInputStream(new FileInputStream(driver))) {
+            byte[] buf = new byte[256 * 1024];
+            String tail = "";
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                String text = tail + new String(buf, 0, n, StandardCharsets.ISO_8859_1);
+                Matcher m = MESA.matcher(text);
+                if (m.find() && (m.end() < text.length() || in.available() == 0)) return m.group();
+                tail = text.substring(Math.max(0, text.length() - overlap));
+            }
+        }
+        return null;
     }
 
     /** Copies the driver in. On any failure the one loaded before stays. Not for the main thread. */

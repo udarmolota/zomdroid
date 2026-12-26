@@ -123,7 +123,8 @@ public class InstanceSettings {
         try {
             return VulkanDriver.valueOf(name);
         } catch (IllegalArgumentException e) {
-            return global.getVulkanDriver();
+            // A driver we dropped between releases: the one for this phone instead.
+            return com.zomdroid.GpuInfo.query().recommendedDriver();
         }
     }
 

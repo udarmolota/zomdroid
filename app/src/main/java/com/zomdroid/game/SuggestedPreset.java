@@ -260,7 +260,7 @@ public enum SuggestedPreset {
         LauncherPreferences.VulkanDriver driver = resolveDriver(prefs);
         if (driver != null && prefs.getVulkanDriver() != driver)
             changes.add(context.getString(R.string.preset_change_vulkan_driver,
-                    prefs.getVulkanDriver().name(), driver.name()));
+                    prefs.getVulkanDriver().toString(), driver.toString()));
 
         boolean saver = resolveMemorySaver(context);
         if (prefs.isMemorySaver() != saver)

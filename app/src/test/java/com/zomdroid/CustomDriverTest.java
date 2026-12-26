@@ -62,4 +62,24 @@ public class CustomDriverTest {
         assertThrows(IOException.class, () -> install(new byte[0]));
         assertArrayEquals(old, Files.readAllBytes(target.toPath()));
     }
+
+    @Test
+    public void readsTheMesaVersionWhereverItLies() throws Exception {
+        String text = "Mesa 26.3.0-devel (git-jc3batman)";
+        int block = 256 * 1024;
+        for (int at : new int[]{0, 1000, block - 60, block - 34, block - 33, block - 10, block, 3 * block - 5}) {
+            byte[] file = new byte[3 * block + 1000];
+            byte[] bytes = text.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            System.arraycopy(bytes, 0, file, at, bytes.length);
+            java.io.File f = java.io.File.createTempFile("driver", ".so");
+            try {
+                java.nio.file.Files.write(f.toPath(), file);
+                org.junit.Assert.assertEquals("at " + at, text, CustomDriver.version(f));
+                java.nio.file.Files.write(f.toPath(), new byte[block + 7]);
+                org.junit.Assert.assertNull(CustomDriver.version(f));
+            } finally {
+                f.delete();
+            }
+        }
+    }
 }
