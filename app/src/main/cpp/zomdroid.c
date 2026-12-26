@@ -560,7 +560,8 @@ static void zomdroid_crash_handler(int sig, siginfo_t* si, void* uctx) {
         cw_str(fd, sig == SIGSEGV ? "SIGSEGV" :
                    sig == SIGBUS  ? "SIGBUS"  :
                    sig == SIGILL  ? "SIGILL"  :
-                   sig == SIGFPE  ? "SIGFPE"  : "OTHER");
+                   sig == SIGFPE  ? "SIGFPE"  :
+                   sig == SIGTRAP ? "SIGTRAP" : "OTHER");
         cw_str(fd, "\n");
         cw_addr(fd, "fault_addr: ", si ? si->si_addr : (void*)0);
         if (uctx) {
@@ -600,8 +601,14 @@ static void install_crash_handler(const char* game_dir_path) {
     sigaction(SIGBUS,  &sa, NULL);
     sigaction(SIGILL,  &sa, NULL);
     sigaction(SIGFPE,  &sa, NULL);
+    // SIGTRAP is what an AArch64 `brk` raises: __builtin_trap() and Mesa's unreachable() paths
+    // compiled as traps. Custom Vulkan drivers stop that way during init (Turnip Gen8 V41,
+    // 2026-12-17: "killed by signal 5" on Adreno 825 and 840). The signal loop in
+    // zomdroid_start_game puts it back to SIG_DFL, which also removes bionic's debuggerd
+    // handler, so Android kept no tombstone and the report showed nothing but the signal number.
+    sigaction(SIGTRAP, &sa, NULL);
 
-    LOGI("crash handler installed (SIGBUS/SIGILL/SIGFPE) -> %s ; SIGSEGV left to debuggerd", g_crash_path);
+    LOGI("crash handler installed (SIGBUS/SIGILL/SIGFPE/SIGTRAP) -> %s ; SIGSEGV left to debuggerd", g_crash_path);
 }
 
 void zomdroid_start_game(const char* game_dir_path, const char* library_dir_path, int jvm_argc,
@@ -656,8 +663,8 @@ void zomdroid_start_game(const char* game_dir_path, const char* library_dir_path
         sigaction(sig, &sa, NULL);
     }
 
-    // Backup catcher for the signals debuggerd-vs-JVM don't cover here: SIGBUS/SIGILL/SIGFPE
-    // -> crash.txt. SIGSEGV is intentionally left to debuggerd (see above).
+    // Backup catcher for the signals debuggerd-vs-JVM don't cover here: SIGBUS/SIGILL/SIGFPE/
+    // SIGTRAP -> crash.txt. SIGSEGV is intentionally left to debuggerd (see above).
     install_crash_handler(game_dir_path);
 
     create_jvm_and_launch_main(jvm_argc, jvm_argv, main_class_name, argc, argv);

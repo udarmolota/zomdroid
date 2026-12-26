@@ -1207,10 +1207,19 @@ void *dlsym(void *handle, const char *sym_name) {
     return loader_dlsym(handle, sym_name, __builtin_return_address(0));
 }
 
+// A Vulkan HAL driver's file name: vulkan.<board>.so. strstr(filename, "vulkan.") also matched
+// libvulkan.so, the loader itself, and would have answered a request for it with the driver.
+static int is_vulkan_driver(const char *filename) {
+    if (!filename) return 0;
+    const char *base = strrchr(filename, '/');
+    base = base ? base + 1 : filename;
+    return strncmp(base, "vulkan.", 7) == 0;
+}
+
 __attribute__((visibility("default"), used))
 void *android_dlopen_ext(const char *filename, int flags, const android_dlextinfo *extinfo) {
     //LOGE("android_dlopen_ext(filename=%s)", filename);
-    if(strstr(filename, "vulkan.") && vulkan_driver_handle) {
+    if(is_vulkan_driver(filename) && vulkan_driver_handle) {
         return vulkan_driver_handle;
     }
     return loader_android_dlopen_ext(filename, flags, extinfo, &android_dlopen_ext);
@@ -1219,7 +1228,7 @@ void *android_dlopen_ext(const char *filename, int flags, const android_dlextinf
 __attribute__((visibility("default"), used))
 void *android_load_sphal_library(const char *filename, int flags) {
     //LOGD("android_load_sphal_library(filename=%s)", filename);
-    if(strstr(filename, "vulkan.") && vulkan_driver_handle) {
+    if(is_vulkan_driver(filename) && vulkan_driver_handle) {
         return vulkan_driver_handle;
     }
     char* ns_names[] = {"sphal", "vendor", "default"};
