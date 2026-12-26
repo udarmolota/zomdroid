@@ -168,6 +168,9 @@ public class GameLauncher {
         Os.setenv("BOX64_DYNAREC_STRONGMEM", "3", false);
         Os.setenv("BOX64_DYNAREC_BIGBLOCK", "0", false);
 
+        // Build 42 video memory in the log every ten seconds (agent, VramStats). Our own builds only.
+        if (BuildConfig.DEBUG) Os.setenv("ZOMDROID_VRAM_STATS", "1", false);
+
         Os.setenv("GALLIUM_DRIVER", "zink", false);
 
         Os.setenv("ZOMDROID_CACHE_DIR", AppStorage.requireSingleton().getCachePath(), false);
