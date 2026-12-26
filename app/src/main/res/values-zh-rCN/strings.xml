@@ -841,7 +841,7 @@
     <string name="custom_driver_missing_title">未找到自定义 Vulkan 驱动</string>
     <string name="custom_driver_missing_message">此实例使用自定义 Vulkan 驱动，但驱动文件不存在，可能在重新安装时被删除了。</string>
     <string name="custom_driver_missing_load">加载驱动</string>
-    <string name="release_notes_body">新增\n\n• 从 Steam 下载恢复正常：Steam 更改了应用的连接方式，旧版本已无法下载。\n\n• Build 42.23（预发布版）可以启动。已知问题：主菜单背景为黑色。\n\n• 记住 Steam 登录：下载游戏时勾选即可。密码不会被保存。新的“Steam 账号”界面可查看并忘记登录。\n\n• 在 Steam 上统计游戏时间（Steam 账号）：在 Zomdroid 中的游玩时长会计入你的 Steam 账号。始终可以选择不使用 Steam 游玩。\n\n• 模组界面：检查 Steam 创意工坊模组的更新，并一步安装。\n\n• 手柄模式下的陀螺仪瞄准：按住右摇杆并转动手机。实验性功能。\n\n• 屏幕按钮的 Console 风格，手柄布局的默认风格。\n\n• 按下按钮时闪光，位于“按下按钮时振动”旁边。\n\n• 添加到主屏幕：可直接启动实例的快捷方式。</string>
+    <string name="release_notes_body">新增\n\n• Build 42 可加入 Steam 服务器（实验性）：在“Steam 账号”界面开启，然后在游戏中通过 IP 地址连接。需要拥有本游戏的 Steam 账号。不支持启用 VAC 的服务器。\n\n• 设置中的“游戏画质”：低、标准、高，一键设好游戏自带的选项。指示灯会显示是否适合你的手机。\n\n• Build 42：优化了显存占用。\n\n• Build 42.23：主菜单背景恢复显示。\n\n• 在游戏中点击文本框即可打开屏幕键盘。\n\n• ZINK 驱动：新增 Freedreno v26.3，名称中显示版本，移除两个旧驱动。自定义驱动可从 ZIP 加载。\n\n• 手机配置过低时，Build 42 会给出提醒。\n\n• 修复：在 Android 11-13 上安装 PZ Optimization 时卡住。</string>
     <string name="bug_report_pick_instance">这份报告是关于哪个游戏的？</string>
     <string name="credits_third_party">捐助图标：“Donate”，作者 Edward Boatman，来自 the Noun Project，CC BY 3.0。\nhttps://thenounproject.com/icon/donate-285/\n\nMobileGlues 渲染器：Willing-Upstairs-580（constantinrarinca3-sketch）制作的 MobileGL-Dev/MobileGlues “astra” 分支，LGPL v2.1。\nhttps://github.com/constantinrarinca3-sketch/MobileGlues</string>
     <string name="rimdroid_dialog_message">RimDroid 用与本启动器运行 Project Zomboid 相同的方式在 Android 上运行 RimWorld。同一作者，同样的思路。\n\nhttps://github.com/udarmolota/RimDroid/releases</string>

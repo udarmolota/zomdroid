@@ -86,8 +86,9 @@ These components are dynamically loaded and are not linked into Zomdroid's own c
 |---|---|---|---|
 | Box64 | submodule `zomdroid-box64` | MIT | <https://github.com/ptitSeb/box64> |
 | GL4ES | commit `a744af14` | MIT | <https://github.com/ptitSeb/gl4es> |
-| Mesa (Zink, Freedreno/Turnip) | `mesa-25.0.2` | MIT | <https://gitlab.freedesktop.org/mesa/mesa> |
+| Mesa (Zink, OpenGL side) | `mesa-25.0.2` | MIT | <https://gitlab.freedesktop.org/mesa/mesa> |
 | OSMesa, and `libzfa.so` (the Gallium target built with `-Dzfa=true`) | from the same Mesa build | MIT | as above |
+| Mesa (Freedreno/Turnip Vulkan drivers) | several builds, Mesa 25.0.2 to 26.3.0-devel | MIT | <https://gitlab.freedesktop.org/mesa/mesa> |
 | NG-GL4ES / *Krypton Wrapper* | Release 0.4.1 | MIT — © 2013-2016 Ryan Hileman, © 2016-2018 Sebastien Chevalier, © 2025 BZLZHH | <https://github.com/BZLZHH/NG-GL4ES>, a fork of [gl4es](https://github.com/ptitSeb/gl4es) and [gl4es-114-extra](https://github.com/PojavLauncherTeam/gl4es-114-extra); our build: <https://github.com/udarmolota/NG-GL4ES> |
 | GLFW | submodule `zomdroid-glfw` | zlib/libpng | <https://github.com/glfw/glfw> |
 | LWJGL | 3.2.3, 3.3.6, 3.4.1 | BSD-3-Clause | <https://github.com/LWJGL/lwjgl3> |
@@ -115,7 +116,7 @@ artefacts we redistribute and are reproduced by their upstream projects at the l
 
 Where a shipped filename does not match the project name: `libjassimp64.so` is assimp,
 `libng_gl4es.so` is NG-GL4ES, `libsqlitejdbc.so` is SQLite JDBC's native part, and
-`libvulkan_freedreno*.so` / `libvulkan.ad0*.so` / `vulkan.turnip.*.so` are Mesa's Freedreno/Turnip
+`libvulkan_freedreno*.so` / `libvulkan.ad07XX*.so` / `vulkan.turnip.*.so` are Mesa's Freedreno/Turnip
 Vulkan driver built for different Adreno generations.
 
 The MIT licences of GL4ES and NG-GL4ES require their copyright notices to travel with the binaries;
