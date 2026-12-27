@@ -67,6 +67,7 @@ public class GamepadMapperFragment extends Fragment {
 
   /** Threshold to accept analog movement as "selected" in mapping UI */
   private static final float AXIS_THRESHOLD = 0.5f;
+  private static final float AXIS_RELEASED = 0.2f;
 
   /* ========================= end of NEW metadata ========================= */
 
@@ -74,6 +75,7 @@ public class GamepadMapperFragment extends Fragment {
   private static final int GUIDE_INDEX = 8;
 
   private int currentStep = 0;
+  private boolean ltStillHeld = false; // LT was taken as an axis and is not released yet
   private int[] mapping = new int[STEP_COUNT];
   private boolean[] mapped = new boolean[STEP_COUNT];
   private TextView stepLabel;
@@ -108,8 +110,10 @@ public class GamepadMapperFragment extends Fragment {
 
     resetButton.setOnClickListener(v -> {
       mappingActive = false;
-      resetMapping();
       Context ctx = getContext();
+      // Forget the saved mapping first: resetMapping() only refills this screen from the current one.
+      if (ctx != null) GamepadManager.setCustomMapping(null, ctx);
+      resetMapping();
       if (ctx != null) {
         Toast.makeText(ctx, R.string.gamepad_mapper_reset_confirmation, Toast.LENGTH_SHORT).show();
       }
@@ -143,6 +147,8 @@ public class GamepadMapperFragment extends Fragment {
       if (!mappingActive) return false;
       if (motionEvent.getAction() != MotionEvent.ACTION_MOVE) return false;
 
+      if (ltStillHeld && readTriggerAxis(motionEvent, true) < AXIS_RELEASED) ltStillHeld = false;
+
       // Only care when current step expects LT or RT
       if (currentStep == STEP_LT || currentStep == STEP_RT) {
         float axisVal = readTriggerAxis(motionEvent, currentStep == STEP_LT);
@@ -153,6 +159,7 @@ public class GamepadMapperFragment extends Fragment {
             Toast.makeText(getContext(), "Button already assigned!", Toast.LENGTH_SHORT).show();
             return true;
           }
+          if (currentStep == STEP_LT) ltStillHeld = true;
           assignCurrentStep(code);
           return true;
         }
@@ -190,6 +197,7 @@ public class GamepadMapperFragment extends Fragment {
       mapped[i] = false;
     }
     currentStep = 0;
+    ltStillHeld = false;
     if (mappingActive) {
       updateStepLabel();
     } else {
@@ -213,6 +221,10 @@ public class GamepadMapperFragment extends Fragment {
     // A trigger step takes any button as a BUTTON sentinel, not only L2/R2: a plain keycode there
     // left the trigger in axis mode, so swapping triggers with bumpers stacked both on the trigger.
     if (currentStep == STEP_LT || currentStep == STEP_RT) {
+      // Many pads send one LT press twice, as an axis and then as BUTTON_L2. The axis has closed
+      // the LT step by then, and the button was saved as RT: LT pressed both triggers in the game.
+      if (currentStep == STEP_RT && mapping[STEP_LT] == encodeAxis(AXIS_LT_INDEX)
+              && (ltStillHeld || keyCode == KeyEvent.KEYCODE_BUTTON_L2)) return true;
       int code = encodeButton(keyCode);
       if (isDuplicate(code) || isDuplicate(keyCode)) {
         Toast.makeText(getContext(), "Button already assigned!", Toast.LENGTH_SHORT).show();

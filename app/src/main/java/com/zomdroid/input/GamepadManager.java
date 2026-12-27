@@ -131,12 +131,26 @@ public class GamepadManager implements InputManager.InputDeviceListener {
                     for (int i = 0; i < parts.length; i++) {
                         loaded[i] = Integer.parseInt(parts[i]);
                     }
+                    boolean repaired = repairDoubledLeftTrigger(loaded);
                     customMapping = loaded;
+                    if (repaired) saveCustomMapping(context);
                 } catch (NumberFormatException e) {
                     customMapping = null;
                 }
             }
         }
+    }
+
+    /**
+     * The mapper up to 1.5.5 saved a single LT press as both triggers on pads that report it as an
+     * axis and as BUTTON_L2: LT as the axis, RT as the LT button. Gives RT its own axis back.
+     */
+    static boolean repairDoubledLeftTrigger(int[] mapping) {
+        if (mapping.length <= STORE_IDX_RT
+                || mapping[STORE_IDX_LT] != ((TYPE_AXIS << 24) | AXIS_LT_INDEX)
+                || mapping[STORE_IDX_RT] != ((TYPE_BUTTON << 24) | KeyEvent.KEYCODE_BUTTON_L2)) return false;
+        mapping[STORE_IDX_RT] = (TYPE_AXIS << 24) | AXIS_RT_INDEX;
+        return true;
     }
 
     // Save custom mapping to SharedPreferences
