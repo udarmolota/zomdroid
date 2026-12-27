@@ -44,7 +44,7 @@ public final class PzOptInstaller {
     private static final String BACKUP_MANIFEST = "manifest.tsv";
     private static final String BACKUP_HEADER = "ZOMDROID_PZOPT_BACKUP_V1";
     private static final String ORIGINALS_DIR = "original";
-    private static final int MAX_FILES = 2048;
+    private static final int MAX_FILES = 8192;
     private static final long MAX_FILE_BYTES = 64L * 1024L * 1024L;
     private static final long MAX_TOTAL_BYTES = 256L * 1024L * 1024L;
 

@@ -174,6 +174,20 @@ public class PzOptInstallerTest {
         assertFalse(Files.exists(game.resolve("mods")));
     }
 
+    /** The builds of December 2026 passed the old limit of 2048 files. */
+    @Test
+    public void installsAndRemovesAReleaseWithThousandsOfFiles() throws Exception {
+        Map<String, byte[]> payload = new LinkedHashMap<>();
+        payload.put("pzopt/BuildInfo.class", bytes("build"));
+        for (int i = 0; i < 3000; i++) payload.put("pzopt/gen/C" + i + ".class", bytes("c" + i));
+
+        PzOptInstaller.install(releaseZip(payload), game, state);
+        assertArrayEquals(bytes("c2999"), Files.readAllBytes(game.resolve("pzopt/gen/C2999.class")));
+
+        PzOptInstaller.restore(game, state);
+        assertFalse(Files.exists(game.resolve("pzopt")));
+    }
+
     private Path releaseZip(Map<String, byte[]> payload) throws IOException {
         Path zip = Files.createTempFile(root, "release", ".zip");
         Map<String, byte[]> entries = new LinkedHashMap<>(payload);
