@@ -79,7 +79,7 @@ public class ModUpdatesTest {
     @Test
     public void aDifferentManifestIsAnUpdateTheSameOneIsNot() throws IOException {
         File d = mod("A");
-        ModUpdates.writeMarker(d, 111111L, 42L, true);
+        ModUpdates.writeMarker(d, 111111L, 42L, System.currentTimeMillis());
         assertEquals(111111L, ModUpdates.workshopId(d));
         assertEquals(ModUpdates.Status.CURRENT, ModUpdates.compare(d, 42L, 0));
         assertEquals(ModUpdates.Status.UPDATE, ModUpdates.compare(d, 43L, 0));
@@ -88,7 +88,7 @@ public class ModUpdatesTest {
     @Test
     public void withoutAManifestTheTimesDecide() throws IOException {
         File d = mod("A");
-        ModUpdates.writeMarker(d, 111111L, 0, false);   // linked by hand: mod.info's time counts
+        ModUpdates.writeMarker(d, 111111L, 0, 0);   // linked by hand: mod.info's time counts
         long infoSeconds = new File(d, "mod.info").lastModified() / 1000;
         assertEquals(ModUpdates.Status.UPDATE, ModUpdates.compare(d, 42L, infoSeconds + 3600));
         assertEquals(ModUpdates.Status.CURRENT, ModUpdates.compare(d, 42L, infoSeconds - 3600));
@@ -106,12 +106,36 @@ public class ModUpdatesTest {
             assertEquals(true, info.createNewFile());
             assertEquals(true, info.setLastModified(installed));
         }
-        ModUpdates.writeMarker(d, 111111L, 0, false);
+        ModUpdates.writeMarker(d, 111111L, 0, 0);
         assertEquals(ModUpdates.Status.UPDATE, ModUpdates.compare(d, 42L, installed / 1000 + 3600));
         assertEquals(ModUpdates.Status.CURRENT, ModUpdates.compare(d, 42L, installed / 1000 - 3600));
         // One of them rewritten by "allow on this build": still the install's time.
         assertEquals(true, new File(d, "42/mod.info").setLastModified(installed + 86_400_000L));
         assertEquals(ModUpdates.Status.UPDATE, ModUpdates.compare(d, 42L, installed / 1000 + 3600));
+    }
+
+    @Test
+    public void anOldZipInstalledAfterTheUpdateIsStillOld() throws IOException {
+        long zipTime = 1_700_000_000_000L, now = zipTime + 30 * 86_400_000L;
+        long updated = zipTime / 1000 + 14 * 86_400;   // between the two
+        File d = mod("A");
+        ModUpdates.writeMarker(d, 111111L, 0, ModUpdates.versionTime(0, zipTime, now));
+        assertEquals(ModUpdates.Status.UPDATE, ModUpdates.compare(d, 42L, updated));
+        assertEquals(now, ModUpdates.versionTime(0, 0, now));                // date unknown
+        assertEquals(now, ModUpdates.versionTime(0, now + 1000, now));       // a date in the future
+        assertEquals(now, ModUpdates.versionTime(42L, zipTime, now));        // the version is known
+    }
+
+    @Test
+    public void installingAgainVoidsAnEarlierAnswer() throws IOException {
+        File d = mod("A");
+        long asked = 1_700_000_000_000L;
+        ModUpdates.writeMarker(d, 111111L, 0, 0);
+        File marker = new File(d, ModUpdates.MARKER);
+        assertEquals(true, marker.setLastModified(asked - 5000));
+        assertEquals(false, ModUpdates.changedSince(d, asked));
+        assertEquals(true, marker.setLastModified(asked + 5000));
+        assertEquals(true, ModUpdates.changedSince(d, asked));
     }
 
     @Test

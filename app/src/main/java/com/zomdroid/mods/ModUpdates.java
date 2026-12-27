@@ -47,8 +47,8 @@ import java.util.regex.Pattern;
  *
  * The version: every Workshop update gets a new content manifest. One GetPublishedFileDetails
  * request answers for up to 100 mods (no key, no login). A different manifest means an update;
- * without a recorded manifest, a Steam update newer than the install (the marker's time, else
- * mod.info's, see {@link #infoTime}) does - which can miss an old zip installed after the update, but needs nothing else.
+ * without a recorded manifest, a Steam update newer than the files (the archive's date in the
+ * marker, else mod.info's, see {@link #infoTime}) does.
  */
 public final class ModUpdates {
     private static final String TAG = "Zomdroid/ModUpdates";
@@ -70,20 +70,35 @@ public final class ModUpdates {
     // ---- the marker ----
 
     /**
-     * Writes the marker into a mod folder. {@code installed}: true when the folder was just
-     * installed (the time is recorded); false when an existing mod is only linked to its ID.
+     * Writes the marker into a mod folder. {@code installed}: how old the mod's files are, for a
+     * folder that was just installed ({@link #versionTime}); 0 when an existing mod is only linked
+     * to its ID.
      */
-    public static void writeMarker(File modDir, long id, long manifest, boolean installed) {
+    public static void writeMarker(File modDir, long id, long manifest, long installed) {
         if (id <= 0) return;
         Properties p = new Properties();
         p.setProperty("id", String.valueOf(id));
         if (manifest != 0) p.setProperty("manifest", Long.toUnsignedString(manifest));
-        if (installed) p.setProperty("installed", String.valueOf(System.currentTimeMillis()));
+        if (installed > 0) p.setProperty("installed", String.valueOf(installed));
         try (FileOutputStream out = new FileOutputStream(new File(modDir, MARKER))) {
             p.store(out, "Zomdroid: the Workshop item this mod was installed from");
         } catch (IOException e) {
             Log.w(TAG, "cannot write " + MARKER + " in " + modDir + ": " + e);
         }
+    }
+
+    /**
+     * The time to record for a mod installed now from an archive: the archive's own when it does not
+     * say which version it holds. An old zip installed after a Steam update is still the old version
+     * (2026-12-27). Now when the version is known, or the archive's time is not.
+     */
+    public static long versionTime(long manifest, long archiveTime, long now) {
+        return manifest == 0 && archiveTime > 0 && archiveTime < now ? archiveTime : now;
+    }
+
+    /** True when the mod was installed or linked again after {@code time}: an older check's answer is void. */
+    public static boolean changedSince(File modDir, long time) {
+        return new File(modDir, MARKER).lastModified() > time;
     }
 
     private static Properties marker(File modDir) {
@@ -224,7 +239,7 @@ public final class ModUpdates {
                 for (String folder : modFolders(z)) {
                     List<File> dirs = unknown.remove(folder);
                     if (dirs == null) continue;
-                    for (File d : dirs) { writeMarker(d, id, 0, false); found++; }
+                    for (File d : dirs) { writeMarker(d, id, 0, 0); found++; }
                 }
             } catch (IOException e) {
                 Log.i(TAG, "backfill: cannot read " + zip.getName() + ": " + e);

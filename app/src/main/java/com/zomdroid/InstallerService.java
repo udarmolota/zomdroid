@@ -1652,6 +1652,8 @@ public class InstallerService extends Service implements TaskProgressListener {
             // The Workshop item it came from, for the update check (ModUpdates); 0 when unknown.
             com.zomdroid.mods.ModUpdates.Tag workshop =
                     com.zomdroid.mods.ModUpdates.tagOf(getContentResolver(), archiveUri, zipName + ".zip");
+            long versionTime = com.zomdroid.mods.ModUpdates.versionTime(workshop.manifest,
+                    FileUtils.queryLastModified(getContentResolver(), archiveUri), System.currentTimeMillis());
             try {
                 // Step 1: Extract ZIP to temp dir, with progress, through the archive's directory
                 // (FileUtils.extractZipFromUri): no entry is held in memory, and the journal names
@@ -1717,7 +1719,7 @@ public class InstallerService extends Service implements TaskProgressListener {
                     // Step 7: lowercase aliases inside the mod + the doubled-path link. Repeated at
                     // every launch, because the doubled path spells out where the mod lives today.
                     com.zomdroid.patch.LowercasePathAliases.applyToMod(normalDest, new File(modsPath));
-                    com.zomdroid.mods.ModUpdates.writeMarker(normalDest, workshop.id, workshop.manifest, true);
+                    com.zomdroid.mods.ModUpdates.writeMarker(normalDest, workshop.id, workshop.manifest, versionTime);
                 }
 
                 journal.done();

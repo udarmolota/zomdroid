@@ -225,6 +225,18 @@ public class FileUtils {
         }
     }
 
+    /** When the file was last changed (ms), or 0 when its provider does not say. */
+    public static long queryLastModified(ContentResolver contentResolver, Uri uri) {
+        if ("file".equals(uri.getScheme()) && uri.getPath() != null) return new File(uri.getPath()).lastModified();
+        try (Cursor cursor = contentResolver.query(uri, null, null, null, null)) {
+            if (cursor == null || !cursor.moveToFirst()) return 0;
+            int index = cursor.getColumnIndex(android.provider.DocumentsContract.Document.COLUMN_LAST_MODIFIED);
+            return index == -1 || cursor.isNull(index) ? 0 : cursor.getLong(index);
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     public static void copyAssetsToDisk(@NotNull Context context, @NotNull String assetPath, @NotNull String destinationPath) throws IOException {
         String[] assets = context.getAssets().list(assetPath);
         if (assets == null || assets.length == 0) {

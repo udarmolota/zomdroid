@@ -97,6 +97,8 @@ public class ModsFragment extends Fragment {
     private final Map<File, Long> workshopIds = new java.util.HashMap<>();
     /** The update check's answers, and the folders being asked about now. */
     private final Map<File, ModUpdates.Status> updates = new java.util.HashMap<>();
+    /** When each answer was asked for: a mod installed since then has none (see refresh). */
+    private final Map<File, Long> askedAt = new java.util.HashMap<>();
     private final Set<File> checking = new HashSet<>();
     /** Instances whose mods were already matched with the zips in Downloads this visit. */
     private final Set<String> backfilled = new HashSet<>();
@@ -432,6 +434,8 @@ public class ModsFragment extends Fragment {
         byId = PzModList.byId(mods);
         workshopIds.clear();
         for (PzModList.Mod m : mods) workshopIds.put(m.folder, ModUpdates.workshopId(m.folder));
+        // Checked while its update was still downloading: "update" is no longer true once installed.
+        updates.keySet().removeIf(f -> ModUpdates.changedSince(f, askedAt.getOrDefault(f, 0L)));
         backfillOnce(e.instance, mods);
         btnCheckUpdates.setEnabled(!mods.isEmpty());
         List<String> order = PzModList.readOrder(e.target.file);
@@ -516,11 +520,16 @@ public class ModsFragment extends Fragment {
         checking.addAll(dirs);
         adapter.notifyDataSetChanged();
         android.content.Context app = requireContext().getApplicationContext();
+        long asked = System.currentTimeMillis();
         new Thread(() -> {
             Map<File, ModUpdates.Status> result = ModUpdates.check(dirs);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 checking.removeAll(dirs);
-                updates.putAll(result);
+                for (Map.Entry<File, ModUpdates.Status> answer : result.entrySet()) {
+                    if (ModUpdates.changedSince(answer.getKey(), asked)) continue;   // installed meanwhile
+                    updates.put(answer.getKey(), answer.getValue());
+                    askedAt.put(answer.getKey(), asked);
+                }
                 if (!isAdded()) return;
                 adapter.notifyDataSetChanged();
                 List<PzModList.Mod> outdated = new ArrayList<>();
@@ -622,7 +631,7 @@ public class ModsFragment extends Fragment {
                         Toast.makeText(requireContext(), R.string.mods_update_link_bad, Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    ModUpdates.writeMarker(m.folder, ids.get(0), 0, false);
+                    ModUpdates.writeMarker(m.folder, ids.get(0), 0, 0);
                     updates.remove(m.folder);
                     refresh();
                     checkUpdates(java.util.Collections.singletonList(m), false);
