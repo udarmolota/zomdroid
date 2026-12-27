@@ -63,9 +63,9 @@ public class GameLauncher {
         // draws its own static background instead of loading a Bink library that does not exist
         // for ARM64. Same deal as above — every launch, so older instances are covered too.
         com.zomdroid.patch.MainScreenStatePatchApplier.applyIfNeeded(gameInstance);
-        // Build 42.22's DoTileBuilding ignores the controller's A on tile cursors (harvest, dig,
-        // build): add our Lua wrapper while the game carries that branch, remove it once it doesn't.
-        com.zomdroid.patch.ControllerTileCursorFix.applyIfNeeded(gameInstance);
+        // The controller fix for Build 42.22 is in the agent now; its old Lua file kept players out of
+        // servers that compare Lua files.
+        com.zomdroid.patch.ControllerTileCursorFix.removeOldFile(gameInstance);
         // Mods that pin the game build by hashing the jar zombie.core.Core came from (Project
         // Viewpoint) need Core to come from the real projectzomboid.jar, not from the unpacked copy.
         com.zomdroid.patch.CoreFromGameJar.apply(gameInstance);
@@ -344,6 +344,8 @@ public class GameLauncher {
         jvmArgs.add("-Dorg.lwjgl.opengl.libname=" + settings.getRenderer().libName);
         jvmArgs.add("-Dzomdroid.renderer=" + settings.getRenderer().name());
         jvmArgs.add("-Dzomdroid.textField.file=" + TextFieldKeyboard.file().getAbsolutePath());
+        String controllerFix = com.zomdroid.patch.ControllerTileCursorFix.jvmArg(gameInstance);
+        if (controllerFix != null) jvmArgs.add(controllerFix);
         // Presence of backup.dir is what arms the F10 backup in the agent. Both builds: the flush
         // sequence was written against 42.20 and every class, method and field it touches was then
         // read out of a 41.78.16 install and found identical - the sole difference, GameClient's

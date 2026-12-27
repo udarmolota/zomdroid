@@ -5,7 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-/** Which of the game's own versions of the build button check needs our Lua file. */
+/** Which of the game's own versions of the build button check needs our fix. */
 public class ControllerTileCursorFixTest {
     private static final String CONTROLLER = "if JoypadState.players[draggingItem.player + 1] then";
 
