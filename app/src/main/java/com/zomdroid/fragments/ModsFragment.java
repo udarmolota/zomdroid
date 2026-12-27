@@ -324,7 +324,24 @@ public class ModsFragment extends Fragment {
     public void onResume() {
         super.onResume();
         refresh();   // mods may have been installed in the meantime
+        androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
+                .registerReceiver(modsChanged, new android.content.IntentFilter(
+                        com.zomdroid.InstallerService.ACTION_MODS_CHANGED));
     }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
+                .unregisterReceiver(modsChanged);
+    }
+
+    /** Updates are installed while this screen is open: show the new copies. */
+    private final android.content.BroadcastReceiver modsChanged = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, android.content.Intent i) {
+            if (isAdded()) refresh();
+        }
+    };
 
     /**
      * Instances by name; each starts with its "(new)" list - the game menu's mods, for the next world
@@ -485,7 +502,7 @@ public class ModsFragment extends Fragment {
     private void checkAllUpdates() {
         List<PzModList.Mod> list = workshopMods();
         if (list.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.mods_update_steam_only, Toast.LENGTH_SHORT).show();
+            showCheckResult(0, 0, mods.size());
             return;
         }
         checkUpdates(list, true);
@@ -493,6 +510,7 @@ public class ModsFragment extends Fragment {
 
     /** Asks Steam about these mods off the UI thread; {@code summary}: then say what was found. */
     private void checkUpdates(List<PzModList.Mod> list, boolean summary) {
+        int unlinked = summary ? mods.size() - list.size() : 0;   // no Workshop ID: nothing to ask
         List<File> dirs = new ArrayList<>();
         for (PzModList.Mod m : list) dirs.add(m.folder);
         checking.addAll(dirs);
@@ -506,17 +524,19 @@ public class ModsFragment extends Fragment {
                 if (!isAdded()) return;
                 adapter.notifyDataSetChanged();
                 List<PzModList.Mod> outdated = new ArrayList<>();
-                boolean unknown = false;
+                int noAnswer = 0;
                 for (PzModList.Mod m : list) {
                     ModUpdates.Status st = result.get(m.folder);
                     if (st == ModUpdates.Status.UPDATE) outdated.add(m);
-                    else if (st != ModUpdates.Status.CURRENT) unknown = true;
+                    else if (st != ModUpdates.Status.CURRENT) noAnswer++;
                 }
                 if (!outdated.isEmpty()) {
-                    if (summary) offerUpdates(outdated);
+                    if (summary) offerUpdates(outdated, notChecked(noAnswer, unlinked));
                     else Toast.makeText(app, R.string.mods_update_available_one, Toast.LENGTH_SHORT).show();
+                } else if (summary && noAnswer < list.size() && noAnswer + unlinked > 0) {
+                    showCheckResult(list.size() - noAnswer, noAnswer, unlinked);
                 } else {
-                    Toast.makeText(app, unknown ? R.string.mods_update_failed
+                    Toast.makeText(app, noAnswer > 0 ? R.string.mods_update_failed
                             : summary ? R.string.mods_update_all_current : R.string.mods_update_current_one,
                             Toast.LENGTH_SHORT).show();
                 }
@@ -524,13 +544,31 @@ public class ModsFragment extends Fragment {
         }, "zd-mod-updates").start();
     }
 
+    /** Which mods the check says nothing about, and why; "" when it covered them all. */
+    private String notChecked(int noAnswer, int unlinked) {
+        StringBuilder sb = new StringBuilder();
+        if (noAnswer > 0) sb.append(getString(R.string.mods_update_no_answer, noAnswer)).append("\n\n");
+        if (unlinked > 0) sb.append(getString(R.string.mods_update_not_checked, unlinked,
+                getString(R.string.mods_update_link)));
+        return sb.toString().trim();
+    }
+
+    /** No updates, but not every mod could be checked: "all up to date" would be untrue. */
+    private void showCheckResult(int current, int noAnswer, int unlinked) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.mods_update_current_count, current))
+                .setMessage(notChecked(noAnswer, unlinked))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
     /** "Updates for N mods" with their names, then the Steam download installing into this instance. */
-    private void offerUpdates(List<PzModList.Mod> outdated) {
+    private void offerUpdates(List<PzModList.Mod> outdated, String note) {
         StringBuilder names = new StringBuilder();
         for (PzModList.Mod m : outdated) names.append("\u2022 ").append(m.name).append('\n');
         new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Zomdroid_ButtonDialog)
                 .setTitle(getString(R.string.mods_update_found, outdated.size()))
-                .setMessage(names.toString().trim())
+                .setMessage((names + "\n" + note).trim())
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.mods_update_download, (d, w) -> downloadUpdates(outdated))
                 .show();
@@ -1217,7 +1255,7 @@ public class ModsFragment extends Fragment {
                 PzModList.Mod mod = r.mod;
                 upd.setOnClickListener(x -> {
                     if (updates.get(mod.folder) == ModUpdates.Status.UPDATE) {
-                        offerUpdates(java.util.Collections.singletonList(mod));
+                        offerUpdates(java.util.Collections.singletonList(mod), "");
                     } else {
                         checkUpdates(java.util.Collections.singletonList(mod), false);
                     }

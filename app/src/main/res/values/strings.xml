@@ -337,7 +337,7 @@
     <string name="custom_driver_missing_title">Custom Vulkan driver not found</string>
     <string name="custom_driver_missing_message">This instance uses a custom Vulkan driver, but the driver file is missing; it may have been removed when the launcher was reinstalled.</string>
     <string name="custom_driver_missing_load">Load driver</string>
-    <string name="release_notes_body">New\n\n• Join Steam servers in Build 42 (experimental): turn it on in the Steam Account screen, then connect by IP address in the game. You need a Steam account that owns the game. Servers with VAC are not supported.\n\n• Game graphics in Settings: Low, Normal and High set the game\'s own options in one tap. A light shows whether they suit your phone.\n\n• Build 42: video memory optimized.\n\n• Build 42.23: the main menu has its background again.\n\n• Tap a text field in the game to open the on-screen keyboard.\n\n• Drivers for ZINK: new Freedreno v26.3, versions in the names, two old drivers removed. A custom driver can be loaded from a ZIP.\n\n• Build 42 warns if the phone is too weak for it.\n\n• Fixed: PZ Optimization installation hanging on Android 11-13.\n\n• Gamepad mapping fixed (the trigger problem).\n\n• The fix for the A button in Build 42.22 in gamepad mode is now part of the launcher code instead of a mod, and no longer gets in the way of joining servers.\n\n• PZ Optimization: the installation limit is lifted (we still ask you to think many times before installing this mod).</string>
+    <string name="release_notes_body">New\n\n• Join Steam servers in Build 42 (experimental): turn it on in the Steam Account screen, then connect by IP address in the game. You need a Steam account that owns the game. Servers with VAC are not supported.\n\n• Game graphics in Settings: Low, Normal and High set the game\'s own options in one tap. A light shows whether they suit your phone.\n\n• Build 42: video memory optimized.\n\n• Build 42.23: the main menu has its background again.\n\n• Tap a text field in the game to open the on-screen keyboard.\n\n• Drivers for ZINK: new Freedreno v26.3, versions in the names, two old drivers removed. A custom driver can be loaded from a ZIP.\n\n• Build 42 warns if the phone is too weak for it.\n\n• Fixed: PZ Optimization installation hanging on Android 11-13.\n\n• Gamepad mapping fixed (the trigger problem).\n\n• The fix for the A button in Build 42.22 in gamepad mode is now part of the launcher code instead of a mod, and no longer gets in the way of joining servers.\n\n• PZ Optimization: the installation limit is lifted (we still ask you to think many times before installing this mod).\n\n• Mod updates: they install by themselves after the download on any screen, updates are found more reliably, and mods that could not be checked are counted.</string>
 
     <string name="settings_features_title">Features</string>
     <string name="settings_backup_switch">Quick Save (F10)</string>
@@ -958,6 +958,10 @@
     <string name="mods_update_download">Download and install</string>
     <string name="mods_update_busy">A Steam download is already running.</string>
     <string name="mods_update_installing">Installing the updates…</string>
+    <string name="mods_update_current_count">Up to date: %1$d</string>
+    <string name="mods_update_not_checked">Not checked: %1$d. These mods have no Workshop ID. If a mod is on the Workshop, tap it and choose “%2$s”.</string>
+    <string name="mods_update_no_answer">Steam gave no answer for: %1$d.</string>
+    <string name="mods_update_after_game">The updates will be installed once the game is closed.</string>
     <string name="mods_update_link">Link to Workshop</string>
     <string name="mods_update_link_hint">Workshop link or ID</string>
     <string name="mods_update_link_bad">No Workshop ID in that.</string>

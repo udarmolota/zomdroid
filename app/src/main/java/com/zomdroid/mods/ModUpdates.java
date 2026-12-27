@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  * The version: every Workshop update gets a new content manifest. One GetPublishedFileDetails
  * request answers for up to 100 mods (no key, no login). A different manifest means an update;
  * without a recorded manifest, a Steam update newer than the install (the marker's time, else
- * mod.info's) does - which can miss an old zip installed after the update, but needs nothing else.
+ * mod.info's, see {@link #infoTime}) does - which can miss an old zip installed after the update, but needs nothing else.
  */
 public final class ModUpdates {
     private static final String TAG = "Zomdroid/ModUpdates";
@@ -110,8 +110,30 @@ public final class ModUpdates {
             String t = marker(modDir).getProperty("installed");
             if (t != null) return Long.parseLong(t);
         } catch (NumberFormatException ignored) { }
-        File info = new File(modDir, "mod.info");
-        return info.isFile() ? info.lastModified() : modDir.lastModified();
+        return infoTime(modDir);
+    }
+
+    /**
+     * When the mod's files were put there: the oldest mod.info in the places the game reads it from
+     * (the top, common/, a 42.x folder), as the mods screen may rewrite one of them later. The
+     * folder's own time only when there is none: writing the marker into it makes it "now", which
+     * hid the updates of every mod linked to its ID after the install (2026-12-27).
+     */
+    private static long infoTime(File modDir) {
+        long oldest = 0;
+        List<File> places = new ArrayList<>();
+        places.add(modDir);
+        File[] children = modDir.listFiles();
+        if (children != null) for (File c : children) if (isVersionFolder(c.getName())) places.add(c);
+        for (File place : places) {
+            long t = new File(place, "mod.info").lastModified();   // 0 when there is none
+            if (t > 0 && (oldest == 0 || t < oldest)) oldest = t;
+        }
+        return oldest > 0 ? oldest : modDir.lastModified();
+    }
+
+    private static boolean isVersionFolder(String name) {
+        return name.equals("common") || name.matches("4[12](\\.[0-9.]*)?");
     }
 
     // ---- where an archive came from ----
@@ -229,8 +251,7 @@ public final class ModUpdates {
         int n = parts.length;
         if (n < 2 || !parts[n - 1].equalsIgnoreCase("mod.info")) return null;
         String dir = parts[n - 2];
-        boolean versioned = dir.equals("common") || dir.matches("4[12](\\.[0-9.]*)?");
-        if (versioned) return n >= 3 ? parts[n - 3] : null;
+        if (isVersionFolder(dir)) return n >= 3 ? parts[n - 3] : null;
         return dir;
     }
 

@@ -81,6 +81,14 @@ public class LauncherActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // Mod updates that waited for the game to close, or for us to leave the background. A
+        // moment later: the home screen starts its own installer task as it appears.
+        com.zomdroid.mods.ModUpdateInstaller.run(this, 1500);
+    }
+
+    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);

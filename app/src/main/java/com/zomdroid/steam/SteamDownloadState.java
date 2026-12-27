@@ -117,17 +117,16 @@ public final class SteamDownloadState
     /** After {@link #begin}: install this session's mods into that instance when it ends. */
     public void setInstallInstance(String instanceName) { installInstance = instanceName; }
 
-    /**
-     * Once the download is over: the instance to install into and the zips, handed out once;
-     * null while downloading or when there is nothing to install.
-     */
-    public synchronized android.util.Pair<String, java.util.List<File>> takeInstall() {
-        if (downloading || installInstance == null) return null;
+    /** Mod updates: this session's zips go to the installer, whatever screen is open (or none). */
+    private void queueInstall() {
         String name = installInstance;
         installInstance = null;
+        if (name == null || appCtx == null) return;
         java.util.List<File> zips;
         synchronized (modZips) { zips = new java.util.ArrayList<>(modZips); }
-        return zips.isEmpty() ? null : new android.util.Pair<>(name, zips);
+        if (zips.isEmpty()) return;
+        com.zomdroid.mods.ModUpdateInstaller.enqueue(appCtx, name, zips);
+        com.zomdroid.mods.ModUpdateInstaller.run(appCtx, 0);
     }
 
     @Override
@@ -138,6 +137,7 @@ public final class SteamDownloadState
     @Override
     public void onDone(String message) {
         appendLine((isError(message) ? "✗ " : "✓ ") + message);
+        queueInstall();   // before a new session can begin and clear the zips
         downloading = false;
         cancelling = false;
         active = null;

@@ -32,7 +32,6 @@ import com.zomdroid.steam.SteamGameDownloader;
 import com.zomdroid.steam.SteamModDownloader;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
@@ -192,38 +191,6 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
     public void onResume() {
         super.onResume();
         updateCreateInstanceButton();
-        installDownloadedUpdates();   // the update download may have ended while we were away
-    }
-
-    /**
-     * Mod updates (from the mods screen): once their download is over, the zips go through Import
-     * mods into the instance they were asked for, replacing the old copies. Not while the game
-     * runs - it reads those folders; the zips stay in Downloads for a manual import then.
-     */
-    private void installDownloadedUpdates() {
-        android.util.Pair<String, List<File>> job = SteamDownloadState.get().takeInstall();
-        if (job == null) return;
-        com.zomdroid.game.GameInstance gi =
-                com.zomdroid.game.GameInstanceManager.requireSingleton().getInstanceByName(job.first);
-        if (gi == null) return;
-        if (com.zomdroid.GameActivity.hasGameJvm()) {
-            Toast.makeText(appCtx, R.string.mods_game_running, Toast.LENGTH_LONG).show();
-            return;
-        }
-        ArrayList<Uri> uris = new ArrayList<>();
-        for (File zip : job.second) uris.add(Uri.fromFile(zip));
-        Intent i = new Intent(appCtx, com.zomdroid.InstallerService.class);
-        i.putExtra(com.zomdroid.InstallerService.EXTRA_COMMAND,
-                com.zomdroid.InstallerService.Task.INSTALL_MOD_WITH_FIX.ordinal());
-        i.putExtra(com.zomdroid.InstallerService.EXTRA_GAME_INSTANCE_NAME, gi.getName());
-        i.putExtra(com.zomdroid.InstallerService.EXTRA_BUILD_VERSION, gi.getBuildVersion());
-        i.putParcelableArrayListExtra(com.zomdroid.InstallerService.EXTRA_MODS_URIS, uris);
-        try {
-            appCtx.startForegroundService(i);
-            Toast.makeText(appCtx, R.string.mods_update_installing, Toast.LENGTH_SHORT).show();
-        } catch (RuntimeException e) {
-            Toast.makeText(appCtx, e.toString(), Toast.LENGTH_LONG).show();
-        }
     }
 
     @Override
@@ -466,7 +433,6 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
         if (btnCancel != null) btnCancel.setVisibility(View.GONE);
         Toast.makeText(appCtx, message, Toast.LENGTH_LONG).show();
         updateCreateInstanceButton();
-        if (isAdded() && isResumed()) installDownloadedUpdates();
         // A game download is only useful as an instance: offer that right away, so nobody has to
         // ZIP a 5 GB folder by hand to get it through the file picker.
         File dir = SteamDownloadState.get().getDownloadedGameDir();

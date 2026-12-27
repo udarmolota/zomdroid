@@ -95,6 +95,26 @@ public class ModUpdatesTest {
     }
 
     @Test
+    public void linkingABuild42ModDoesNotMakeItLookJustInstalled() throws IOException {
+        // mod.info only in 42/ and common/: writing the marker changes the folder's own time.
+        File d = new File(tmp.getRoot(), "mods/B42");
+        long installed = 1_700_000_000_000L;
+        for (String place : new String[] { "42", "common" }) {
+            File p = new File(d, place);
+            assertEquals(true, p.mkdirs());
+            File info = new File(p, "mod.info");
+            assertEquals(true, info.createNewFile());
+            assertEquals(true, info.setLastModified(installed));
+        }
+        ModUpdates.writeMarker(d, 111111L, 0, false);
+        assertEquals(ModUpdates.Status.UPDATE, ModUpdates.compare(d, 42L, installed / 1000 + 3600));
+        assertEquals(ModUpdates.Status.CURRENT, ModUpdates.compare(d, 42L, installed / 1000 - 3600));
+        // One of them rewritten by "allow on this build": still the install's time.
+        assertEquals(true, new File(d, "42/mod.info").setLastModified(installed + 86_400_000L));
+        assertEquals(ModUpdates.Status.UPDATE, ModUpdates.compare(d, 42L, installed / 1000 + 3600));
+    }
+
+    @Test
     public void oldInstallsGetTheirIdFromTheNewestZipThatHoldsThem() throws IOException {
         File a = mod("A"), b = mod("B"), other = mod("Other");
         File downloads = tmp.newFolder("downloads");

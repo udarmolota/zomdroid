@@ -76,6 +76,10 @@ public class InstallerService extends Service implements TaskProgressListener {
     public static final String EXTRA_MODS_URI = "com.zomdroid.InstallerService.EXTRA_MODS_URI";
     /** INSTALL_MOD_WITH_FIX: several archives in one task (ArrayList of Uri), e.g. mod updates. */
     public static final String EXTRA_MODS_URIS = "com.zomdroid.InstallerService.EXTRA_MODS_URIS";
+    /** The service ends itself after this task: no screen may be there to see it finish. */
+    public static final String EXTRA_STOP_WHEN_DONE = "com.zomdroid.InstallerService.EXTRA_STOP_WHEN_DONE";
+    /** Local broadcast: an INSTALL_MOD_WITH_FIX task ended, the mods folder may have changed. */
+    public static final String ACTION_MODS_CHANGED = "com.zomdroid.InstallerService.ACTION_MODS_CHANGED";
     public static final String EXTRA_CONTROLS_URI = "com.zomdroid.InstallerService.EXTRA_CONTROLS_URI";
     public static final String EXTRA_OUTPUT_URI = "com.zomdroid.InstallerService.EXTRA_OUTPUT_URI";
     public static final String EXTRA_DRIVER_URI = "com.zomdroid.InstallerService.EXTRA_DRIVER_URI";
@@ -112,6 +116,7 @@ public class InstallerService extends Service implements TaskProgressListener {
     private static volatile boolean taskRunning;
     public static boolean isTaskRunning() { return taskRunning; }
     private volatile int lastStartId;
+    private volatile boolean stopWhenDone;   // EXTRA_STOP_WHEN_DONE of the current task
 
     /**
      * Stops the service unless it has been started again since its last task began. The screens call
@@ -168,6 +173,7 @@ public class InstallerService extends Service implements TaskProgressListener {
         }
 
         currentTask = task;
+        stopWhenDone = intent.getBooleanExtra(EXTRA_STOP_WHEN_DONE, false);
         taskRunning = true;
         userTaskRunning = task != Task.INSTALL_DEPENDENCIES;
         // Only overwrite when the intent actually carries them. Every task shares this service,
@@ -2196,6 +2202,17 @@ public class InstallerService extends Service implements TaskProgressListener {
         taskRunning = false;
         userTaskRunning = false;
         this.taskState.postValue(new TaskState(title, message, -1, 0, true, false));
+        afterTask();
+    }
+
+    private void afterTask() {
+        if (currentTask == Task.INSTALL_MOD_WITH_FIX)
+            LocalBroadcastManager.getInstance(this).sendBroadcast(new Intent(ACTION_MODS_CHANGED));
+        if (!stopWhenDone) return;
+        // This task's start ID: a task started in the meantime keeps the service alive. Posted
+        // after the state above, so a screen that is bound sees the result first.
+        int id = lastStartId;
+        handler.post(() -> stopSelfResult(id));
     }
 
     private void finishWithError(String title, String error) {
@@ -2203,6 +2220,7 @@ public class InstallerService extends Service implements TaskProgressListener {
         Log.e(LOG_TAG, error);
         userTaskRunning = false;
         this.taskState.postValue(new TaskState(title, error, -1, 0, false, true));
+        afterTask();
     }
 
 
