@@ -30,10 +30,13 @@ final class SteamLog implements LogListener {
             return;
         }
         Log.i(TAG, name + ": " + message, throwable);
+        SteamEventLog.add("[steam] " + name + ": " + message + (throwable == null ? "" : " - " + throwable));
     }
 
     @Override
     public void onError(Class<?> clazz, String message, Throwable throwable) {
-        Log.w(TAG, (clazz == null ? "" : clazz.getSimpleName()) + ": " + message, throwable);
+        String line = (clazz == null ? "" : clazz.getSimpleName()) + ": " + message;
+        Log.w(TAG, line, throwable);
+        SteamEventLog.add("[steam] error, " + line + (throwable == null ? "" : " - " + throwable));
     }
 }

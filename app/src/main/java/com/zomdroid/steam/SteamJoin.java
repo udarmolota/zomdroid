@@ -49,10 +49,13 @@ public final class SteamJoin implements AutoCloseable {
     public interface Texts { String of(Problem problem, String detail); }
 
     private static final int APP = 108600;
+    /** The longest wait for a lost session to come back; the agent waits 90 s for the whole answer. */
+    private static final int SESSION_WAIT_MS = 25_000;
     private static final int TAG = 0xFEE1DEAD, VERSION_MESSAGE = 1, SERVER_INFO = 0x65;
 
     private final SteamClient client;
     private final BooleanSupplier playing;
+    private final BooleanSupplier reconnect;
     private final Consumer<String> log;
     private Texts texts;
     private ServerSocket server;
@@ -68,10 +71,14 @@ public final class SteamJoin implements AutoCloseable {
         Failure(Problem problem, String detail) { super(problem + " " + detail); this.problem = problem; this.detail = detail; }
     }
 
-    /** Create it before the client connects: it adds the handlers it needs. */
-    public SteamJoin(SteamClient client, BooleanSupplier playing, Consumer<String> log) {
+    /**
+     * Create it before the client connects: it adds the handlers it needs. {@code reconnect} asks for a
+     * lost session at once and is called repeatedly while waiting; false = the session is over for good.
+     */
+    public SteamJoin(SteamClient client, BooleanSupplier playing, BooleanSupplier reconnect, Consumer<String> log) {
         this.client = client;
         this.playing = playing;
+        this.reconnect = reconnect;
         this.log = log;
         if (client.getHandler(SteamAuthTicket.class) == null) client.addHandler(new SteamAuthTicket());
         client.addHandler(new Candidates());
@@ -158,8 +165,14 @@ public final class SteamJoin implements AutoCloseable {
 
     /** Steam gives a useful ticket only to a session marked as playing, which follows the game's start. */
     private void waitUntilPlaying(Socket socket) throws Failure, InterruptedException {
-        for (int i = 0; i < 100 && !playing.getAsBoolean() && !socket.isClosed(); i++) Thread.sleep(100);
+        if (playing.getAsBoolean()) return;
+        log.accept("no Steam session at the moment, waiting for it");
+        for (int i = 0; i < SESSION_WAIT_MS / 100 && !playing.getAsBoolean() && !socket.isClosed(); i++) {
+            if (!reconnect.getAsBoolean()) break;
+            Thread.sleep(100);
+        }
         if (!playing.getAsBoolean()) throw new Failure(Problem.NO_SESSION, "");
+        log.accept("the Steam session is back");
     }
 
     private synchronized SteamP2pLink openLink(long peer) throws IOException {

@@ -46,7 +46,7 @@
         <activity
             android:name=".GameActivity"
             android:screenOrientation="landscape"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation">
         </activity>
         <activity
             android:name=".ControlsEditorActivity">

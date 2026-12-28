@@ -35,6 +35,10 @@ public final class SteamPlaytime {
     private static final int PROJECT_ZOMBOID = 108600;
     /** A dropped connection is retried this often, for as long as the game runs. */
     private static final long RECONNECT_MS = 30_000L;
+    /** The pause after an error of our own, and the shortest time between tries when a join asks for one. */
+    private static final long RETRY_SOON_MS = 5000L;
+    /** A connection that has not signed in by now is given up and made again (only while the game runs). */
+    private static final long LOGON_WAIT_MS = 60_000L;
     /** Signed in, but the game never came up (the launch failed): the session ends by itself. */
     private static final long GAME_START_WAIT_MS = 10 * 60 * 1000L;
     /** The longest wait for Steam's account data before the session is marked as playing. */
@@ -52,6 +56,11 @@ public final class SteamPlaytime {
     }
 
     private static Session current;
+
+    private static void note(String line) {
+        Log.i(TAG, line);
+        SteamEventLog.add(line);
+    }
 
     private SteamPlaytime() {}
 
@@ -105,7 +114,7 @@ public final class SteamPlaytime {
         try {
             return join.open(session.joinDir, session.joinTexts);
         } catch (java.io.IOException e) {
-            Log.w(TAG, "Steam servers are not available: " + e);
+            note("Steam servers are not available: " + e);
             return null;
         }
     }
@@ -133,6 +142,8 @@ public final class SteamPlaytime {
         private volatile long loggedOnAt;
         private long playingAt, nextRecordAt;   // the session's own thread only
         private volatile long readyAt;
+        private volatile long nextConnectAt;   // 0: connected or connecting
+        private volatile long connectingAt;
         private final long startedAt = System.currentTimeMillis();
 
         Session(SteamLogin login, java.io.File joinDir, SteamJoin.Texts joinTexts, Listener listener) {
@@ -146,7 +157,7 @@ public final class SteamPlaytime {
             // Only the flag: the message goes out from the session's own thread (the loop in
             // run()), never from the game's main thread, which called us.
             inGame = true;
-            Log.i(TAG, "game started, signed in: " + loggedOn);
+            note("game started, signed in: " + loggedOn);
         }
 
         void stop() {
@@ -159,7 +170,7 @@ public final class SteamPlaytime {
                     if (playing && client != null) sendPlaying(false);
                     if (loggedOn && user != null) user.logOff();
                 } catch (Throwable ignored) {}
-                if (inGame) Log.i(TAG, "session ended after "
+                if (inGame) note("session ended after "
                         + ((System.currentTimeMillis() - startedAt) / 60000) + " min");
             }, "zd-steam-playtime-end");
             end.setDaemon(true);
@@ -171,7 +182,8 @@ public final class SteamPlaytime {
             try {
                 SteamLog.install();
                 client = new SteamClient();
-                if (joinDir != null) join = new SteamJoin(client, () -> playing, m -> Log.i("Zomdroid/SteamJoin", m));
+                note("--- sign-in" + (joinDir != null ? ", for Steam servers too" : ""));
+                if (joinDir != null) join = new SteamJoin(client, () -> playing, this::reconnectNow, m -> note("join: " + m));
                 CallbackManager manager = new CallbackManager(client);
                 user = client.getHandler(SteamUser.class);
                 manager.subscribe(ConnectedCallback.class, cb -> onConnected());
@@ -180,43 +192,87 @@ public final class SteamPlaytime {
                 manager.subscribe(in.dragonbra.javasteam.steam.handlers.steamuser.callback.AccountInfoCallback.class,
                         cb -> {
                             accountInfo = true;
-                            Log.i(TAG, "account data received");
+                            note("account data received");
                         });
                 // What Steam itself says about the session: which app it counts as running, and
                 // why it ended the session if it did. The only proof that the mark was taken.
                 manager.subscribe(in.dragonbra.javasteam.steam.handlers.steamuser.callback.PlayingSessionStateCallback.class,
-                        cb -> Log.i(TAG, "Steam: playing app " + cb.getPlayingAppID()
+                        cb -> note("Steam: playing app " + cb.getPlayingAppID()
                                 + ", blocked " + cb.isPlayingBlocked()));
                 manager.subscribe(in.dragonbra.javasteam.steam.handlers.steamuser.callback.LoggedOffCallback.class,
-                        cb -> Log.i(TAG, "Steam logged the session off: " + cb.getResult()));
+                        cb -> note("Steam logged the session off: " + cb.getResult()));
                 Listener l = listener;
                 if (l != null) l.onProgress(false);
-                client.connect();
+                connect();
                 while (running) {
-                    manager.runWaitCallbacks(1000L);
-                    // Not right after the logon: Steam took no notice of a mark sent 0.4 s after it
-                    // (2026-12-11). Wait for the account data Steam sends next, or five seconds.
-                    if (inGame && loggedOn && !playing && (accountInfo
-                            || System.currentTimeMillis() - loggedOnAt > SETTLE_MS)) {
-                        markPlaying();
-                        playingAt = System.currentTimeMillis();
-                        nextRecordAt = playingAt + 90_000L;
-                    }
-                    if (playing && nextRecordAt != 0 && System.currentTimeMillis() >= nextRecordAt) {
-                        logRecord(((System.currentTimeMillis() - playingAt) / 1000) + " s into the game");
-                        nextRecordAt = 0;   // once is enough: it shows whether the minutes move
-                    }
-                    if (!inGame && readyAt != 0 && System.currentTimeMillis() - readyAt > GAME_START_WAIT_MS) {
-                        Log.i(TAG, "the game did not start, session closed");
-                        running = false;
+                    try {
+                        step(manager);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "session error", t);
+                        SteamEventLog.add("session error: " + t);
+                        if (listener != null) {   // still signing in: the window tells the player
+                            fail(t.getClass().getSimpleName());
+                            break;
+                        }
+                        startOver();   // the game runs: the session has to survive
                     }
                 }
             } catch (Throwable t) {
-                Log.w(TAG, "session crashed: " + t.getClass().getSimpleName());
+                Log.w(TAG, "session crashed", t);
+                SteamEventLog.add("session crashed: " + t);
                 fail(t.getClass().getSimpleName());
             } finally {
+                running = false;
                 try { if (client != null) client.disconnect(); } catch (Throwable ignored) {}
             }
+        }
+
+        /** One turn of the session's loop. */
+        private void step(CallbackManager manager) {
+            manager.runWaitCallbacks(1000L);
+            long now = System.currentTimeMillis();
+            if (running && !loggedOn && nextConnectAt != 0 && now >= nextConnectAt) connect();
+            else if (running && listener == null && !loggedOn && nextConnectAt == 0
+                    && now - connectingAt > LOGON_WAIT_MS) {
+                note("no sign-in for " + (LOGON_WAIT_MS / 1000) + " s, connecting again");
+                startOver();
+            }
+            // Not right after the logon: Steam took no notice of a mark sent 0.4 s after it
+            // (2026-12-11). Wait for the account data Steam sends next, or five seconds.
+            if (inGame && loggedOn && !playing && (accountInfo || now - loggedOnAt > SETTLE_MS)) {
+                markPlaying();
+                playingAt = now;
+                nextRecordAt = playingAt + 90_000L;
+            }
+            if (playing && nextRecordAt != 0 && now >= nextRecordAt) {
+                logRecord(((now - playingAt) / 1000) + " s into the game");
+                nextRecordAt = 0;   // once is enough: it shows whether the minutes move
+            }
+            if (!inGame && readyAt != 0 && now - readyAt > GAME_START_WAIT_MS) {
+                note("the game did not start, session closed");
+                running = false;
+            }
+        }
+
+        private void connect() {
+            nextConnectAt = 0;
+            connectingAt = System.currentTimeMillis();
+            client.connect();
+        }
+
+        /** Drops whatever is left of the connection; the loop makes a new one shortly. */
+        private void startOver() {
+            loggedOn = playing = accountInfo = false;
+            // Before the disconnect: its callback must not put the next try off (onDisconnected).
+            nextConnectAt = System.currentTimeMillis() + RETRY_SOON_MS;
+            try { client.disconnect(); } catch (Throwable ignored) {}
+        }
+
+        /** A join needs the session now, not at the next try. False: it is over and will not return. */
+        private boolean reconnectNow() {
+            long now = System.currentTimeMillis();
+            if (nextConnectAt > now && now - connectingAt > RETRY_SOON_MS) nextConnectAt = now;
+            return running;
         }
 
         private void onConnected() {
@@ -237,6 +293,11 @@ public final class SteamPlaytime {
                 }, 153);   // apart from the downloader's 149
                 if (running) user.logOn(details);
             } catch (Throwable t) {
+                SteamEventLog.add("sign-in error: " + t);
+                if (listener == null) {   // the game runs: try again
+                    startOver();
+                    return;
+                }
                 fail(SteamLogin.authError(t));
                 running = false;
             }
@@ -252,22 +313,17 @@ public final class SteamPlaytime {
                 running = false;
                 return;
             }
-            Log.i(TAG, "connection lost, next try in " + (RECONNECT_MS / 1000) + " s");
+            if (nextConnectAt != 0) return;   // we dropped it ourselves, the next try is set
             long wait = listener != null ? 2000L : RECONNECT_MS;   // before the game: do not keep the window waiting
-            long until = System.currentTimeMillis() + wait;
-            try {
-                while (running && System.currentTimeMillis() < until) Thread.sleep(500L);
-            } catch (InterruptedException e) {
-                return;
-            }
-            if (running) client.connect();
+            nextConnectAt = System.currentTimeMillis() + wait;
+            note("connection lost, next try in " + (wait / 1000) + " s");
         }
 
         private void onLoggedOn(LoggedOnCallback cb) {
             if (cb.getResult() != EResult.OK) {
                 // A sign-in Steam no longer takes is forgotten (SteamLogin.logonRejected).
                 String message = login.logonRejected(cb.getResult());
-                Log.w(TAG, "logon refused: " + cb.getResult());
+                note("logon refused: " + cb.getResult() + "/" + cb.getExtendedResult());
                 if (listener != null || SteamLogin.requiresNewLogin(cb.getResult())) {
                     fail(message);
                     running = false;
@@ -277,9 +333,11 @@ public final class SteamPlaytime {
             if (!running) return;
             loggedOnAt = System.currentTimeMillis();
             loggedOn = true;
+            nextConnectAt = 0;
+            note("signed in");
             logRecord("at the logon");
             String saved = login.logonSucceeded();   // "Remember": saved, or why not
-            if (saved != null) Log.i(TAG, saved);
+            if (saved != null) note(saved);
             Listener l = listener;
             listener = null;
             if (l != null) {
@@ -294,11 +352,10 @@ public final class SteamPlaytime {
                 // an "online" status (her call, 2026-12-11).
                 sendPlaying(true);
                 playing = true;
-                Log.i(TAG, "playing Project Zomboid as " + login.accountName()
-                        + ", " + (System.currentTimeMillis() - loggedOnAt) + " ms after the logon"
+                note("playing Project Zomboid, " + (System.currentTimeMillis() - loggedOnAt) + " ms after the logon"
                         + (accountInfo ? "" : " (no account data yet)"));
             } catch (Throwable t) {
-                Log.w(TAG, "could not mark as playing: " + t.getClass().getSimpleName());
+                note("could not mark as playing: " + t);
             }
         }
 

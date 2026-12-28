@@ -1159,6 +1159,8 @@ public class InstallerService extends Service implements TaskProgressListener {
             addFileToZip(zos, consoleFile, "console.txt");
             addFileToZip(zos, launcherLog, "log.txt");
             addFileToZip(zos, lastLauncherLog, "lastlog.txt");
+            addFileToZip(zos, com.zomdroid.steam.SteamEventLog.previousFile(), "steam_prev.txt");
+            addFileToZip(zos, com.zomdroid.steam.SteamEventLog.file(), "steam.txt");
             addFileToZip(zos, debugLog, "debuglog.txt");
             addFileToZip(zos, prevDebugLog, "debuglog_prev.txt");
             // The game's own graphics options (texture filter, upscaling, shadow quality...) live
