@@ -41,6 +41,12 @@ public final class PzOptInstaller {
     private static final String RELEASE_MANIFEST = "pzopt-files.txt";
     private static final String BUILD_MARKER = "pzopt/BuildInfo.class";
     private static final String BUILD_INFO = "pzopt/build-info.properties";
+    /**
+     * Where the release keeps its classes of the game's own packages since 2026-11-04. On the PC the mod's Java agent
+     * loads them from there, because loose classes cannot shadow a signed projectzomboid.jar (42.22 on). Zomdroid
+     * unpacks the whole jar into game/, so here they replace the unpacked classes, as in the older releases.
+     */
+    private static final String OVERRIDES_DIR = "pzopt/overrides/";
     private static final String BACKUP_MANIFEST = "manifest.tsv";
     private static final String BACKUP_HEADER = "ZOMDROID_PZOPT_BACKUP_V1";
     private static final String ORIGINALS_DIR = "original";
@@ -140,7 +146,7 @@ public final class PzOptInstaller {
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
                 if (entry.isDirectory() || !entry.getName().startsWith(prefix)) continue;
-                String relative = validateRelativePath(entry.getName().substring(prefix.length()));
+                String relative = installPath(entry.getName().substring(prefix.length()));
                 if (!archiveFiles.add(relative)) {
                     throw new IOException("Duplicate ZIP entry: " + relative);
                 }
@@ -177,7 +183,7 @@ public final class PzOptInstaller {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isEmpty()) continue;
-                String relative = validateRelativePath(line);
+                String relative = installPath(line);
                 if (!declaredFiles.add(relative)) {
                     throw new IOException("Duplicate path in pzopt-files.txt: " + relative);
                 }
@@ -186,6 +192,8 @@ public final class PzOptInstaller {
         if (!declaredFiles.equals(archiveFiles)) {
             throw new IOException("pzopt-files.txt does not match the ZIP contents");
         }
+        // The list goes into game/ too: it must name the files where they really are.
+        Files.write(safeResolve(staging, RELEASE_MANIFEST), declaredFiles, StandardCharsets.UTF_8);
         Properties buildInfo = new Properties();
         try (InputStream in = Files.newInputStream(safeResolve(staging, BUILD_INFO))) {
             buildInfo.load(in);
@@ -363,6 +371,13 @@ public final class PzOptInstaller {
         return destination;
     }
 
+    /** The place of a release file in game/: classes from pzopt/overrides/ go to the root, the rest stay as they are. */
+    private static String installPath(String value) throws IOException {
+        String relative = validateRelativePath(value);
+        return relative.startsWith(OVERRIDES_DIR)
+                ? validateRelativePath(relative.substring(OVERRIDES_DIR.length())) : relative;
+    }
+
     private static String validateRelativePath(String value) throws IOException {
         if (value == null || value.isEmpty() || value.indexOf('\0') >= 0
                 || value.indexOf('\\') >= 0 || value.indexOf('\r') >= 0
@@ -453,7 +468,8 @@ public final class PzOptInstaller {
         while (current != null && current.toAbsolutePath().normalize().startsWith(normalizedStop)
                 && !current.toAbsolutePath().normalize().equals(normalizedStop)) {
             try {
-                Files.delete(current);
+                // Already gone when an update dropped the whole folder and its files are still in the backup list.
+                Files.deleteIfExists(current);
             } catch (java.nio.file.DirectoryNotEmptyException e) {
                 break;
             }

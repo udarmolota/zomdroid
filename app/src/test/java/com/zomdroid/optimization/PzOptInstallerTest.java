@@ -188,6 +188,48 @@ public class PzOptInstallerTest {
         assertFalse(Files.exists(game.resolve("pzopt")));
     }
 
+    /** Releases since 2026-11-04 keep the game's classes in pzopt/overrides/, for the mod's own Java agent. */
+    @Test
+    public void putsTheOverridesInPlaceOfTheGamesClasses() throws Exception {
+        write(game.resolve("zombie/GameWindow.class"), "vanilla");
+        PzOptInstaller.install(releaseZip(Map.of(
+                "pzopt/BuildInfo.class", bytes("build"),
+                "pzopt/overrides/zombie/GameWindow.class", bytes("patched"),
+                "pzopt/overrides/zombie/GameWindow$New.class", bytes("new")
+        )), game, state);
+
+        assertArrayEquals(bytes("patched"), Files.readAllBytes(game.resolve("zombie/GameWindow.class")));
+        assertArrayEquals(bytes("new"), Files.readAllBytes(game.resolve("zombie/GameWindow$New.class")));
+        assertFalse(Files.exists(game.resolve("pzopt/overrides")));
+        java.util.List<String> list = Files.readAllLines(game.resolve("pzopt-files.txt"));
+        assertTrue(list.contains("zombie/GameWindow.class"));
+        assertFalse(list.contains("pzopt/overrides/zombie/GameWindow.class"));
+
+        PzOptInstaller.restore(game, state);
+
+        assertArrayEquals(bytes("vanilla"), Files.readAllBytes(game.resolve("zombie/GameWindow.class")));
+        assertFalse(Files.exists(game.resolve("zombie/GameWindow$New.class")));
+    }
+
+    /** Players who installed such a release with 1.6.0 have its classes lying unused in pzopt/overrides/. */
+    @Test
+    public void reinstallCleansUpAnInstallThatLeftTheOverridesUnused() throws Exception {
+        write(game.resolve("zombie/GameWindow.class"), "vanilla");
+        PzOptInstaller.install(releaseZip(Map.of("pzopt/BuildInfo.class", bytes("build"))), game, state);
+        String stale = "pzopt/overrides/zombie/GameWindow.class";
+        write(game.resolve(stale), "patched");
+        Files.write(state.resolve("manifest.tsv"), bytes("A\t" + stale + "\n"),
+                java.nio.file.StandardOpenOption.APPEND);
+
+        PzOptInstaller.install(releaseZip(Map.of(
+                "pzopt/BuildInfo.class", bytes("build"), stale, bytes("patched"))), game, state);
+
+        assertFalse(Files.exists(game.resolve("pzopt/overrides")));
+        assertArrayEquals(bytes("patched"), Files.readAllBytes(game.resolve("zombie/GameWindow.class")));
+        PzOptInstaller.restore(game, state);
+        assertArrayEquals(bytes("vanilla"), Files.readAllBytes(game.resolve("zombie/GameWindow.class")));
+    }
+
     private Path releaseZip(Map<String, byte[]> payload) throws IOException {
         Path zip = Files.createTempFile(root, "release", ".zip");
         Map<String, byte[]> entries = new LinkedHashMap<>(payload);
