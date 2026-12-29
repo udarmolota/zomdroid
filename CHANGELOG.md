@@ -43,6 +43,18 @@ Every version of Zomdroid, newest first. The version number in a section links t
 
 ---
 
+## Unreleased
+
+### New
+
+✅ **Start Build 42 from a native image.** ⚠️ **Experimental.** A native image is the game's own Java code, compiled for your phone on your PC from your own copy of the game. Import its ZIP under **Optimization → Native image**, and the instance starts without the Java runtime; your saves, settings and Lua mods stay in use. One switch goes back to Java. There are rules:
+
+- only import an image you made yourself: it is program code and runs with all the rights of the launcher;
+- it fits one version of the game, so after a game update you need a new one;
+- Java mods (ZombieBuddy), hosting and joining Steam servers need Java.
+
+---
+
 ## [1.6.0](https://github.com/udarmolota/zomdroid/releases/tag/v1.6.0) - 2026-12-27
 
 **Steam servers, game graphics presets, less video memory in Build 42**

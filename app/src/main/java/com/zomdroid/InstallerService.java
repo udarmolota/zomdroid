@@ -33,6 +33,7 @@ import com.zomdroid.game.InstallationPreset;
 import com.zomdroid.game.PresetManager;
 import com.zomdroid.game.SuggestedPreset;
 import com.zomdroid.gog.GogInstallerExtractor;
+import com.zomdroid.optimization.NativeImage;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -194,6 +195,18 @@ public class InstallerService extends Service implements TaskProgressListener {
         Intent serviceStartedBroadcast = new Intent(ACTION_STARTED);
         LocalBroadcastManager.getInstance(this).sendBroadcast(serviceStartedBroadcast);
 
+        // Queued in front of the task: whatever it saves or replaces are the game's own files, not
+        // the ones a native image laid over them for its last run.
+        GameInstance taskInstance = !intent.hasExtra(EXTRA_GAME_INSTANCE_NAME) ? null
+                : GameInstanceManager.requireSingleton().getInstanceByName(currentInstanceName);
+        if (taskInstance != null && !GameActivity.hasGameJvm()) executorService.submit(() -> {
+            try {
+                NativeImage.putFilesBack(taskInstance);
+            } catch (IOException e) {
+                Log.e(LOG_TAG, "Cannot put back the files a native image replaced", e);
+            }
+        });
+
         switch (task) {
             case CREATE_GAME_INSTANCE:
                 doCreateGameInstance(intent);
@@ -254,6 +267,12 @@ public class InstallerService extends Service implements TaskProgressListener {
                 break;
             case RESTORE_PZOPT:
                 doRestorePzOpt(intent);
+                break;
+            case INSTALL_NATIVE_IMAGE:
+                doInstallNativeImage(intent);
+                break;
+            case REMOVE_NATIVE_IMAGE:
+                doRemoveNativeImage(intent);
                 break;
             case IMPORT_GAME_SETTINGS:
                 doImportGameSettings(intent);
@@ -1087,6 +1106,11 @@ public class InstallerService extends Service implements TaskProgressListener {
             // mods: "passed" means the instance's own mods or settings break it.
             if (gi != null) {
                 writeLogUtf8(zos, "Safe start: " + com.zomdroid.game.SafeStart.describe(gi) + "\n");
+                NativeImage image = NativeImage.of(gi);
+                if (image != null) {
+                    writeLogUtf8(zos, "Native image: " + (settings.isNativeImage() ? "on, " : "off, ")
+                            + image.name() + "\n");
+                }
             }
             // Since 1.4.8 each build loads the game's OWN jassimp/Lighting/PZBullet from
             // android/arm64-v8a instead of ours, so the health of that folder now decides whether
@@ -2193,6 +2217,61 @@ public class InstallerService extends Service implements TaskProgressListener {
                 finish(getString(R.string.optimization_pzopt_restored), null);
             } catch (Throwable e) {
                 Log.e(LOG_TAG, "PZ Optimization restore failed", e);
+                finishWithError(taskTitle, e.getMessage() == null ? e.toString() : e.getMessage());
+            }
+        });
+    }
+
+    // -------------------- NATIVE IMAGE (the game compiled for this phone) --------------------
+
+    private void doInstallNativeImage(Intent intent) {
+        String taskTitle = getString(R.string.native_image_installing);
+        startForeground(NOTIFICATION_ID, buildNotification(taskTitle));
+        taskState.postValue(new TaskState(taskTitle, null, -1, 0, false, false));
+
+        String gameInstanceName = intent.getStringExtra(EXTRA_GAME_INSTANCE_NAME);
+        GameInstance gameInstance = gameInstanceName == null ? null
+                : GameInstanceManager.requireSingleton().getInstanceByName(gameInstanceName);
+        if (gameInstance == null) { finishWithError(taskTitle, "Game instance not found: " + gameInstanceName); return; }
+        Uri archiveUri = intent.getParcelableExtra(EXTRA_ARCHIVE_URI);
+        if (archiveUri == null) { finishWithError(taskTitle, "Archive URI is missing"); return; }
+
+        executorService.submit(() -> {
+            try {
+                NativeImage image = NativeImage.importPackage(() -> {
+                    InputStream in = getContentResolver().openInputStream(archiveUri);
+                    if (in == null) throw new IOException("Cannot open the selected ZIP");
+                    return in;
+                }, gameInstance, android.os.Build.VERSION.SDK_INT, this);
+                gameInstance.settings().setNativeImage(true);
+                finish(getString(R.string.native_image_installed), image.name());
+            } catch (NativeImage.Refused e) {
+                Log.w(LOG_TAG, "Native image refused", e);
+                finishWithError(taskTitle, getString(e.messageRes, e.args));
+            } catch (Throwable e) { // an Error too: the executor would swallow it and the bar would run forever
+                Log.e(LOG_TAG, "Native image import failed", e);
+                finishWithError(taskTitle, e.getMessage() == null ? e.toString() : e.getMessage());
+            }
+        });
+    }
+
+    private void doRemoveNativeImage(Intent intent) {
+        String taskTitle = getString(R.string.native_image_removing);
+        startForeground(NOTIFICATION_ID, buildNotification(taskTitle));
+        taskState.postValue(new TaskState(taskTitle, null, -1, 0, false, false));
+
+        String gameInstanceName = intent.getStringExtra(EXTRA_GAME_INSTANCE_NAME);
+        GameInstance gameInstance = gameInstanceName == null ? null
+                : GameInstanceManager.requireSingleton().getInstanceByName(gameInstanceName);
+        if (gameInstance == null) { finishWithError(taskTitle, "Game instance not found: " + gameInstanceName); return; }
+
+        executorService.submit(() -> {
+            try {
+                gameInstance.settings().setNativeImage(false);
+                NativeImage.remove(gameInstance);
+                finish(getString(R.string.native_image_removed), null);
+            } catch (Throwable e) {
+                Log.e(LOG_TAG, "Native image removal failed", e);
                 finishWithError(taskTitle, e.getMessage() == null ? e.toString() : e.getMessage());
             }
         });
@@ -3488,7 +3567,9 @@ public class InstallerService extends Service implements TaskProgressListener {
         INSTALL_MACOS_LIBS,
         INSTALL_RENDER_LESS_ZOMBIE,
         INSTALL_PZOPT,
-        RESTORE_PZOPT
+        RESTORE_PZOPT,
+        INSTALL_NATIVE_IMAGE,
+        REMOVE_NATIVE_IMAGE
     }
 
     public static class TaskState {

@@ -604,15 +604,15 @@ static void install_crash_handler(const char* game_dir_path) {
     // SIGTRAP is what an AArch64 `brk` raises: __builtin_trap() and Mesa's unreachable() paths
     // compiled as traps. Custom Vulkan drivers stop that way during init (Turnip Gen8 V41,
     // 2026-12-17: "killed by signal 5" on Adreno 825 and 840). The signal loop in
-    // zomdroid_start_game puts it back to SIG_DFL, which also removes bionic's debuggerd
+    // prepare_game_process puts it back to SIG_DFL, which also removes bionic's debuggerd
     // handler, so Android kept no tombstone and the report showed nothing but the signal number.
     sigaction(SIGTRAP, &sa, NULL);
 
     LOGI("crash handler installed (SIGBUS/SIGILL/SIGFPE/SIGTRAP) -> %s ; SIGSEGV left to debuggerd", g_crash_path);
 }
 
-void zomdroid_start_game(const char* game_dir_path, const char* library_dir_path, int jvm_argc,
-                         const char** jvm_argv, const char* main_class_name, int argc, const char** argv) {
+/** Everything a game needs around its Java code, whether that is a JVM or a native image. */
+static int prepare_game_process(const char* game_dir_path, const char* library_dir_path) {
 
     signal(SIGABRT, handle_abort);
 
@@ -632,17 +632,17 @@ void zomdroid_start_game(const char* game_dir_path, const char* library_dir_path
 
     if (init_zomdroid_namespace(library_dir_path) != 0) {
         LOGE("Failed to initialize zomdroid namespace");
-        return;
+        return -1;
     }
 
     if (load_linker_hook() != 0) {
         LOGE("Failed to load linker hook");
-        return;
+        return -1;
     }
 
     if (chdir(game_dir_path) != 0) {
         LOGE("Failed to change cwd with error: %s", strerror(errno));
-        return;
+        return -1;
     }
     if (prepare_macho_pathfind) prepare_macho_pathfind();
 
@@ -666,8 +666,115 @@ void zomdroid_start_game(const char* game_dir_path, const char* library_dir_path
     // Backup catcher for the signals debuggerd-vs-JVM don't cover here: SIGBUS/SIGILL/SIGFPE/
     // SIGTRAP -> crash.txt. SIGSEGV is intentionally left to debuggerd (see above).
     install_crash_handler(game_dir_path);
+    return 0;
+}
 
+void zomdroid_start_game(const char* game_dir_path, const char* library_dir_path, int jvm_argc,
+                         const char** jvm_argv, const char* main_class_name, int argc, const char** argv) {
+    if (prepare_game_process(game_dir_path, library_dir_path) != 0) return;
     create_jvm_and_launch_main(jvm_argc, jvm_argv, main_class_name, argc, argv);
+}
+
+typedef struct {
+    const char* library_path;
+    int vm_argc;
+    const char** vm_argv;
+    const char* main_class_name;
+    int argc;
+    const char** argv;
+    char* error;
+} ImageStart;
+
+static void leave_image(void) {
+    _exit(0);
+}
+
+static void* image_main(void* data) {
+    ImageStart* start = data;
+
+    // Same namespace and linker hook as the JVM, so its System.loadLibrary finds the same libraries.
+    void* image = linkernsbypass_namespace_dlopen(start->library_path, RTLD_GLOBAL, zomdroid_ns);
+    if (image == NULL) {
+        const char* reason = dlerror();
+        start->error = strdup(reason ? reason : "dlopen failed");
+        return NULL;
+    }
+    jint (*create)(JavaVM**, void**, void*) = dlsym(image, "JNI_CreateJavaVM");
+    if (create == NULL) {
+        start->error = strdup("The image has no JNI_CreateJavaVM");
+        return NULL;
+    }
+
+    JavaVMOption* options = calloc(start->vm_argc + 1, sizeof(JavaVMOption));
+    for (int i = 0; i < start->vm_argc; i++) options[i].optionString = (char*) start->vm_argv[i];
+    JavaVMInitArgs vm_args = { .version = JNI_VERSION_10, .nOptions = start->vm_argc,
+                               .options = options, .ignoreUnrecognized = JNI_FALSE };
+    JavaVM* vm = NULL;
+    JNIEnv* env = NULL;
+    jint res = create(&vm, (void**) &env, &vm_args);
+    free(options);
+    if (res != JNI_OK) {
+        if (asprintf(&start->error, "JNI_CreateJavaVM failed with code %d", res) < 0) start->error = NULL;
+        return NULL;
+    }
+    // No JVM TI in an image: g_zomdroid_jvmti_env stays NULL, and the linker hook refuses the
+    // emulated libraries, whose methods it could not describe without it.
+    g_zomdroid_jvm = vm;
+    // exit() would run the destructors of libraries whose threads go on, Android's own included.
+    atexit(leave_image);
+
+    jclass main_class = (*env)->FindClass(env, start->main_class_name);
+    jmethodID main_method = main_class == NULL ? NULL
+            : (*env)->GetStaticMethodID(env, main_class, "main", "([Ljava/lang/String;)V");
+    jclass string_class = main_method == NULL ? NULL : (*env)->FindClass(env, "java/lang/String");
+    jobjectArray args = string_class == NULL ? NULL
+            : (*env)->NewObjectArray(env, start->argc, string_class, NULL);
+    if (args == NULL) {
+        (*env)->ExceptionDescribe(env);
+        (*env)->ExceptionClear(env);
+        start->error = strdup("The image has no main method for this launcher");
+        return NULL;
+    }
+    for (int i = 0; i < start->argc; i++) {
+        (*env)->SetObjectArrayElement(env, args, i, (*env)->NewStringUTF(env, start->argv[i]));
+    }
+    LOGI("Starting %s of the native image", start->main_class_name);
+    (*env)->CallStaticVoidMethod(env, main_class, main_method, args);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionDescribe(env);
+        (*env)->ExceptionClear(env);
+        abort();
+    }
+    // The game goes on in its own threads after main; this waits for them.
+    (*vm)->DestroyJavaVM(vm);
+    _exit(0);
+}
+
+/**
+ * Starts the game from a native image instead of a JVM. Comes back only when it could not be
+ * started, with the reason in a string the caller frees.
+ */
+char* zomdroid_start_image(const char* game_dir_path, const char* library_dir_path, const char* library_path,
+                           int vm_argc, const char** vm_argv, const char* main_class_name,
+                           int argc, const char** argv) {
+    if (prepare_game_process(game_dir_path, library_dir_path) != 0) {
+        return strdup("Cannot prepare the game process");
+    }
+
+    // The image checks its stack against the size of the thread it is created on, and compiled Lua
+    // calls go deep: a thread of its own instead of the 1 MB one that ART made.
+    ImageStart start = { library_path, vm_argc, vm_argv, main_class_name, argc, argv, NULL };
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 64 * 1024 * 1024);
+    pthread_t thread;
+    int res = pthread_create(&thread, &attr, image_main, &start);
+    pthread_attr_destroy(&attr);
+    if (res != 0) return strdup(strerror(res));
+    pthread_join(thread, NULL);
+    if (start.error == NULL) start.error = strdup("Unknown reason");
+    LOGE("Native image not started: %s", start.error);
+    return start.error;
 }
 
 

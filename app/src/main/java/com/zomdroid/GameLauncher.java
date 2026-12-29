@@ -19,14 +19,17 @@ public class GameLauncher {
     }
 
     public static void launch(GameInstance gameInstance, boolean serverProbeClient) throws ErrnoException {
-        launch(gameInstance, serverProbeClient, null, null, null);
+        launch(gameInstance, serverProbeClient, null, null, null, null);
     }
     /**
      * @param safeStartSettings non-null for a Safe start: these settings for this one run, the game
      *                          on its own empty profile and no ZombieBuddy (see SafeStart)
+     * @param image             non-null to start this native image instead of Java
+     * @return why the image could not be started; null for Java
      */
-    public static void launch(GameInstance gameInstance, boolean serverProbeClient, String coopBridgePath,
-                              String hostingOffAgent, com.zomdroid.game.InstanceSettings safeStartSettings)
+    public static String launch(GameInstance gameInstance, boolean serverProbeClient, String coopBridgePath,
+                                String hostingOffAgent, com.zomdroid.game.InstanceSettings safeStartSettings,
+                                com.zomdroid.optimization.NativeImage image)
             throws ErrnoException {
         final boolean safeStart = safeStartSettings != null;
         serverProbeClient = BuildConfig.DEBUG && serverProbeClient;
@@ -340,6 +343,12 @@ public class GameLauncher {
         if (BuildConfig.DEBUG && Os.getenv("ZOMDROID_JNI_STATS") == null) {
             Os.setenv("ZOMDROID_JNI_STATS", "1", true);
         }
+        if (image != null) {
+            // The linker hook describes the methods of emulated and macOS libraries with the help of
+            // JVM TI, which an image does not have: only the game's own ARM64 libraries work.
+            Os.setenv("ZOMDROID_NATIVE_FMOD", "1", true);
+            Os.setenv("ZOMDROID_MACHO_LIBS", "0", true);
+        }
 
         jvmArgs.add("-Dorg.lwjgl.opengl.libname=" + settings.getRenderer().libName);
         jvmArgs.add("-Dzomdroid.renderer=" + settings.getRenderer().name());
@@ -441,6 +450,19 @@ public class GameLauncher {
             args.add("-debuglog=Shader");
         }
 
+        if (image != null) {
+            java.util.List<String> vmArgs = image.vmArgs(jvmArgs,
+                    com.zomdroid.game.HeapSizing.applies(rawArgs, com.zomdroid.game.HeapSizing.totalMemKb()),
+                    gameInstance.getGamePath(), gameInstance.getHomePath(),
+                    AppStorage.requireSingleton().getCachePath());
+            Log.i("Zomdroid", "Native image " + image.name() + ": " + vmArgs);
+            // Its own libraries first here too, then the launcher's; no Java runtime.
+            return startImage(gameInstance.getGamePath(), image.libraryDir() + ":"
+                            + AppStorage.requireSingleton().getLibraryPath() + ":/system/lib64:"
+                            + gameInstance.getJavaLibraryPath(), image.library().getAbsolutePath(),
+                    vmArgs.toArray(new String[0]), image.mainClass(), args.toArray(new String[0]));
+        }
+
         //String javaHomePath = AppStorage.requireSingleton().getHomePath() + "/" + C.deps.JRE;
         String home = AppStorage.requireSingleton().getHomePath();
 
@@ -484,6 +506,7 @@ public class GameLauncher {
         //Log.d("zomdroid-main", ldLibraryPath);
         GameLauncher.startGame(gameInstance.getGamePath(), ldLibraryPath, jvmArgs.toArray(new String[0]),
                 gameInstance.getMainClassName(), args.toArray(new String[0]));
+        return null;
     }
 
     /**
@@ -532,4 +555,7 @@ public class GameLauncher {
     /** Frames the game has presented so far (glfwSwapBuffers), for the in-game FPS display. */
     public static native long getPresentedFrameCount();
     static native void startGame(String gameDirPath, String libraryDirPath, String[] jvmArgs, String mainClassName, String[] args);
+    /** Comes back only when the image could not be started, with the reason. */
+    private static native String startImage(String gameDirPath, String libraryDirPath, String imagePath,
+                                            String[] vmArgs, String mainClassName, String[] args);
 }

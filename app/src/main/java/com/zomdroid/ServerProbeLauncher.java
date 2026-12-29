@@ -34,6 +34,8 @@ final class ServerProbeLauncher {
         if (!android.app.Application.getProcessName().endsWith(":server")) {
             throw new IllegalStateException("Server JVM requires the dedicated :server process");
         }
+        // The server always runs on Java, with the game's own files.
+        com.zomdroid.optimization.NativeImage.putFilesBack(instance);
         File root = dedicated != null ? dedicated.root
                 : new File(instance.getHomePath(), coopCommand == null ? "server-probe" : "coop-probe");
         if (!root.isDirectory() && !root.mkdirs()) throw new IOException("Cannot create " + root);
