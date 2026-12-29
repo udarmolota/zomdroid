@@ -605,7 +605,7 @@
     <string name="steam_dl_tab_game">Игра</string>
     <string name="steam_dl_tab_mods">Моды</string>
     <string name="steam_dl_login_group">Вход в Steam</string>
-    <string name="steam_dl_login_note">Логин отправляется в Steam (так же, как это делает DepotDownloader) и НЕ сохраняется — никакие данные и пароль не хранятся. Подтвердите вход в приложении Steam Mobile или введите код Steam Guard, когда попросят.</string>
+    <string name="steam_dl_login_note">Логин отправляется в Steam (так же, как это делает DepotDownloader) и НЕ сохраняется — никакие данные и пароль не хранятся. Вход только через подтверждение в мобильном приложении Steam, для этого в нём должен быть включён Steam Guard. Вводить коды не нужно.</string>
     <string name="steam_dl_slow_warning">⚠️ Скачивание может быть медленным.</string>
     <string name="steam_dl_build_42">Build 42</string>
     <string name="steam_dl_build_41">Build 41</string>

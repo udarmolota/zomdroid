@@ -114,7 +114,7 @@
     <string name="steam_dl_tab_game">Game</string>
     <string name="steam_dl_tab_mods">Mods</string>
     <string name="steam_dl_login_group">Steam login</string>
-    <string name="steam_dl_login_note">Your login is sent to Steam (the same way DepotDownloader works) and is NOT stored — no data or password is saved. Approve the sign-in in your Steam Mobile app, or enter the Steam Guard code when asked.</string>
+    <string name="steam_dl_login_note">Your login is sent to Steam (the same way DepotDownloader works) and is NOT stored — no data or password is saved. You sign in only by approving it in the Steam Mobile app, so Steam Guard must be turned on there. No codes to enter.</string>
     <string name="steam_dl_slow_warning">⚠️ Downloading can be slow.</string>
     <string name="steam_dl_build_42">Build 42</string>
     <string name="steam_dl_build_41">Build 41</string>

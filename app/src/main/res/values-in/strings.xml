@@ -606,7 +606,7 @@
     <string name="steam_dl_tab_game">Game</string>
     <string name="steam_dl_tab_mods">Mod</string>
     <string name="steam_dl_login_group">Login Steam</string>
-    <string name="steam_dl_login_note">Login kamu dikirim ke Steam (sama seperti DepotDownloader) dan TIDAK disimpan — tidak ada data atau kata sandi yang disimpan. Setujui masuk di aplikasi Steam Mobile, atau masukkan kode Steam Guard saat diminta.</string>
+    <string name="steam_dl_login_note">Login kamu dikirim ke Steam (sama seperti DepotDownloader) dan TIDAK disimpan — tidak ada data atau kata sandi yang disimpan. Masuk hanya dengan menyetujuinya di aplikasi Steam Mobile, jadi Steam Guard harus aktif di sana. Tidak perlu memasukkan kode.</string>
     <string name="steam_dl_slow_warning">⚠️ Pengunduhan bisa lambat.</string>
     <string name="steam_dl_build_42">Build 42</string>
     <string name="steam_dl_build_41">Build 41</string>
