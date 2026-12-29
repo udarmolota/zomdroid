@@ -35,13 +35,13 @@ import java.util.zip.ZipFile;
  *
  * <p>Based on the installer written by constantinrarinca3-sketch for his Zomdroid fork
  * (MIT, branch pzopt-installer-apk). Added here: the release can also sit in the pzopt-classes
- * folder of a Steam Workshop download.
+ * folder of a Steam Workshop download. {@link NativeImage} shares its file handling.
  */
 public final class PzOptInstaller {
     private static final String RELEASE_MANIFEST = "pzopt-files.txt";
     private static final String BUILD_MARKER = "pzopt/BuildInfo.class";
     private static final String BUILD_INFO = "pzopt/build-info.properties";
-    private static final String BACKUP_MANIFEST = "manifest.tsv";
+    static final String BACKUP_MANIFEST = "manifest.tsv";
     private static final String BACKUP_HEADER = "ZOMDROID_PZOPT_BACKUP_V1";
     private static final String ORIGINALS_DIR = "original";
     private static final int MAX_FILES = 8192;
@@ -230,10 +230,10 @@ public final class PzOptInstaller {
         }
     }
 
-    private static int prepareBackups(Path gameDir, Path stateDir,
-                                      LinkedHashMap<String, Boolean> tracked,
-                                      Set<String> releaseFiles,
-                                      boolean managedInstall) throws IOException {
+    static int prepareBackups(Path gameDir, Path stateDir,
+                              LinkedHashMap<String, Boolean> tracked,
+                              Set<String> releaseFiles,
+                              boolean managedInstall) throws IOException {
         Path destinationState = stateDir;
         Path temporaryState = null;
         if (!managedInstall) {
@@ -277,8 +277,8 @@ public final class PzOptInstaller {
         }
     }
 
-    private static void restoreTrackedFiles(Path gameDir, Path stateDir,
-                                            Map<String, Boolean> tracked) throws IOException {
+    static void restoreTrackedFiles(Path gameDir, Path stateDir,
+                                    Map<String, Boolean> tracked) throws IOException {
         List<String> paths = new ArrayList<>(tracked.keySet());
         Collections.reverse(paths);
         IOException firstFailure = null;
@@ -304,7 +304,7 @@ public final class PzOptInstaller {
         }
     }
 
-    private static LinkedHashMap<String, Boolean> readBackupManifest(Path manifest)
+    static LinkedHashMap<String, Boolean> readBackupManifest(Path manifest)
             throws IOException {
         LinkedHashMap<String, Boolean> tracked = new LinkedHashMap<>();
         try (BufferedReader reader = Files.newBufferedReader(manifest, StandardCharsets.UTF_8)) {
@@ -347,7 +347,7 @@ public final class PzOptInstaller {
         moveReplacing(temporary, stateDir.resolve(BACKUP_MANIFEST));
     }
 
-    private static Path safeResolve(Path root, String relative) throws IOException {
+    static Path safeResolve(Path root, String relative) throws IOException {
         Path normalizedRoot = root.toAbsolutePath().normalize();
         Path destination = normalizedRoot.resolve(validateRelativePath(relative)).normalize();
         if (!destination.startsWith(normalizedRoot)) {
@@ -363,7 +363,7 @@ public final class PzOptInstaller {
         return destination;
     }
 
-    private static String validateRelativePath(String value) throws IOException {
+    static String validateRelativePath(String value) throws IOException {
         if (value == null || value.isEmpty() || value.indexOf('\0') >= 0
                 || value.indexOf('\\') >= 0 || value.indexOf('\r') >= 0
                 || value.indexOf('\n') >= 0 || value.indexOf('\t') >= 0
@@ -392,7 +392,7 @@ public final class PzOptInstaller {
         return total;
     }
 
-    private static String sha256(Path file) throws IOException {
+    static String sha256(Path file) throws IOException {
         final MessageDigest digest;
         try {
             digest = MessageDigest.getInstance("SHA-256");
@@ -409,7 +409,7 @@ public final class PzOptInstaller {
         return value.toString();
     }
 
-    private static void copyReplacing(Path source, Path destination) throws IOException {
+    static void copyReplacing(Path source, Path destination) throws IOException {
         Files.createDirectories(destination.getParent());
         Path temporary = Files.createTempFile(destination.getParent(), ".pzopt-copy-", ".tmp");
         try {
@@ -461,7 +461,7 @@ public final class PzOptInstaller {
         }
     }
 
-    private static void deleteTree(Path root) throws IOException {
+    static void deleteTree(Path root) throws IOException {
         if (root == null || !Files.exists(root)) return;
         try (java.util.stream.Stream<Path> paths = Files.walk(root)) {
             Path[] ordered = paths.sorted(Collections.reverseOrder()).toArray(Path[]::new);

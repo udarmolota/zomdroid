@@ -744,6 +744,10 @@ static char* method_signature_from_symbol_name(const char* sym) {
     if (cached) {
         return cached;
     }
+    if (g_zomdroid_jvmti_env == NULL) {
+        LOGE("%s needs an emulated library, which a native image cannot use", sym);
+        return NULL;
+    }
 
     jvmtiError jvmti_err = 0;
     jint class_count = 0;

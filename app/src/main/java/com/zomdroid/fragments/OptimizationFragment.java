@@ -35,6 +35,7 @@ import com.zomdroid.databinding.FragmentOptimizationBinding;
 import com.zomdroid.databinding.TaskProgressDialogBinding;
 import com.zomdroid.game.GameInstance;
 import com.zomdroid.game.GameInstanceManager;
+import com.zomdroid.optimization.NativeImage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -106,6 +107,7 @@ public class OptimizationFragment extends Fragment {
                     getString(R.string.mod_fix_installed),
                     Toast.LENGTH_SHORT).show();
             updatePzOptStatus();
+            updateNativeImageStatus();
         } else if (state.isFinishedWithError) {
             showTaskFinishedWithErrorDialog(state.title, state.message);
             unbindInstallerService();
@@ -292,6 +294,105 @@ public class OptimizationFragment extends Fragment {
                         requireContext().startForegroundService(installerIntent);
                         bindInstallerService();
                     })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        });
+    }
+
+    // -------------------- NATIVE IMAGE --------------------
+
+    // What the file is, and whether it fits, is checked by its content (NativeImage).
+    private final ActivityResultLauncher<String> nativeImageLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                GameInstance selected = selectedNativeImageInstanceOrNull();
+                if (uri == null || selected == null) return;
+                startNativeImageTask(InstallerService.Task.INSTALL_NATIVE_IMAGE, selected, uri);
+            });
+
+    private GameInstance selectedNativeImageInstanceOrNull() {
+        if (instances == null || instances.isEmpty() || binding == null) return null;
+        int position = binding.optimizationNativeImageInstanceSpinner.getSelectedItemPosition();
+        int idx = instances.size() > 1 ? position - 1 : position;
+        return (idx >= 0 && idx < instances.size()) ? instances.get(idx) : null;
+    }
+
+    private void startNativeImageTask(InstallerService.Task task, GameInstance instance, Uri archive) {
+        Intent installerIntent = new Intent(requireContext(), InstallerService.class);
+        installerIntent.putExtra(InstallerService.EXTRA_COMMAND, task.ordinal());
+        installerIntent.putExtra(InstallerService.EXTRA_GAME_INSTANCE_NAME, instance.getName());
+        if (archive != null) installerIntent.putExtra(InstallerService.EXTRA_ARCHIVE_URI, archive);
+        requireContext().startForegroundService(installerIntent);
+        bindInstallerService();
+    }
+
+    private void updateNativeImageStatus() {
+        if (binding == null) return;
+        GameInstance gi = selectedNativeImageInstanceOrNull();
+        NativeImage image = gi == null ? null : NativeImage.of(gi);
+        binding.optimizationNativeImageStatusTv.setText(gi == null ? ""
+                : image == null ? getString(R.string.native_image_status_none) : image.name());
+        binding.optimizationNativeImageRemoveBtn.setEnabled(image != null);
+        binding.optimizationNativeImageSwitch.setEnabled(image != null);
+        binding.optimizationNativeImageSwitch.setChecked(image != null && gi.settings().isNativeImage());
+    }
+
+    private void setUpNativeImageSection() {
+        binding.optimizationNativeImageHelpIb.setOnClickListener(v ->
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.native_image_group)
+                        .setMessage(R.string.native_image_help_message)
+                        .setPositiveButton(R.string.dialog_button_ok, null)
+                        .show());
+
+        List<String> names = new ArrayList<>();
+        if (instances == null || instances.size() != 1) names.add(getString(R.string.select_instance));
+        if (instances != null) for (GameInstance gi : instances) names.add(gi.getName());
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), R.layout.spinner_item, names);
+        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+        binding.optimizationNativeImageInstanceSpinner.setAdapter(adapter);
+        binding.optimizationNativeImageInstanceSpinner.setOnItemSelectedListener(
+                new android.widget.AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(android.widget.AdapterView<?> parent,
+                                               android.view.View view, int position, long id) {
+                        updateNativeImageStatus();
+                    }
+                    @Override
+                    public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+                });
+        updateNativeImageStatus();
+
+        // A click, not a checked-change: updateNativeImageStatus sets the switch too.
+        binding.optimizationNativeImageSwitch.setOnClickListener(v -> {
+            GameInstance selected = selectedNativeImageInstanceOrNull();
+            if (selected != null) {
+                selected.settings().setNativeImage(binding.optimizationNativeImageSwitch.isChecked());
+            }
+        });
+
+        binding.optimizationNativeImageImportBtn.setOnClickListener(v -> {
+            if (selectedNativeImageInstanceOrNull() == null) {
+                Toast.makeText(requireContext(), getString(R.string.select_instance),
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.native_image_warning_title)
+                    .setMessage(R.string.native_image_warning_message)
+                    .setPositiveButton(R.string.native_image_warning_accept, (d, w) ->
+                            nativeImageLauncher.launch(ZIP_MIME))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        });
+
+        binding.optimizationNativeImageRemoveBtn.setOnClickListener(v -> {
+            GameInstance selected = selectedNativeImageInstanceOrNull();
+            if (selected == null) return;
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.native_image_remove_title)
+                    .setMessage(R.string.native_image_remove_message)
+                    .setPositiveButton(R.string.native_image_remove, (d, w) ->
+                            startNativeImageTask(InstallerService.Task.REMOVE_NATIVE_IMAGE, selected, null))
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
         });
@@ -692,6 +793,11 @@ public class OptimizationFragment extends Fragment {
                 binding.optimizationPzoptHeader,
                 binding.optimizationPzoptContent,
                 binding.optimizationPzoptExpandIv);
+        setUpNativeImageSection();
+        setupCollapsible(
+                binding.optimizationNativeImageHeader,
+                binding.optimizationNativeImageContent,
+                binding.optimizationNativeImageExpandIv);
 
         // ===== ETO section =====
         binding.optimizationEtoHelpIb.setOnClickListener(v ->

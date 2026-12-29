@@ -251,8 +251,12 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
         if (gameInstance == null)
             throw new RuntimeException("Game instance with name " + gameInstanceName + " not found");
 
+        // Safe start is the way to find out what is wrong with an instance, so it stays on Java.
+        final boolean nativeImage = safeStartSettings == null && !serverProbeClient
+                && com.zomdroid.optimization.NativeImage.isOn(gameInstance);
+        // Hosting and the notice about it are Java agents, which an image cannot load.
         final String coopBridgePath;
-        if (safeStartSettings == null && (new com.zomdroid.game.InstanceSettings(gameInstanceName).isCoopHostingEnabled()
+        if (safeStartSettings == null && !nativeImage && (new com.zomdroid.game.InstanceSettings(gameInstanceName).isCoopHostingEnabled()
                 || (BuildConfig.DEBUG && getIntent().getBooleanExtra(EXTRA_COOP_HOST_TEST, false)))) {
             try {
                 CoopHostBridge bridge = CoopHostBridge.start(this, gameInstance);
@@ -261,7 +265,7 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
             } catch (java.io.IOException e) { throw new IllegalStateException("Cannot prepare COOP bridge", e); }
         } else coopBridgePath = null;
         final String hostingOffAgent;
-        if (coopBridgePath == null && !serverProbeClient && safeStartSettings == null) {
+        if (coopBridgePath == null && !nativeImage && !serverProbeClient && safeStartSettings == null) {
             hostingOffNotice = new HostingOffNotice(this);
             hostingOffAgent = hostingOffNotice.getAgentPath();
         } else hostingOffAgent = null;
@@ -334,9 +338,14 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
                             com.zomdroid.patch.ViewpointSettingsSeed.seed(GameActivity.this, gameInstance);
                             if (safeStartSettings != null) startSafeStart(gameInstance);
                             else prepareGraphics(gameInstance, gameWidth, gameHeight);
+                            if (nativeImage) {
+                                startNativeImage(gameInstance);
+                                return;
+                            }
+                            com.zomdroid.optimization.NativeImage.putFilesBack(gameInstance);
                             GameLauncher.launch(gameInstance, serverProbeClient, coopBridgePath, hostingOffAgent,
-                                    safeStartSettings);
-                        } catch (ErrnoException e) {
+                                    safeStartSettings, null);
+                        } catch (ErrnoException | java.io.IOException e) {
                             throw new RuntimeException(e);
                         }
                     });
@@ -560,6 +569,41 @@ public class GameActivity extends AppCompatActivity implements GamepadManager.Ga
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
         });
+    }
+
+    /**
+     * Runs the game from the instance's native image. Comes back only when that failed: the process
+     * is used up then, so the player hears why and the next start can be one with Java.
+     */
+    private void startNativeImage(GameInstance gameInstance) {
+        com.zomdroid.optimization.NativeImage image = null;
+        String error;
+        try {
+            image = com.zomdroid.optimization.NativeImage.prepareStart(gameInstance);
+            image.markStarting();
+            java.io.File console = new java.io.File(gameInstance.getHomePath(), "Zomboid/console.txt");
+            java.nio.file.Files.deleteIfExists(console.toPath());
+            safeStartWatcher = new com.zomdroid.game.SafeStart.Watcher(console, image::markReachedMenu, () -> {});
+            error = GameLauncher.launch(gameInstance, false, null, null, null, image);
+        } catch (com.zomdroid.optimization.NativeImage.Refused e) {
+            error = getString(e.messageRes, e.args);
+        } catch (ErrnoException | java.io.IOException e) {
+            error = e.toString();
+        }
+        Log.e("NativeImage", "Not started: " + error);
+        if (image != null) image.takeFailure(); // told here, not again by the launcher
+        final String message = getString(R.string.native_image_failed_message, error);
+        runOnUiThread(() -> new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.native_image_failed_title)
+                .setMessage(message)
+                .setCancelable(false)
+                .setPositiveButton(R.string.native_image_use_java, (d, w) -> {
+                    gameInstance.settings().setNativeImage(false);
+                    finishAndRemoveTask();
+                    binding.getRoot().postDelayed(() -> System.exit(0), 500);
+                })
+                .setNegativeButton(R.string.dialog_button_quit, (d, w) -> System.exit(0))
+                .show());
     }
 
     @Override

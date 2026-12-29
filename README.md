@@ -37,6 +37,7 @@ the one from GitHub, your copy is not the original.
 - ✔️ Supports **Lua mods** 
 - ✔️ Supports **multiplayer: join, host a game, run a dedicated server** (v1.5.0)
 - ✔️ Supports **Keyboard + mouse support**
+- ✔️ Supports **a native image of Build 42 that you made on your own PC**, instead of the Java runtime (experimental)
 
 ## System requirements 
 

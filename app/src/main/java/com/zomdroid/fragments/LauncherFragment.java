@@ -621,6 +621,11 @@ public class LauncherFragment extends Fragment {
             startGameActivity(gameInstance, true);
             return;
         }
+        if (com.zomdroid.optimization.NativeImage.isOn(gameInstance)) checkNativeImage(gameInstance);
+        else launchWithSteam(gameInstance);
+    }
+
+    private void launchWithSteam(GameInstance gameInstance) {
         // With "Count play time on Steam" or "Join Steam servers" on, the Steam sign-in comes
         // first; its windows always offer to play without Steam.
         SteamPlaytimeLaunch.start(this, "42".equals(gameInstance.getBuildVersion()), () -> startGameActivity(gameInstance, false));
@@ -635,6 +640,58 @@ public class LauncherFragment extends Fragment {
         if (safeStart) intent.putExtra(GameActivity.EXTRA_SAFE_START, true);
         startActivity(intent);
         requireActivity().finish();
+    }
+
+    // -------------------- NATIVE IMAGE --------------------
+
+    /**
+     * A game update makes the image useless: say so and offer Java before anything starts. Off the
+     * main thread, it may have to read the whole game jar.
+     */
+    private void checkNativeImage(GameInstance gameInstance) {
+        final android.content.res.Resources resources = getResources();
+        new Thread(() -> {
+            String refused = null;
+            try {
+                com.zomdroid.optimization.NativeImage.checked(gameInstance);
+            } catch (com.zomdroid.optimization.NativeImage.Refused e) {
+                refused = resources.getString(e.messageRes, e.args);
+            } catch (java.io.IOException e) {
+                refused = e.toString();
+            }
+            final String reason = refused;
+            android.app.Activity activity = getActivity();
+            if (activity != null) activity.runOnUiThread(() -> {
+                if (binding == null) return;
+                if (reason == null) launchWithSteam(gameInstance);
+                else askForJava(gameInstance, reason, R.string.dialog_button_cancel,
+                        () -> launchWithSteam(gameInstance));
+            });
+        }, "native-image-check").start();
+    }
+
+    /** Images whose last start took the process down before the main menu. */
+    private void showFailedNativeImages() {
+        if (com.zomdroid.GameActivity.hasGameJvm()) return;
+        for (GameInstance instance : GameInstanceManager.requireSingleton().getInstances()) {
+            com.zomdroid.optimization.NativeImage image = com.zomdroid.optimization.NativeImage.of(instance);
+            if (image != null && image.takeFailure() && instance.settings().isNativeImage()) {
+                askForJava(instance, getString(R.string.native_image_ended_message, instance.getName()),
+                        R.string.native_image_keep, () -> {});
+            }
+        }
+    }
+
+    private void askForJava(GameInstance instance, String reason, int keepRes, Runnable withJava) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.native_image_failed_title)
+                .setMessage(reason)
+                .setPositiveButton(R.string.native_image_use_java, (d, w) -> {
+                    instance.settings().setNativeImage(false);
+                    withJava.run();
+                })
+                .setNegativeButton(keepRes, null)
+                .show();
     }
 
     // -------------------- SAFE START --------------------
@@ -879,6 +936,7 @@ public class LauncherFragment extends Fragment {
         super.onResume();
         showInterruptedImport();
         showFailedSafeStarts();
+        showFailedNativeImages();
         if (adapter != null) adapter.notifyDataSetChanged();
         updateEmptyState();
         // The app icon's long-press actions follow the instance list.

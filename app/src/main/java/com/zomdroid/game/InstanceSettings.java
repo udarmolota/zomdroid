@@ -66,6 +66,15 @@ public class InstanceSettings {
         prefs.edit().putBoolean(keyPrefix + "native_fmod", enabled).apply();
     }
 
+    /** Start with the imported native image instead of Java; see optimization.NativeImage. */
+    public boolean isNativeImage() {
+        return prefs.getBoolean(keyPrefix + "native_image", false);
+    }
+
+    public void setNativeImage(boolean enabled) {
+        prefs.edit().putBoolean(keyPrefix + "native_image", enabled).apply();
+    }
+
     public boolean isCoopHostingEnabled() {
         return prefs.getBoolean(keyPrefix + "coop_hosting", false);
     }

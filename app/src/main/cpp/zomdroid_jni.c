@@ -66,6 +66,50 @@ Java_com_zomdroid_GameLauncher_startGame(JNIEnv *env, jobject clazz, jstring j_g
     }
 }
 
+static char** copy_strings(JNIEnv* env, jobjectArray strings, int count) {
+    char** copy = calloc(count + 1, sizeof(char*));
+    for (int i = 0; i < count; i++) {
+        jstring string = (*env)->GetObjectArrayElement(env, strings, i);
+        const char* chars = (*env)->GetStringUTFChars(env, string, NULL);
+        copy[i] = strdup(chars);
+        (*env)->ReleaseStringUTFChars(env, string, chars);
+        (*env)->DeleteLocalRef(env, string);
+    }
+    return copy;
+}
+
+// Comes back only when the image could not be started, with the reason.
+JNIEXPORT jstring JNICALL
+Java_com_zomdroid_GameLauncher_startImage(JNIEnv *env, jobject clazz, jstring j_game_dir_path, jstring j_library_dir_path, jstring j_library_path, jobjectArray j_vm_args, jstring j_main_class_name, jobjectArray j_args) {
+    JavaVM* jvm = NULL;
+    (*env)->GetJavaVM(env, &jvm);
+    zomdroid_set_art_vm(jvm);
+
+    const char* game_dir_path = (*env)->GetStringUTFChars(env, j_game_dir_path, NULL);
+    const char* library_dir_path = (*env)->GetStringUTFChars(env, j_library_dir_path, NULL);
+    const char* library_path = (*env)->GetStringUTFChars(env, j_library_path, NULL);
+    const char* main_class_name = (*env)->GetStringUTFChars(env, j_main_class_name, NULL);
+    int vm_argc = (*env)->GetArrayLength(env, j_vm_args);
+    int argc = (*env)->GetArrayLength(env, j_args);
+    char** vm_argv = copy_strings(env, j_vm_args, vm_argc);
+    char** argv = copy_strings(env, j_args, argc);
+
+    char* error = zomdroid_start_image(game_dir_path, library_dir_path, library_path, vm_argc,
+                                       (const char**) vm_argv, main_class_name, argc, (const char**) argv);
+
+    for (int i = 0; i < vm_argc; i++) free(vm_argv[i]);
+    for (int i = 0; i < argc; i++) free(argv[i]);
+    free(vm_argv);
+    free(argv);
+    (*env)->ReleaseStringUTFChars(env, j_game_dir_path, game_dir_path);
+    (*env)->ReleaseStringUTFChars(env, j_library_dir_path, library_dir_path);
+    (*env)->ReleaseStringUTFChars(env, j_library_path, library_path);
+    (*env)->ReleaseStringUTFChars(env, j_main_class_name, main_class_name);
+    jstring result = (*env)->NewStringUTF(env, error);
+    free(error);
+    return result;
+}
+
 JNIEXPORT jlong JNICALL
 Java_com_zomdroid_GameLauncher_getPresentedFrameCount(JNIEnv *env, jclass clazz) {
     return (jlong) zomdroid_presented_frames();

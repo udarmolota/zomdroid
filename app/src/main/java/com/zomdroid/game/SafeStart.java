@@ -238,14 +238,14 @@ public final class SafeStart {
     // ---------------------------------------------------------------------------------------
 
     /**
-     * Watches the run's console.txt for the main menu and calls {@code onPassed} once, on the main
-     * thread. Reads only what was appended since the last look.
+     * Watches a run's console.txt for the main menu; then calls {@code onMenu} on its own thread and
+     * {@code onPassed} on the main thread, once. Reads only what was appended since the last look.
      */
     public static final class Watcher implements AutoCloseable {
         private static final long POLL_MS = 1000;
 
-        private final GameInstance instance;
         private final File console;
+        private final Runnable onMenu;
         private final Runnable onPassed;
         private final Handler main = new Handler(Looper.getMainLooper());
         private final Thread thread;
@@ -254,8 +254,13 @@ public final class SafeStart {
         private String carry = "";
 
         public Watcher(GameInstance instance, Runnable onPassed) {
-            this.instance = instance;
-            this.console = new File(profileDir(instance), "console.txt");
+            this(new File(profileDir(instance), "console.txt"), () -> markPassed(instance), onPassed);
+        }
+
+        /** @param console of this run: an older file has to be gone, or its menu is found */
+        public Watcher(File console, Runnable onMenu, Runnable onPassed) {
+            this.console = console;
+            this.onMenu = onMenu;
             this.onPassed = onPassed;
             this.thread = new Thread(this::run, "safe-start-watcher");
             thread.setDaemon(true);
@@ -265,7 +270,7 @@ public final class SafeStart {
         private void run() {
             while (!closed) {
                 if (reachedMenu()) {
-                    markPassed(instance);
+                    onMenu.run();
                     main.post(() -> { if (!closed) onPassed.run(); });
                     return;
                 }

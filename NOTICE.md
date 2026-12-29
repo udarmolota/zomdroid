@@ -46,6 +46,12 @@ The launcher also renames some of the game's own Android native libraries to `.d
 exported JNI methods do not match the game's Linux build, so the complete Linux library is used
 instead. Again: a rename on the user's device, reversible, nothing redistributed.
 
+The launcher can also start the game from a *native image*: the game's own Java code, compiled for
+ARM64 by the user, on their own PC, from their own copy. Such a file contains game code. Zomdroid
+neither contains, offers nor downloads one; it only imports a file the user picks, and keeps it in
+its own storage on that device. Files of the game that an image replaces while it runs are kept and
+put back.
+
 ## 4. Zomdroid's own licence
 
 Zomdroid is released under the MIT Licence — see [LICENSE](LICENSE).
